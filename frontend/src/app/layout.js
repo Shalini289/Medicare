@@ -24,7 +24,7 @@ import "../styles/storedReports.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import FormEnterKey from "../components/FormEnterKey";
-import HospitalWorkspaceGuard from "../components/HospitalWorkspaceGuard";
+import RoleWorkspaceGuard from "../components/RoleWorkspaceGuard";
 
 export const metadata = {
   title: {
@@ -46,13 +46,13 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className="app-body">
         <FormEnterKey />
-        <HospitalWorkspaceGuard>
+        <RoleWorkspaceGuard>
           <Navbar />
           <main className="main-content">
             {children}
           </main>
           <Footer />
-        </HospitalWorkspaceGuard>
+        </RoleWorkspaceGuard>
       </body>
     </html>
   );

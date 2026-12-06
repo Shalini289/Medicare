@@ -109,11 +109,22 @@ export default function Navbar() {
     router.push("/login");
   };
 
-  const workspaceByRole = {
-    hospital: { label: "Hospital Portal", href: "/hospital-portal" },
-    pathology: { label: "Pathology Portal", href: "/pathology" },
+  const restrictedNavigationByRole = {
+    hospital: [{ label: "Hospital Portal", href: "/hospital-portal" }],
+    pathology: [{ label: "Pathology Portal", href: "/pathology" }],
+    pharmacy: [{ label: "Pharmacy", href: "/pharmacy" }],
+    doctor: [
+      { label: "Doctor Portal", href: "/doctor" },
+      { label: "Appointment Queue", href: "/appointment-queue" },
+      { label: "Offline Clinic", href: "/offline-clinic" },
+      { label: "Chat", href: "/chat" },
+      { label: "Video Call", href: "/video-call" },
+      { label: "Notifications", href: "/notifications" },
+      { label: "Profile", href: "/profile" },
+      { label: "Security", href: "/security" },
+    ],
   };
-  const restrictedWorkspace = workspaceByRole[role];
+  const restrictedNavigation = restrictedNavigationByRole[role];
 
   const toggleGroup = (label) => {
     setActiveGroup((current) => current === label ? null : label);
@@ -126,10 +137,10 @@ export default function Navbar() {
 
   const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`);
 
-  const visibleGroups = restrictedWorkspace
+  const visibleGroups = restrictedNavigation
     ? [{
         label: "Workspace",
-        items: [restrictedWorkspace],
+        items: restrictedNavigation,
       }]
     : navGroups
         .map((group) => ({
@@ -140,12 +151,12 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <button className="logo" onClick={() => goTo(restrictedWorkspace?.href || "/")}>
+      <button className="logo" onClick={() => goTo(restrictedNavigation?.[0]?.href || "/")}>
         MediCare
       </button>
 
       <ul className={`nav-links ${open ? "is-open" : ""}`}>
-        {!restrictedWorkspace && navItems.map((item) => (
+        {!restrictedNavigation && navItems.map((item) => (
           <li key={item.href}>
             <button className={isActive(item.href) ? "is-active" : ""} onClick={() => goTo(item.href)}>
               {item.label}

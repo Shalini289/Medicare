@@ -4,23 +4,40 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getCurrentUser } from "@/utils/auth";
 
-const workspaceByRole = {
-  hospital: "/hospital-portal",
-  pathology: "/pathology",
+const workspaceAccessByRole = {
+  hospital: { home: "/hospital-portal", paths: ["/hospital-portal"] },
+  pathology: { home: "/pathology", paths: ["/pathology"] },
+  pharmacy: { home: "/pharmacy", paths: ["/pharmacy"] },
+  doctor: {
+    home: "/doctor",
+    paths: [
+      "/doctor",
+      "/appointment-queue",
+      "/offline-clinic",
+      "/chat",
+      "/video-call",
+      "/notifications",
+      "/profile",
+      "/security",
+    ],
+  },
 };
 
-export default function HospitalWorkspaceGuard({ children }) {
+export default function RoleWorkspaceGuard({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     const enforceWorkspace = () => {
-      const requiredWorkspace = workspaceByRole[getCurrentUser()?.role];
+      const access = workspaceAccessByRole[getCurrentUser()?.role];
+      const canAccessPath = access?.paths.some(
+        (path) => pathname === path || pathname.startsWith(`${path}/`)
+      );
 
-      if (requiredWorkspace && pathname !== requiredWorkspace) {
+      if (access && !canAccessPath) {
         setChecking(true);
-        router.replace(requiredWorkspace);
+        router.replace(access.home);
         return;
       }
 
