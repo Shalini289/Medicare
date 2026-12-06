@@ -1,5 +1,7 @@
 "use client";
 
+import "../styles/home.css";
+
 import Hero from "../components/Hero";
 import StatsBar from "../components/StatsBar";
 import Services from "../components/Services";

@@ -1,5 +1,7 @@
 "use client";
 
+import "@/styles/reports.css";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaDownload, FaFilePdf, FaTrash, FaUpload } from "react-icons/fa";
 import {

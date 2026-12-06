@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, cleanApiErrorMessage } from "../../utils/api";
 import { getToken } from "../../utils/auth";
-import "../globals.css";
+import "../../styles/symptoms.css";
 
 const commonSymptoms = [
   "Fever",

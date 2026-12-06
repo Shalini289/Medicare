@@ -1,0 +1,76 @@
+/* ===== PAGE WRAPPER ===== */
+.home-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== SECTION BASE ===== */
+.section {
+  padding: 80px 60px;
+}
+
+/* ===== ALTERNATING BACKGROUND ===== */
+.section.light {
+  background: linear-gradient(to right, #fff7fa, #ffffff);
+}
+
+/* ===== HERO SPECIAL ===== */
+.hero-section {
+  padding: 100px 60px 80px;
+}
+
+/* ===== BOOKING BANNER ===== */
+.section.banner {
+  padding: 60px;
+}
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* ===== HOME ===== */
+.home {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== SECTION BASE ===== */
+.section {
+  padding: 80px 20px;
+}
+
+/* ===== LIGHT BACKGROUND ===== */
+.section-light {
+  background: #fafafa;
+}
+
+/* ===== HERO FIX ===== */
+.hero-section {
+  padding: 0;
+}
+
+/* ===== CTA BANNER ===== */
+.section-banner {
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #fff0f4, #ffffff);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .section {
+    padding: 50px 15px;
+  }
+
+  .analysis-table {
+    min-width: 520px;
+  }
+
+  .analysis-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .analysis-score-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

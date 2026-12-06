@@ -1,4 +1,5 @@
 "use client";
+import "@/styles/reports.css";
 
 import { useMemo, useState } from "react";
 import {

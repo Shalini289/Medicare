@@ -1,5 +1,8 @@
 "use client";
 
+import "../../styles/authGate.css";
+import "../../styles/pharmacyOrders.css";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 

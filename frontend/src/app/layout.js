@@ -1,4 +1,6 @@
 import "./globals.css";
+import "../styles/emptyState.css";
+import "../styles/globalPolish.css";
 import "../styles/navbar.css";
 import "../styles/footer.css";
 import "../styles/card.css";

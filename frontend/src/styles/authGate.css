@@ -1,0 +1,71 @@
+/* ===== PAGE ===== */
+.auth-gate {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(to bottom, #fff6f9, #ffffff);
+}
+
+/* ===== CARD ===== */
+.auth-gate__card {
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(14px);
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  animation: fadeIn 0.4s ease;
+}
+
+/* ===== LOGO ===== */
+.auth-gate__logo {
+  width: 60px;
+  height: 60px;
+  margin: auto;
+}
+
+/* ===== BRAND ===== */
+.auth-gate__brand {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #D4708F;
+}
+
+/* ===== SPINNER ===== */
+.auth-gate__spinner {
+  margin: 20px 0;
+}
+
+.auth-gate__spinner-ring {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #eee;
+  border-top: 3px solid #D4708F;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ===== TEXT ===== */
+.auth-gate__msg {
+  color: #777;
+  font-size: 14px;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
