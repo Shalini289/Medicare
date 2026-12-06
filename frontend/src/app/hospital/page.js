@@ -1,14 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaMapMarkerAlt, FaPhoneAlt, FaSms, FaStar } from "react-icons/fa";
+import { FaMapMarkerAlt, FaPhoneAlt, FaStar } from "react-icons/fa";
 import { io } from "socket.io-client";
 import { api } from "../../utils/api";
 import { addHospitalReview } from "@/services/reviewService";
 import { getCurrentUser } from "@/utils/auth";
 import { getApiUrl } from "@/utils/runtimeConfig";
-
-const cleanPhone = (phone = "") => String(phone || "").replace(/[^\d+]/g, "");
 
 const getContactPhone = (hospital) =>
   hospital.emergencyPhone || hospital.phone || "";
@@ -194,12 +192,8 @@ export default function HospitalPage() {
           <div key={h._id} className="hospital-card">
             {(() => {
               const contactPhone = getContactPhone(h);
-              const cleanContact = cleanPhone(contactPhone);
               const ratingForm = getRatingForm(h._id);
               const ratingStatusText = ratingStatus[h._id];
-              const smsBody = encodeURIComponent(
-                `Hello ${h.name}, I need bed availability details for ${bedType === "all" ? "available beds" : bedType} beds.`
-              );
 
               return (
                 <>
@@ -248,23 +242,6 @@ export default function HospitalPage() {
                 <span>General</span>
                 <strong>{h.beds?.general || 0}</strong>
               </div>
-            </div>
-
-            <div className="hospital-contact-actions">
-              {cleanContact ? (
-                <>
-                  <a href={`tel:${cleanContact}`}>
-                    <FaPhoneAlt aria-hidden="true" />
-                    Call hospital
-                  </a>
-                  <a href={`sms:${cleanContact}?body=${smsBody}`}>
-                    <FaSms aria-hidden="true" />
-                    Send SMS
-                  </a>
-                </>
-              ) : (
-                <span>No contact number available</span>
-              )}
             </div>
 
             <form className="hospital-rating-form" onSubmit={(event) => submitHospitalRating(event, h._id)}>

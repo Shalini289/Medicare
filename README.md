@@ -1,4 +1,4 @@
-﻿# MediCare
+# MediCare
 
 MediCare is a full-stack healthcare management platform built with **Next.js**, **Express.js**, **MongoDB**, **Socket.io**, and AI-assisted healthcare workflows. It brings patient services, doctor workflows, pathology operations, hospital bed management, pharmacy ordering, health records, and admin analytics into one role-based system.
 
@@ -236,7 +236,7 @@ Backend role middleware protects sensitive APIs so users cannot access pages or 
 
 ### Prerequisites
 
-- Node.js 20.x
+- Node.js 26.x
 - npm
 - MongoDB running locally or a MongoDB Atlas connection string
 

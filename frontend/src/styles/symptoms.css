@@ -18,6 +18,29 @@
   margin-top: 20px;
 }
 
+.symptom-auth-error {
+  align-items: center;
+  background: #fff1f2;
+  border-radius: 10px;
+  color: #b42318;
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 700;
+  gap: 8px 14px;
+  margin-top: 16px;
+  padding: 14px 16px;
+}
+
+.symptom-auth-error p {
+  margin: 0;
+}
+
+.symptom-auth-error a {
+  color: #8d3f59;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .symptom-card {
   padding: 12px;
   border-radius: 10px;

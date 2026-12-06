@@ -4,7 +4,7 @@ Use this file when setting up, running, debugging, or presenting the project.
 
 ## Prerequisites
 
-- Node.js 20.x
+- Node.js 26.x
 - npm
 - MongoDB local or MongoDB Atlas
 

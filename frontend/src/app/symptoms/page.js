@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { api, cleanApiErrorMessage } from "../../utils/api";
 import { getToken } from "../../utils/auth";
 import "../../styles/symptoms.css";
@@ -17,8 +18,6 @@ const commonSymptoms = [
 ];
 
 export default function SymptomPage() {
-  const token = getToken();
-
   const [input, setInput] = useState("");
   const [duration, setDuration] = useState("");
   const [severity, setSeverity] = useState("moderate");
@@ -26,6 +25,7 @@ export default function SymptomPage() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [loginRequired, setLoginRequired] = useState(false);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -71,9 +71,18 @@ export default function SymptomPage() {
   const checkSymptoms = async () => {
     if (!input.trim()) return alert("Enter symptoms");
 
+    const token = getToken();
+    if (!token) {
+      setResult(null);
+      setLoginRequired(true);
+      setError("Please log in first to check your symptoms.");
+      return;
+    }
+
     try {
       setLoading(true);
       setError("");
+      setLoginRequired(false);
 
       const res = await api("/api/ai/symptoms", "POST", { symptoms: composedSymptoms }, token);
       const nextResult = {
@@ -94,7 +103,13 @@ export default function SymptomPage() {
       });
     } catch (err) {
       setResult(null);
-      setError(cleanApiErrorMessage(err.message) || "Failed to analyze symptoms");
+      const needsLogin = err.status === 401;
+      setLoginRequired(needsLogin);
+      setError(
+        needsLogin
+          ? "Please log in first to check your symptoms."
+          : cleanApiErrorMessage(err.message) || "Failed to analyze symptoms"
+      );
     } finally {
       setLoading(false);
     }
@@ -137,7 +152,12 @@ export default function SymptomPage() {
         {loading ? "Analyzing..." : "Check Symptoms"}
       </button>
 
-      {error && <p className="auth-error">{error}</p>}
+      {error && (
+        <div className="symptom-auth-error">
+          <p>{error}</p>
+          {loginRequired && <Link href="/login">Log in first</Link>}
+        </div>
+      )}
 
       <div className="symptom-results">
         {!result && !loading && (
