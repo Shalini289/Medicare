@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
         {error && <p className="auth-error">{error}</p>}
         {message && <p className="auth-message">{message}</p>}
 
-        <div className="login-form">
+        <div className="login-form" data-enter-submit>
           <input
             type="password"
             placeholder="New password"
@@ -75,7 +75,6 @@ export default function ResetPasswordPage() {
               setForm((current) => ({ ...current, confirmPassword: event.target.value }));
               setError("");
             }}
-            onKeyDown={(event) => event.key === "Enter" && submit()}
           />
 
           <ul className="password-rules reset-password-rules" aria-label="Password requirements">
@@ -85,7 +84,7 @@ export default function ResetPasswordPage() {
             <li className={/[0-9]/.test(form.password) ? "met" : ""}>Number</li>
           </ul>
 
-          <button className="login-btn" onClick={submit} disabled={loading}>
+          <button className="login-btn" data-enter-submit-button onClick={submit} disabled={loading}>
             {loading ? "Resetting..." : "Reset password"}
           </button>
         </div>

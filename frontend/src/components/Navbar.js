@@ -109,6 +109,12 @@ export default function Navbar() {
     router.push("/login");
   };
 
+  const workspaceByRole = {
+    hospital: { label: "Hospital Portal", href: "/hospital-portal" },
+    pathology: { label: "Pathology Portal", href: "/pathology" },
+  };
+  const restrictedWorkspace = workspaceByRole[role];
+
   const toggleGroup = (label) => {
     setActiveGroup((current) => current === label ? null : label);
   };
@@ -120,21 +126,26 @@ export default function Navbar() {
 
   const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`);
 
-  const visibleGroups = navGroups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter(canAccessItem),
-    }))
-    .filter((group) => group.items.length > 0);
+  const visibleGroups = restrictedWorkspace
+    ? [{
+        label: "Workspace",
+        items: [restrictedWorkspace],
+      }]
+    : navGroups
+        .map((group) => ({
+          ...group,
+          items: group.items.filter(canAccessItem),
+        }))
+        .filter((group) => group.items.length > 0);
 
   return (
     <nav className="navbar">
-      <button className="logo" onClick={() => goTo("/")}>
+      <button className="logo" onClick={() => goTo(restrictedWorkspace?.href || "/")}>
         MediCare
       </button>
 
       <ul className={`nav-links ${open ? "is-open" : ""}`}>
-        {navItems.map((item) => (
+        {!restrictedWorkspace && navItems.map((item) => (
           <li key={item.href}>
             <button className={isActive(item.href) ? "is-active" : ""} onClick={() => goTo(item.href)}>
               {item.label}

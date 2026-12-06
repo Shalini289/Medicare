@@ -116,7 +116,7 @@ export default function SymptomPage() {
   };
 
   return (
-    <div className="symptom-page">
+    <div className="symptom-page" data-enter-submit>
       <h1>AI Symptom Checker</h1>
       <p>Describe symptoms, severity, and duration to get care guidance.</p>
 
@@ -148,7 +148,7 @@ export default function SymptomPage() {
         </select>
       </div>
 
-      <button className="btn-primary" onClick={checkSymptoms} disabled={loading}>
+      <button className="btn-primary" data-enter-submit-button onClick={checkSymptoms} disabled={loading}>
         {loading ? "Analyzing..." : "Check Symptoms"}
       </button>
 

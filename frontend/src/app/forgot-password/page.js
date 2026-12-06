@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <div className="login-form">
+        <div className="login-form" data-enter-submit>
           <input
             type="email"
             placeholder="Email address"
@@ -63,10 +63,9 @@ export default function ForgotPasswordPage() {
               setMessage("");
               setResetUrl("");
             }}
-            onKeyDown={(event) => event.key === "Enter" && submit()}
           />
 
-          <button className="login-btn" onClick={submit} disabled={loading}>
+          <button className="login-btn" data-enter-submit-button onClick={submit} disabled={loading}>
             {loading ? "Sending..." : "Send reset link"}
           </button>
         </div>

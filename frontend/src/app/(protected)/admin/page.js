@@ -825,7 +825,7 @@ export default function AdminDashboard() {
         {activeTab === "hospitals" && (
           <section className="admin-section">
             <h2>Bed management</h2>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyHospitalForm).map((field) => {
                 const isNumberField = hospitalNumberFields.has(field);
                 const maxField = hospitalOccupiedLimits[field];
@@ -842,7 +842,7 @@ export default function AdminDashboard() {
                   />
                 );
               })}
-              <button onClick={saveHospital}>{editingIds.hospital ? "Update beds" : "Add hospital"}</button>
+              <button data-enter-submit-button onClick={saveHospital}>{editingIds.hospital ? "Update beds" : "Add hospital"}</button>
             </div>
             {hospitals.map((hospital) => {
               const total = Number(hospital.beds?.ICU || 0) + Number(hospital.beds?.oxygen || 0) + Number(hospital.beds?.general || 0);
@@ -866,11 +866,11 @@ export default function AdminDashboard() {
               <h2>Staff management</h2>
               <span>{staff.length} member{staff.length === 1 ? "" : "s"}</span>
             </div>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyStaffForm).map((field) => (
                 <input key={field} placeholder={field} value={staffForm[field]} onChange={(e) => setStaffForm({ ...staffForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveStaff}>{editingIds.staff ? "Update staff" : "Add staff"}</button>
+              <button data-enter-submit-button onClick={saveStaff}>{editingIds.staff ? "Update staff" : "Add staff"}</button>
             </div>
             {staff.length === 0 && <p className="analytics-empty">No staff records found. Add a staff member above.</p>}
             {staff.map((member) => (
@@ -905,11 +905,11 @@ export default function AdminDashboard() {
               <h2>Billing and invoices</h2>
               <span>{invoices.length} invoice{invoices.length === 1 ? "" : "s"}</span>
             </div>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyInvoiceForm).map((field) => (
                 <input key={field} placeholder={field} value={invoiceForm[field]} onChange={(e) => setInvoiceForm({ ...invoiceForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveInvoice}>{editingIds.invoice ? "Update invoice" : "Create invoice"}</button>
+              <button data-enter-submit-button onClick={saveInvoice}>{editingIds.invoice ? "Update invoice" : "Create invoice"}</button>
             </div>
             {invoices.length === 0 && <p className="analytics-empty">No invoices found. Create an invoice above.</p>}
             {invoices.map((invoice) => (
@@ -944,11 +944,11 @@ export default function AdminDashboard() {
               <h2>Insurance claim processing</h2>
               <span>{claims.length} claim{claims.length === 1 ? "" : "s"}</span>
             </div>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyClaimForm).map((field) => (
                 <input key={field} placeholder={field} value={claimForm[field]} onChange={(e) => setClaimForm({ ...claimForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveClaim}>{editingIds.claim ? "Update claim" : "Create claim"}</button>
+              <button data-enter-submit-button onClick={saveClaim}>{editingIds.claim ? "Update claim" : "Create claim"}</button>
             </div>
             {claims.length === 0 && <p className="analytics-empty">No insurance claims found. Create a claim above.</p>}
             {claims.map((claim) => (
@@ -981,11 +981,11 @@ export default function AdminDashboard() {
         {activeTab === "medicines" && (
           <section className="admin-section">
             <h2>Pharmacy inventory</h2>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyMedicineForm).map((field) => (
                 <input key={field} placeholder={field} value={medicineForm[field]} onChange={(e) => setMedicineForm({ ...medicineForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveMedicine}>{editingIds.medicine ? "Update medicine" : "Add medicine"}</button>
+              <button data-enter-submit-button onClick={saveMedicine}>{editingIds.medicine ? "Update medicine" : "Add medicine"}</button>
             </div>
             {medicines.map((medicine) => (
               <div key={medicine._id} className="admin-card">
@@ -1006,11 +1006,11 @@ export default function AdminDashboard() {
         {activeTab === "ambulances" && (
           <section className="admin-section">
             <h2>Ambulance tracking</h2>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyAmbulanceForm).map((field) => (
                 <input key={field} placeholder={field} value={ambulanceForm[field]} onChange={(e) => setAmbulanceForm({ ...ambulanceForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveAmbulance}>{editingIds.ambulance ? "Update ambulance" : "Add ambulance"}</button>
+              <button data-enter-submit-button onClick={saveAmbulance}>{editingIds.ambulance ? "Update ambulance" : "Add ambulance"}</button>
             </div>
             {ambulances.map((ambulance) => (
               <div key={ambulance._id} className="admin-card">
@@ -1027,11 +1027,11 @@ export default function AdminDashboard() {
         {activeTab === "departments" && (
           <section className="admin-section">
             <h2>Department management</h2>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyDepartmentForm).map((field) => (
                 <input key={field} placeholder={field} value={departmentForm[field]} onChange={(e) => setDepartmentForm({ ...departmentForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveDepartment}>{editingIds.department ? "Update department" : "Add department"}</button>
+              <button data-enter-submit-button onClick={saveDepartment}>{editingIds.department ? "Update department" : "Add department"}</button>
             </div>
             {departments.map((department) => (
               <div key={department._id} className="admin-card">
@@ -1048,11 +1048,11 @@ export default function AdminDashboard() {
         {activeTab === "doctors" && (
           <section className="admin-section">
             <h2>Doctor management</h2>
-            <div className="admin-form">
+            <div className="admin-form" data-enter-submit>
               {Object.keys(emptyDoctorForm).map((field) => (
                 <input key={field} placeholder={field} value={doctorForm[field]} onChange={(e) => setDoctorForm({ ...doctorForm, [field]: e.target.value })} />
               ))}
-              <button onClick={saveDoctor}>{editingIds.doctor ? "Update doctor" : "Add doctor"}</button>
+              <button data-enter-submit-button onClick={saveDoctor}>{editingIds.doctor ? "Update doctor" : "Add doctor"}</button>
             </div>
             {doctors.map((doctor) => (
               <div key={doctor._id} className="admin-card">

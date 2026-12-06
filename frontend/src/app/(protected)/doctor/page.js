@@ -592,7 +592,7 @@ export default function DoctorPortalPage() {
           )}
         </div>
 
-        <div className="doctor-section">
+        <div className="doctor-section" data-enter-submit>
           <h2>Doctor availability management</h2>
           <label className="doctor-toggle">
             <input
@@ -619,7 +619,7 @@ export default function DoctorPortalPage() {
           </div>
 
           <button className="btn-secondary" onClick={addAvailabilityRow}>Add slot</button>
-          <button className="btn-primary" onClick={saveAvailability}>Save availability</button>
+          <button className="btn-primary" data-enter-submit-button onClick={saveAvailability}>Save availability</button>
         </div>
       </section>
 

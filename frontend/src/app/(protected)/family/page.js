@@ -83,7 +83,7 @@ export default function FamilyPage() {
     <div className="family-container">
       <h2>Family Management</h2>
 
-      <div className="family-form">
+      <div className="family-form" data-enter-submit>
         <input
           type="text"
           placeholder="Full Name"
@@ -111,7 +111,7 @@ export default function FamilyPage() {
           }
         />
 
-        <button onClick={submit}>
+        <button data-enter-submit-button onClick={submit}>
           {editingId ? "Update Member" : "Add Member"}
         </button>
       </div>

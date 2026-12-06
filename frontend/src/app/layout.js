@@ -23,6 +23,8 @@ import "../styles/storedReports.css";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import FormEnterKey from "../components/FormEnterKey";
+import HospitalWorkspaceGuard from "../components/HospitalWorkspaceGuard";
 
 export const metadata = {
   title: {
@@ -43,13 +45,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="app-body">
-        <Navbar />
-
-        <main className="main-content">
-          {children}
-        </main>
-
-        <Footer />
+        <FormEnterKey />
+        <HospitalWorkspaceGuard>
+          <Navbar />
+          <main className="main-content">
+            {children}
+          </main>
+          <Footer />
+        </HospitalWorkspaceGuard>
       </body>
     </html>
   );
