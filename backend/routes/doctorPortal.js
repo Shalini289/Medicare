@@ -7,6 +7,7 @@ const {
   getDoctorNotes,
   scheduleAppointment,
   updateAppointmentStatus,
+  approveGuestAppointment,
   updateAvailability,
 } = require("../controllers/doctorPortalController");
 const { doctorOnly, protect } = require("../middleware/authMiddleware");
@@ -19,6 +20,7 @@ router.get("/dashboard", getDoctorDashboard);
 router.put("/availability", updateAvailability);
 router.post("/appointments", scheduleAppointment);
 router.put("/appointments/:id/status", updateAppointmentStatus);
+router.post("/appointments/:id/approve", approveGuestAppointment);
 router.get("/notes", getDoctorNotes);
 router.post("/notes", createDoctorNote);
 router.post("/prescriptions", createPatientPrescription);

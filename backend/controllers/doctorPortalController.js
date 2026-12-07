@@ -5,6 +5,7 @@ const MedicalProfile = require("../models/MedicalProfile");
 const Notification = require("../models/Notification");
 const Prescription = require("../models/Prescription");
 const User = require("../models/User");
+const sendEmail = require("../utils/sendEmail");
 
 const diagnosisRules = [
   {
@@ -255,6 +256,28 @@ exports.updateAppointmentStatus = async (req, res) => {
   });
 
   res.json(appointment);
+};
+
+exports.approveGuestAppointment = async (req, res) => {
+  const doctorId = await getDoctorId(req);
+  const appointment = await Appointment.findOne({ _id: req.params.id, doctor: doctorId, approvalStatus: "pending" });
+  if (!appointment || !appointment.guest?.email) return res.status(404).json({ msg: "Pending guest request not found" });
+  let patient = await User.findOne({ email: appointment.guest.email.toLowerCase() });
+  if (!patient) {
+    patient = await User.create({ name: appointment.guest.name, email: appointment.guest.email.toLowerCase(), phone: appointment.guest.phone, password: require("crypto").randomBytes(18).toString("base64url") + "Aa1", role: "user" });
+  }
+  const resetToken = patient.createPasswordResetToken();
+  await patient.save({ validateBeforeSave: false });
+  const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
+  const setupUrl = `${frontendUrl}/reset-password/${resetToken}`;
+  const emailSent = await sendEmail(patient.email, "Your MediCare patient account is ready", `Dr. approved your appointment request. Your patient account is ready. Set your password using this link (expires in 15 minutes):\n\n${setupUrl}`);
+  appointment.user = patient._id;
+  appointment.patient = patient._id;
+  appointment.approvalStatus = "approved";
+  await appointment.save();
+  await Notification.create({ user: patient._id, title: "Appointment approved", message: `Your appointment on ${appointment.date} at ${appointment.time} is approved. A patient account has been created for you.`, type: "appointment" });
+  req.app.get("io")?.emit("appointmentQueueUpdated", { doctor: doctorId.toString(), date: appointment.date });
+  res.json({ appointment, patient: { _id: patient._id, name: patient.name, email: patient.email }, emailSent });
 };
 
 exports.createDoctorNote = async (req, res) => {

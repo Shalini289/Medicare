@@ -6,7 +6,7 @@ import { register } from "@/services/authService";
 import { normalizePhone, phoneError } from "@/utils/phoneValidation";
 import "../../styles/signup.css";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern = /^[^\s@]*\d[^\s@]*@gmail\.com$/i;
 
 const validateSignup = (values) => {
   const nextErrors = {};
@@ -23,8 +23,8 @@ const validateSignup = (values) => {
 
   if (!email) {
     nextErrors.email = "Email address is required.";
-  } else if (!emailPattern.test(email)) {
-    nextErrors.email = "Enter a valid email address.";
+    } else if (!emailPattern.test(email)) {
+    nextErrors.email = "Use a Gmail address with at least one digit before @gmail.com (for example, user23424@gmail.com).";
   }
 
   if (!values.password) {
@@ -199,16 +199,7 @@ export default function SignupPage() {
 
           <label className="signup-field">
             <span>Account Type</span>
-            <select
-              value={form.role}
-              onChange={(e) => updateField("role", e.target.value)}
-            >
-              <option value="user">Patient</option>
-              <option value="doctor">Doctor</option>
-              <option value="pharmacy">Pharmacy</option>
-              <option value="pathology">Pathology</option>
-              <option value="hospital">Hospital</option>
-            </select>
+            <input value="Patient" readOnly aria-readonly="true" />
           </label>
 
           {form.role === "doctor" && (

@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
       setError("");
       setMessage("");
       await resetPassword(token, { password: form.password });
-      setMessage("Password reset successful. Redirecting to login...");
+      setMessage("Your patient account password is set. Log in with your email and this password.");
       setTimeout(() => router.push("/login"), 900);
     } catch (err) {
       setError(err.message || "Could not reset password");
@@ -51,8 +51,8 @@ export default function ResetPasswordPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <h2>Reset Password</h2>
-        <p>Create a new password for your MediCare account.</p>
+        <h2>Create Your Patient Password</h2>
+        <p>Choose a password for your patient account. Then log in with the email address you used when booking.</p>
 
         {error && <p className="auth-error">{error}</p>}
         {message && <p className="auth-message">{message}</p>}
@@ -60,7 +60,7 @@ export default function ResetPasswordPage() {
         <div className="login-form" data-enter-submit>
           <input
             type="password"
-            placeholder="New password"
+            placeholder="Create password"
             value={form.password}
             onChange={(event) => {
               setForm((current) => ({ ...current, password: event.target.value }));
@@ -69,7 +69,7 @@ export default function ResetPasswordPage() {
           />
           <input
             type="password"
-            placeholder="Confirm new password"
+            placeholder="Confirm password"
             value={form.confirmPassword}
             onChange={(event) => {
               setForm((current) => ({ ...current, confirmPassword: event.target.value }));
@@ -85,7 +85,7 @@ export default function ResetPasswordPage() {
           </ul>
 
           <button className="login-btn" data-enter-submit-button onClick={submit} disabled={loading}>
-            {loading ? "Resetting..." : "Reset password"}
+            {loading ? "Saving password..." : "Create password"}
           </button>
         </div>
       </div>

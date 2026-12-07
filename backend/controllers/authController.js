@@ -17,6 +17,7 @@ const toSafeUser = (user) => ({
 });
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const gmailWithDigitsPattern = /^[^\s@]*\d[^\s@]*@gmail\.com$/i;
 
 const validateRegisterInput = ({ name = "", email = "", password = "", role = "user", specialization = "" }) => {
   const cleanName = name.trim();
@@ -30,8 +31,8 @@ const validateRegisterInput = ({ name = "", email = "", password = "", role = "u
     return "Enter a valid full name";
   }
 
-  if (!emailPattern.test(cleanEmail)) {
-    return "Enter a valid email address";
+  if (!emailPattern.test(cleanEmail) || !gmailWithDigitsPattern.test(cleanEmail)) {
+    return "Enter a Gmail address with at least one digit before @gmail.com (for example, user23424@gmail.com)";
   }
 
   if (
@@ -56,7 +57,8 @@ const validateRegisterInput = ({ name = "", email = "", password = "", role = "u
 
 const register = async (req, res) => {
   const { name, email, password } = req.body;
-  const role = ["doctor", "pharmacy", "pathology", "hospital"].includes(req.body.role) ? req.body.role : "user";
+  // Public signup is for patient accounts only. Provider accounts are provisioned by admins.
+  const role = "user";
 
   const validationError = validateRegisterInput({
     name,

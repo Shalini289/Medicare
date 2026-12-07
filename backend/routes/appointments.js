@@ -13,7 +13,12 @@ const {
 
 const { protect } = require("../middleware/authMiddleware");
 
-router.post("/", protect, bookAppointment);
+const optionalProtect = (req, res, next) => {
+  if (!req.headers.authorization?.startsWith("Bearer ")) return next();
+  return protect(req, res, next);
+};
+
+router.post("/", optionalProtect, bookAppointment);
 router.get("/queue", protect, getAppointmentQueue);
 router.get("/queue/my", protect, getMyAppointmentQueues);
 router.get("/video-access", protect, checkVideoCallAccess);

@@ -1,9 +1,12 @@
 const mongoose = require("mongoose");
 
 const appointmentSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   doctor: { type: mongoose.Schema.Types.ObjectId, ref: "Doctor", required: true },
   patient: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  guest: { name: String, email: String, phone: String },
+  diseaseSummary: { type: String, default: "", trim: true },
+  approvalStatus: { type: String, enum: ["pending", "approved", "rejected"], default: "approved" },
   date: { type: String, required: true },
   time: { type: String, required: true },
   status: {

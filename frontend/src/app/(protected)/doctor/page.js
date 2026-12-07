@@ -7,6 +7,7 @@ import { getMyDoctorProfile } from "@/services/doctorService";
 import { getCurrentUser } from "@/utils/auth";
 import {
   createDoctorNote,
+  approveGuestAppointment,
   createDoctorPrescription,
   getDoctorDiagnosisSuggestions,
   getDoctorNotes,
@@ -421,17 +422,25 @@ export default function DoctorPortalPage() {
             {appointments.slice(0, 6).map((item) => (
               <article key={item._id}>
                 <div>
-                  <strong>{item.user?.name || "Patient"}</strong>
+                  <strong>{item.user?.name || item.guest?.name || "Patient"}</strong>
                   <span>{item.date} at {item.time}</span>
+                  {item.guest && <span>{item.guest.email} · {item.guest.phone}</span>}
+                  {item.diseaseSummary && <span>Summary: {item.diseaseSummary}</span>}
                 </div>
-                <select
+                {item.approvalStatus === "pending" ? <button type="button" className="btn-primary" onClick={async () => {
+                  try {
+                    const result = await approveGuestAppointment(doctorId, item._id);
+                    setStatus(result.emailSent ? `Patient registered. Setup link emailed to ${result.patient.email}.` : "Patient registered, but email could not be delivered. Check mail configuration.");
+                    await loadDashboard(doctorId);
+                  } catch (error) { setStatus(error.message || "Could not approve request."); }
+                }}>Approve and register patient</button> : <select
                   value={item.status}
                   onChange={(event) => updateDoctorAppointmentStatus(doctorId, item._id, event.target.value).then(() => loadDashboard(doctorId))}
                 >
                   <option value="booked">Booked</option>
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
-                </select>
+                </select>}
               </article>
             ))}
           </div>

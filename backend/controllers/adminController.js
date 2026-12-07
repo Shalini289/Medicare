@@ -210,6 +210,62 @@ const getUsers = async (req, res) => {
   res.json(users);
 };
 
+const createProviderAccount = async (req, res) => {
+  const { name, email, password, role } = req.body;
+  const cleanName = name?.trim();
+  const cleanEmail = email?.trim().toLowerCase();
+  const allowedRoles = ["doctor", "pathology", "pharmacy", "hospital"];
+  const gmailWithDigitsPattern = /^[^\s@]*\d[^\s@]*@gmail\.com$/i;
+
+  if (!cleanName || cleanName.length < 2 || !/^[a-zA-Z\s.'-]+$/.test(cleanName)) {
+    return res.status(400).json({ msg: "Enter a valid full name" });
+  }
+  if (!gmailWithDigitsPattern.test(cleanEmail || "")) {
+    return res.status(400).json({ msg: "Enter a Gmail address with at least one digit before @gmail.com (for example, user23424@gmail.com)" });
+  }
+  if (!password || password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+    return res.status(400).json({ msg: "Password must be 8+ characters and include uppercase, lowercase, and a number" });
+  }
+  if (!allowedRoles.includes(role)) {
+    return res.status(400).json({ msg: "Select doctor, pathology, pharmacy, or hospital" });
+  }
+  if (role === "doctor" && !req.body.specialization?.trim()) {
+    return res.status(400).json({ msg: "Specialization is required for doctor accounts" });
+  }
+  if (role === "hospital" && (!req.body.hospitalName?.trim() || !req.body.city?.trim())) {
+    return res.status(400).json({ msg: "Hospital name and city are required" });
+  }
+  if (await User.exists({ email: cleanEmail })) {
+    return res.status(409).json({ msg: "An account with this email already exists" });
+  }
+
+  const phone = normalizePhone(req.body.phone);
+  const emergencyPhone = normalizePhone(req.body.emergencyPhone);
+  const phoneError = validatePhone(phone, "Phone", { required: false }) || validatePhone(emergencyPhone, "Emergency phone", { required: false });
+  if (phoneError) return res.status(400).json({ msg: phoneError });
+
+  const user = await User.create({ name: cleanName, email: cleanEmail, password, phone, role });
+  if (role === "doctor") {
+    await Doctor.create({
+      user: user._id, name: cleanName, specialization: req.body.specialization.trim(),
+      hospital: req.body.hospital?.trim() || "MediCare Online Clinic", city: req.body.city?.trim() || "",
+      address: req.body.address?.trim() || "", about: req.body.about?.trim() || `${cleanName} is available for patient chat, video calls, appointments, and digital prescriptions.`,
+      experience: Number(req.body.experience) || 0, fees: Number(req.body.fees) || 0,
+      image: req.body.image || "/doctor-hero.png", rating: 0, availability: "Online consultation", availableToday: true,
+      availabilitySchedule: ["Monday", "Wednesday", "Friday"].map((day) => ({ day, startTime: "09:00", endTime: "17:00", mode: "video" })),
+    });
+  }
+  if (role === "hospital") {
+    await Hospital.create({
+      user: user._id, name: req.body.hospitalName.trim(), city: req.body.city.trim(), address: req.body.address?.trim() || "",
+      phone, emergencyPhone,
+      beds: { ICU: Number(req.body.ICU) || 0, oxygen: Number(req.body.oxygen) || 0, general: Number(req.body.general) || 0 },
+      occupiedBeds: { ICU: 0, oxygen: 0, general: 0 },
+    });
+  }
+  return res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email, role: user.role }, msg: "Provider account created" });
+};
+
 const getAdminRecords = async (req, res) => {
   const [
     labTests,
@@ -543,6 +599,7 @@ const deleteDepartment = async (req, res) => {
 module.exports = {
   getDashboardStats,
   getUsers,
+  createProviderAccount,
   getAdminRecords,
   deleteUser,
   getDoctorsAdmin,

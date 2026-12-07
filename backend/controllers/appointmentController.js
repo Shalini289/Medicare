@@ -2,6 +2,7 @@ const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
 const Notification = require("../models/Notification");
 const mongoose = require("mongoose");
+const User = require("../models/User");
 
 const AVERAGE_CONSULT_MINUTES = 15;
 const APP_TIME_ZONE = process.env.APP_TIME_ZONE || "Asia/Kolkata";
@@ -146,7 +147,7 @@ const emitQueueUpdate = (req, appointment) => {
 
 const bookAppointment = async (req, res) => {
   try {
-    const { doctor, date, time, patient } = req.body;
+    const { doctor, date, time, patient, guest, diseaseSummary } = req.body;
 
     if (!doctor || !mongoose.isValidObjectId(doctor)) {
       return res.status(400).json({ msg: "Please select a valid doctor" });
@@ -171,6 +172,12 @@ const bookAppointment = async (req, res) => {
       return res.status(404).json({ msg: "Doctor not found" });
     }
 
+    if (!req.user && (!guest?.name?.trim() || !guest?.email?.trim() || !guest?.phone?.trim() || !diseaseSummary?.trim())) {
+      return res.status(400).json({ msg: "Name, email, phone, and disease summary are required" });
+    }
+    if (!req.user && !/^[^\s@]*\d[^\s@]*@gmail\.com$/i.test(guest.email.trim())) {
+      return res.status(400).json({ msg: "Use a Gmail address with at least one digit before @gmail.com" });
+    }
     const patientValue =
       patient && patient !== "self" && mongoose.isValidObjectId(patient)
         ? patient
@@ -182,13 +189,16 @@ const bookAppointment = async (req, res) => {
       date,
       time,
       patient: patientValue,
-      user: req.user.id
+      user: req.user?.id,
+      guest: req.user ? undefined : { name: guest.name.trim(), email: guest.email.trim().toLowerCase(), phone: guest.phone.trim() },
+      diseaseSummary: diseaseSummary?.trim() || "",
+      approvalStatus: req.user ? "approved" : "pending",
     });
 
     req.app.get("io").emit("slotBooked", appointment);
     emitQueueUpdate(req, appointment);
 
-    await Notification.create({
+    if (req.user) await Notification.create({
       user: req.user.id,
       title: "Appointment booked",
       message: `Appointment confirmed for ${req.body.date} at ${req.body.time}`,

@@ -10,6 +10,9 @@ export const getAdminRecords = () =>
 export const getUsersAdmin = () =>
   api("/api/admin/users", "GET", null, getToken());
 
+export const createProviderAccount = (data) =>
+  api("/api/admin/providers", "POST", data, getToken());
+
 export const deleteUserAdmin = (id) =>
   api(`/api/admin/users/${id}`, "DELETE", null, getToken());
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { bookAppointment, getSlots } from "@/services/appointmentService";
 import { getDoctors } from "@/services/doctorService";
 import { api } from "@/utils/api";
+import { getCurrentUser } from "@/utils/auth";
 
 const toDateInputValue = (value = new Date()) => {
   const dateValue = new Date(value);
@@ -48,6 +49,9 @@ export default function Booking() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [family, setFamily] = useState([]);
+  const [user, setUser] = useState(null);
+  const [guest, setGuest] = useState({ name: "", email: "", phone: "" });
+  const [diseaseSummary, setDiseaseSummary] = useState("");
   const [selected, setSelected] = useState("self");
   const [bookedSlots, setBookedSlots] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -69,10 +73,15 @@ export default function Booking() {
   }, []);
 
   useEffect(() => {
+    setUser(getCurrentUser());
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
     queueMicrotask(() => {
       loadFamily();
     });
-  }, [loadFamily]);
+  }, [loadFamily, user]);
 
   useEffect(() => {
     const interval = setInterval(() => setClock(Date.now()), 60_000);
@@ -141,6 +150,10 @@ export default function Booking() {
       return;
     }
 
+    if (!user && (!guest.name.trim() || !guest.email.trim() || !guest.phone.trim() || !diseaseSummary.trim())) {
+      setError("Please complete your name, Gmail, phone, and disease summary.");
+      return;
+    }
     try {
       setLoading(true);
 
@@ -149,9 +162,11 @@ export default function Booking() {
         date,
         time,
         patient: selected,
+        guest,
+        diseaseSummary,
       });
 
-      setMessage("Appointment booked successfully.");
+      setMessage(user ? "Appointment booked successfully." : "Request sent to the doctor for approval.");
       setTime("");
       const slots = await getSlots(selectedDoctorId, date);
       setBookedSlots(Array.isArray(slots) ? slots : []);
@@ -166,10 +181,17 @@ export default function Booking() {
     <div className="booking-page">
       <div className="booking-card glass">
         <h2>Book Appointment</h2>
-        <p className="sub">Choose date, time, and patient</p>
+        <p className="sub">Choose a doctor, appointment time, and share your details</p>
 
         {error && <p className="booking-alert error">{error}</p>}
         {message && <p className="booking-alert success">{message}</p>}
+
+        {!user && <>
+          <div className="field"><label>Your name</label><input required value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} /></div>
+          <div className="field"><label>Gmail address</label><input required type="email" placeholder="user23424@gmail.com" value={guest.email} onChange={(e) => setGuest({ ...guest, email: e.target.value })} /><small>Use Gmail with at least one digit before @gmail.com.</small></div>
+          <div className="field"><label>Phone</label><input required type="tel" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} /></div>
+          <div className="field"><label>Summary of disease or symptoms</label><textarea required rows={4} value={diseaseSummary} onChange={(e) => setDiseaseSummary(e.target.value)} /></div>
+        </>}
 
         <div className="field">
           <label>Doctor</label>
@@ -239,7 +261,7 @@ export default function Booking() {
           )}
         </div>
 
-        <div className="field">
+        {user && <div className="field">
           <label>Select Patient</label>
           <select
             value={selected}
@@ -258,7 +280,7 @@ export default function Booking() {
               Add family members from Family Health to book for someone else.
             </p>
           )}
-        </div>
+        </div>}
 
         <button
           className="btn-primary"

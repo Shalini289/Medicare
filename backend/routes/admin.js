@@ -10,6 +10,7 @@ const {
   addInvoice,
   addMedicine,
   addStaff,
+  createProviderAccount,
   deleteAmbulance,
   deleteDepartment,
   deleteDoctor,
@@ -51,6 +52,7 @@ router.get("/stats", getDashboardStats);
 router.get("/records", getAdminRecords);
 
 router.get("/users", getUsers);
+router.post("/providers", createProviderAccount);
 router.delete("/users/:id", deleteUser);
 
 router.get("/doctors", getDoctorsAdmin);
