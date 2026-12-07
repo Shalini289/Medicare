@@ -186,27 +186,44 @@
   text-align: left;
 }
 
-.field label {
+.booking-card .field > label {
   font-size: 14px;
   color: #555;
-  display: inline-block;
+  display: block;
   margin-bottom: 6px;
 }
 
-.field input {
+.booking-card .field > input,
+.booking-card .field > select,
+.booking-card .field > textarea {
+  box-sizing: border-box;
+  display: block;
   width: 100%;
-  padding: 12px;
-}
-
-.field select {
-  padding: 12px;
-  width: 100%;
-  appearance: auto;
-  background-color: #fff;
+  max-width: 100%;
+  padding: 12px 14px;
   border: 1px solid #f0c8d5;
   border-radius: 10px;
+  background: #fff;
   color: #28222a;
+  font: inherit;
+}
+
+.booking-card .field > input,
+.booking-card .field > select {
   min-height: 48px;
+}
+
+.booking-card .field > textarea {
+  min-height: 112px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.booking-card .field > small {
+  display: block;
+  margin-top: 6px;
+  color: #6f6670;
+  line-height: 1.4;
 }
 
 .field-hint {
