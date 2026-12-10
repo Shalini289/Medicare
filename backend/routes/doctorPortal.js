@@ -1,6 +1,7 @@
 const express = require("express");
 const {
   createDoctorNote,
+  registerDoctorPatient,
   createPatientPrescription,
   getDiagnosisSuggestions,
   getDoctorDashboard,
@@ -17,6 +18,7 @@ const router = express.Router();
 router.use(protect, doctorOnly);
 
 router.get("/dashboard", getDoctorDashboard);
+router.post("/patients", registerDoctorPatient);
 router.put("/availability", updateAvailability);
 router.post("/appointments", scheduleAppointment);
 router.put("/appointments/:id/status", updateAppointmentStatus);

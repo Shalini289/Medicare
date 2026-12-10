@@ -21,10 +21,7 @@ import "../styles/offlineClinic.css";
 import "../styles/voiceAssistant.css";
 import "../styles/storedReports.css";
 
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import FormEnterKey from "../components/FormEnterKey";
-import RoleWorkspaceGuard from "../components/RoleWorkspaceGuard";
+import AppShell from "../components/AppShell";
 
 export const metadata = {
   title: {
@@ -45,14 +42,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="app-body">
-        <FormEnterKey />
-        <RoleWorkspaceGuard>
-          <Navbar />
-          <main className="main-content">
-            {children}
-          </main>
-          <Footer />
-        </RoleWorkspaceGuard>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

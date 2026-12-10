@@ -1,11 +1,14 @@
 const Appointment = require("../models/Appointment");
+const crypto = require("crypto");
 const Doctor = require("../models/Doctor");
+const DoctorPatient = require("../models/DoctorPatient");
 const DoctorNote = require("../models/DoctorNote");
 const MedicalProfile = require("../models/MedicalProfile");
 const Notification = require("../models/Notification");
 const Prescription = require("../models/Prescription");
 const User = require("../models/User");
 const sendEmail = require("../utils/sendEmail");
+const { normalizePhone, validatePhone } = require("../utils/phoneValidation");
 
 const diagnosisRules = [
   {
@@ -116,8 +119,15 @@ const buildDiagnosisSuggestions = (text = "") => {
   };
 };
 
-const buildPatientRows = async (doctorId, appointments) => {
-  const patientIds = [...new Set(appointments.map((item) => item.user?._id?.toString()).filter(Boolean))];
+const buildPatientRows = async (doctorId, appointments, registeredPatients = []) => {
+  const patientById = new Map();
+  appointments.forEach((appointment) => {
+    if (appointment.user?._id) patientById.set(appointment.user._id.toString(), appointment.user);
+  });
+  registeredPatients.forEach((link) => {
+    if (link.patient?._id) patientById.set(link.patient._id.toString(), link.patient);
+  });
+  const patientIds = [...patientById.keys()];
   const [profiles, prescriptions, notes] = await Promise.all([
     MedicalProfile.find({ user: { $in: patientIds } }),
     Prescription.find({ user: { $in: patientIds } }).sort({ issuedDate: -1 }),
@@ -126,7 +136,7 @@ const buildPatientRows = async (doctorId, appointments) => {
 
   return patientIds.map((id) => {
     const appointmentList = appointments.filter((item) => item.user?._id?.toString() === id);
-    const patient = appointmentList[0]?.user;
+    const patient = patientById.get(id);
     const profile = profiles.find((item) => item.user.toString() === id);
     const patientPrescriptions = prescriptions.filter((item) => item.user.toString() === id);
     const patientNotes = notes.filter((item) => item.patient.toString() === id);
@@ -154,19 +164,20 @@ exports.getDoctorDashboard = async (req, res) => {
     return res.status(404).json({ msg: "Doctor not found" });
   }
 
-  const [doctor, appointments] = await Promise.all([
+  const [doctor, appointments, registeredPatients] = await Promise.all([
     Doctor.findById(doctorId),
     Appointment.find({ doctor: doctorId })
       .populate("user", "name email phone")
       .populate("doctor", "name specialization hospital availabilitySchedule availableToday")
       .sort({ date: -1, time: 1 }),
+    DoctorPatient.find({ doctor: doctorId }).populate("patient", "name email phone"),
   ]);
 
   if (!doctor) {
     return res.status(404).json({ msg: "Doctor not found" });
   }
 
-  const patients = await buildPatientRows(doctorId, appointments);
+  const patients = await buildPatientRows(doctorId, appointments, registeredPatients);
   const today = new Date().toISOString().slice(0, 10);
 
   res.json({
@@ -179,6 +190,69 @@ exports.getDoctorDashboard = async (req, res) => {
     },
     appointments,
     patients,
+  });
+};
+
+exports.registerDoctorPatient = async (req, res) => {
+  const name = req.body.name?.trim();
+  const email = req.body.email?.trim().toLowerCase();
+  const phone = normalizePhone(req.body.phone);
+
+  if (!name || name.length < 2 || !/^[a-zA-Z\s.'-]+$/.test(name)) {
+    return res.status(400).json({ msg: "Enter a valid patient name" });
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ msg: "Enter a valid patient email address" });
+  }
+
+  const phoneError = validatePhone(phone, "Phone", { required: false });
+  if (phoneError) return res.status(400).json({ msg: phoneError });
+
+  const doctorId = await getDoctorId(req);
+  if (!doctorId) return res.status(404).json({ msg: "Doctor profile not found" });
+
+  let patient = await User.findOne({ email });
+  let created = false;
+  let setupUrl;
+  let emailSent;
+
+  if (patient && patient.role !== "user") {
+    return res.status(409).json({ msg: "That email address belongs to a provider account" });
+  }
+
+  if (!patient) {
+    patient = await User.create({
+      name,
+      email,
+      phone,
+      password: `${crypto.randomBytes(24).toString("base64url")}Aa1`,
+      role: "user",
+    });
+    created = true;
+
+    const resetToken = patient.createPasswordResetToken();
+    await patient.save({ validateBeforeSave: false });
+    const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
+    setupUrl = `${frontendUrl}/set-password/${resetToken}`;
+    emailSent = await sendEmail(
+      patient.email,
+      "Your MediCare patient account is ready",
+      `Dr. ${req.user.name || "your doctor"} created your MediCare patient account. Create your password using this link (expires in 15 minutes):\n\n${setupUrl}`
+    );
+  }
+
+  await DoctorPatient.findOneAndUpdate(
+    { doctor: doctorId, patient: patient._id },
+    { $setOnInsert: { doctor: doctorId, patient: patient._id } },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+
+  res.status(created ? 201 : 200).json({
+    patient: { _id: patient._id, name: patient.name, email: patient.email, phone: patient.phone || "" },
+    created,
+    emailSent,
+    setupUrl: created && !emailSent ? setupUrl : undefined,
+    msg: created ? "Patient account created" : "Existing patient added to your patient list",
   });
 };
 
@@ -263,21 +337,31 @@ exports.approveGuestAppointment = async (req, res) => {
   const appointment = await Appointment.findOne({ _id: req.params.id, doctor: doctorId, approvalStatus: "pending" });
   if (!appointment || !appointment.guest?.email) return res.status(404).json({ msg: "Pending guest request not found" });
   let patient = await User.findOne({ email: appointment.guest.email.toLowerCase() });
+  let emailSent;
+  let setupUrl;
   if (!patient) {
-    patient = await User.create({ name: appointment.guest.name, email: appointment.guest.email.toLowerCase(), phone: appointment.guest.phone, password: require("crypto").randomBytes(18).toString("base64url") + "Aa1", role: "user" });
+    patient = await User.create({ name: appointment.guest.name, email: appointment.guest.email.toLowerCase(), phone: appointment.guest.phone, password: crypto.randomBytes(18).toString("base64url") + "Aa1", role: "user" });
+    const resetToken = patient.createPasswordResetToken();
+    await patient.save({ validateBeforeSave: false });
+    const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
+    setupUrl = `${frontendUrl}/set-password/${resetToken}`;
+    emailSent = await sendEmail(patient.email, "Create your MediCare patient password", `Dr. approved your appointment request. Your patient account is ready. Create your password using this link (expires in 15 minutes):\n\n${setupUrl}`);
+  } else if (patient.role !== "user") {
+    return res.status(409).json({ msg: "That email address belongs to a provider account" });
   }
-  const resetToken = patient.createPasswordResetToken();
-  await patient.save({ validateBeforeSave: false });
-  const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
-  const setupUrl = `${frontendUrl}/reset-password/${resetToken}`;
-  const emailSent = await sendEmail(patient.email, "Your MediCare patient account is ready", `Dr. approved your appointment request. Your patient account is ready. Set your password using this link (expires in 15 minutes):\n\n${setupUrl}`);
   appointment.user = patient._id;
   appointment.patient = patient._id;
   appointment.approvalStatus = "approved";
   await appointment.save();
   await Notification.create({ user: patient._id, title: "Appointment approved", message: `Your appointment on ${appointment.date} at ${appointment.time} is approved. A patient account has been created for you.`, type: "appointment" });
   req.app.get("io")?.emit("appointmentQueueUpdated", { doctor: doctorId.toString(), date: appointment.date });
-  res.json({ appointment, patient: { _id: patient._id, name: patient.name, email: patient.email }, emailSent });
+  res.json({
+    appointment,
+    patient: { _id: patient._id, name: patient.name, email: patient.email },
+    emailSent,
+    setupUrl: emailSent ? undefined : setupUrl,
+    existingAccount: !setupUrl,
+  });
 };
 
 exports.createDoctorNote = async (req, res) => {

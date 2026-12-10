@@ -11,6 +11,7 @@ import {
   addInvoice,
   addMedicine,
   addStaff,
+  createProviderAccount,
   deleteAmbulance,
   deleteDepartment,
   deleteDoctor,
@@ -118,6 +119,18 @@ const emptyDepartmentForm = {
   phone: "",
   beds: "",
   status: "active",
+};
+
+const emptyAccountForm = {
+  name: "",
+  email: "",
+  password: "",
+  role: "pharmacy",
+  phone: "",
+  emergencyPhone: "",
+  hospitalName: "",
+  city: "",
+  specialization: "",
 };
 
 const formatCurrency = (value) =>
@@ -258,11 +271,13 @@ export default function AdminDashboard() {
   const [claimForm, setClaimForm] = useState(emptyClaimForm);
   const [ambulanceForm, setAmbulanceForm] = useState(emptyAmbulanceForm);
   const [departmentForm, setDepartmentForm] = useState(emptyDepartmentForm);
+  const [accountForm, setAccountForm] = useState(emptyAccountForm);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const tabs = useMemo(() => ([
     { id: "overview", label: "Analytics" },
+    { id: "accounts", label: "Create account" },
     { id: "users", label: "Users" },
     { id: "records", label: "Records" },
     { id: "hospitals", label: "Beds" },
@@ -459,6 +474,29 @@ export default function AdminDashboard() {
     setDepartmentForm(emptyDepartmentForm);
     setEditing("department", null);
     showSaved("Department saved");
+  };
+
+  const saveAccount = async () => {
+    if (!accountForm.name.trim() || !accountForm.email.trim() || !accountForm.password) {
+      return setError("Name, email, and password are required");
+    }
+    if (accountForm.role === "doctor" && !accountForm.specialization.trim()) {
+      return setError("Doctor specialization is required");
+    }
+    if (accountForm.role === "hospital" && (!accountForm.hospitalName.trim() || !accountForm.city.trim())) {
+      return setError("Hospital name and city are required for hospital accounts");
+    }
+
+    setError("");
+    try {
+      const result = await createProviderAccount(accountForm);
+      setAccountForm({ ...emptyAccountForm, role: accountForm.role });
+      setMessage(`${result.user?.role || "User"} account created for ${result.user?.email || accountForm.email}`);
+      setActiveTab("users");
+      await loadDashboard();
+    } catch (err) {
+      setError(err.message || "Could not create account");
+    }
   };
 
   const editHospital = (hospital) => {
@@ -668,6 +706,87 @@ export default function AdminDashboard() {
               </section>
             </div>
           </>
+        )}
+
+        {activeTab === "accounts" && (
+          <section className="admin-section">
+            <h2>Create an account</h2>
+            <p>Create an admin, doctor, pathology, pharmacy, or hospital login. Passwords must be at least 8 characters and include uppercase, lowercase, and a number.</p>
+            <div className="admin-form" data-enter-submit>
+              <input
+                aria-label="Full name"
+                placeholder="Full name"
+                autoComplete="name"
+                value={accountForm.name}
+                onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })}
+              />
+              <input
+                aria-label="Email"
+                placeholder="Email (Gmail with a digit)"
+                type="email"
+                autoComplete="email"
+                value={accountForm.email}
+                onChange={(e) => setAccountForm({ ...accountForm, email: e.target.value })}
+              />
+              <input
+                aria-label="Temporary password"
+                placeholder="Temporary password"
+                type="password"
+                autoComplete="new-password"
+                value={accountForm.password}
+                onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
+              />
+              <select
+                aria-label="Account role"
+                value={accountForm.role}
+                onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })}
+              >
+                <option value="admin">Admin</option>
+                <option value="doctor">Doctor</option>
+                <option value="pathology">Pathology</option>
+                <option value="pharmacy">Pharmacy</option>
+                <option value="hospital">Hospital</option>
+              </select>
+              {accountForm.role === "doctor" && (
+                <input
+                  aria-label="Specialization"
+                  placeholder="Doctor specialization"
+                  value={accountForm.specialization}
+                  onChange={(e) => setAccountForm({ ...accountForm, specialization: e.target.value })}
+                />
+              )}
+              <input
+                aria-label="Phone"
+                placeholder="Phone (optional)"
+                autoComplete="tel"
+                value={accountForm.phone}
+                onChange={(e) => setAccountForm({ ...accountForm, phone: e.target.value })}
+              />
+              {accountForm.role === "hospital" && (
+                <>
+                  <input
+                    aria-label="Hospital name"
+                    placeholder="Hospital name"
+                    value={accountForm.hospitalName}
+                    onChange={(e) => setAccountForm({ ...accountForm, hospitalName: e.target.value })}
+                  />
+                  <input
+                    aria-label="City"
+                    placeholder="City"
+                    value={accountForm.city}
+                    onChange={(e) => setAccountForm({ ...accountForm, city: e.target.value })}
+                  />
+                  <input
+                    aria-label="Emergency phone"
+                    placeholder="Emergency phone (optional)"
+                    value={accountForm.emergencyPhone}
+                    onChange={(e) => setAccountForm({ ...accountForm, emergencyPhone: e.target.value })}
+                  />
+                </>
+              )}
+              <button data-enter-submit-button onClick={saveAccount}>Create account</button>
+            </div>
+          </section>
         )}
 
         {activeTab === "users" && (

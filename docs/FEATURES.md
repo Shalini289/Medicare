@@ -33,6 +33,7 @@ This file groups MediCare features by user role and product area.
 ## Admin Features
 
 - Database-backed analytics
+- Create admin, doctor, pathology, pharmacy, and hospital accounts
 - User management
 - Doctor management
 - Appointment tracking
@@ -49,6 +50,8 @@ This file groups MediCare features by user role and product area.
 ## Doctor Features
 
 - Doctor-only portal
+- Register or link patient accounts to the doctor's patient list
+- Email new patients a one-time password setup link
 - Auto-created doctor profile if missing
 - Appointment dashboard
 - Availability management

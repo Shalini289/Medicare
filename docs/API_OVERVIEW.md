@@ -19,7 +19,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 | Auth | `/api/auth` | Signup, login, profile, password, 2FA, reset password |
 | Dashboard | `/api/dashboard` | Patient dashboard data |
 | Doctors | `/api/doctors` | Doctor listing and doctor profile |
-| Doctor Portal | `/api/doctor-portal` | Doctor dashboard, notes, prescriptions, diagnosis support |
+| Doctor Portal | `/api/doctor-portal` | Doctor dashboard, patient registration, notes, prescriptions, diagnosis support |
 | Appointments | `/api/appointments` | Booking, slots, appointment history, cancellation, live queue |
 | Pharmacy | `/api/pharmacy` | Medicines, orders, inventory, alerts |
 | Blood Donors | `/api/blood-donors` | Donor search and donor profile |

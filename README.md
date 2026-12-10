@@ -31,7 +31,7 @@ The frontend filters workspace navigation by role and redirects users away from 
 ## Features
 
 - Patient tools for finding doctors and care services, booking appointments, tracking health records, managing family health, and ordering medicines.
-- Doctor tools for appointment management, notes, prescriptions, and diagnosis suggestions.
+- Doctor tools for patient registration, appointment management, notes, prescriptions, and diagnosis suggestions.
 - Pathology workflows for lab tests, bookings, and report updates.
 - Hospital bed and occupancy management with realtime availability updates.
 - Pharmacy inventory and order management, including a demo payment flow when Razorpay is not configured.
@@ -103,7 +103,7 @@ The root `package.json` convenience commands (`dev`, `build`, `start`, and `lint
 
 ## Accounts and demo data
 
-The login page is the available authentication screen. The former `/signup` page has been removed. The backend still exposes `POST /api/auth/register` for patient account creation; it does not accept provider or admin roles. Provider accounts are created through the admin API. Admin account provisioning must be handled separately.
+The login page is the available authentication screen. The former `/signup` page has been removed. The backend still exposes `POST /api/auth/register` for patient account creation; it does not accept provider or admin roles. Admins can create admin, doctor, pathology, pharmacy, and hospital accounts from the Admin dashboard's **Create account** tab.
 
 For a local demo database, the backend provides:
 
@@ -123,6 +123,7 @@ Other available seed commands are `npm.cmd run seed:doctors` and `npm.cmd run se
 | `/` | Landing page |
 | `/login` | Sign in |
 | `/forgot-password` and `/reset-password/[token]` | Password recovery |
+| `/set-password/[token]` | Patient account password setup from an emailed link (standalone page) |
 | `/dashboard` | Patient dashboard |
 | `/profile` and `/security` | Account profile and security settings |
 | `/doctors` and `/doctors/[id]` | Browse doctors and view a doctor |

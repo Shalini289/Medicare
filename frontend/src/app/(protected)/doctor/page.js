@@ -7,6 +7,7 @@ import { getMyDoctorProfile } from "@/services/doctorService";
 import { getCurrentUser } from "@/utils/auth";
 import {
   createDoctorNote,
+  registerDoctorPatient,
   approveGuestAppointment,
   createDoctorPrescription,
   getDoctorDiagnosisSuggestions,
@@ -52,6 +53,12 @@ const blankNote = {
   plan: "",
 };
 
+const blankPatientRegistration = {
+  name: "",
+  email: "",
+  phone: "",
+};
+
 const defaultAvailability = [
   { day: "Monday", startTime: "09:00", endTime: "13:00", mode: "both" },
   { day: "Wednesday", startTime: "14:00", endTime: "18:00", mode: "video" },
@@ -69,6 +76,8 @@ export default function DoctorPortalPage() {
   const [scheduleForm, setScheduleForm] = useState(blankSchedule);
   const [prescriptionForm, setPrescriptionForm] = useState(blankPrescription);
   const [noteForm, setNoteForm] = useState(blankNote);
+  const [patientForm, setPatientForm] = useState(blankPatientRegistration);
+  const [setupUrl, setSetupUrl] = useState("");
   const [aiInput, setAiInput] = useState("");
   const [aiResult, setAiResult] = useState(null);
   const [availability, setAvailability] = useState(defaultAvailability);
@@ -147,6 +156,31 @@ export default function DoctorPortalPage() {
   }, [accessStatus, loadDashboard]);
 
   const patientOptions = patients.length ? patients : [{ _id: "", name: "No patients yet" }];
+
+  const registerPatient = async (event) => {
+    event.preventDefault();
+    setError("");
+    setStatus("");
+    setSetupUrl("");
+
+    try {
+      const result = await registerDoctorPatient(patientForm);
+      const patientId = result.patient._id;
+      setPatientForm(blankPatientRegistration);
+      setScheduleForm((current) => ({ ...current, patientId }));
+      setPrescriptionForm((current) => ({ ...current, patientId }));
+      setNoteForm((current) => ({ ...current, patientId }));
+      setSetupUrl(result.setupUrl || "");
+      setStatus(result.created
+        ? result.emailSent
+          ? `Patient account created. Password setup instructions were emailed to ${result.patient.email}.`
+          : "Patient account created, but setup email could not be delivered. Share the temporary setup link below with the patient."
+        : "Existing patient account added to your patient list.");
+      await loadDashboard(doctorId);
+    } catch (err) {
+      setError(err.message || "Could not register patient");
+    }
+  };
 
   const changeMedicine = (index, field, value) => {
     setPrescriptionForm((current) => ({
@@ -352,6 +386,39 @@ export default function DoctorPortalPage() {
           <h2>Patient management</h2>
         </div>
 
+        <form className="doctor-form-grid" onSubmit={registerPatient}>
+          <label>
+            Patient name
+            <input
+              value={patientForm.name}
+              onChange={(event) => setPatientForm((current) => ({ ...current, name: event.target.value }))}
+              autoComplete="name"
+              required
+            />
+          </label>
+          <label>
+            Patient email
+            <input
+              type="email"
+              value={patientForm.email}
+              onChange={(event) => setPatientForm((current) => ({ ...current, email: event.target.value }))}
+              autoComplete="email"
+              required
+            />
+          </label>
+          <label>
+            Phone (optional)
+            <input
+              type="tel"
+              value={patientForm.phone}
+              onChange={(event) => setPatientForm((current) => ({ ...current, phone: event.target.value }))}
+              autoComplete="tel"
+            />
+          </label>
+          <button className="btn-primary" type="submit" disabled={!doctorId}>Register patient</button>
+        </form>
+        {setupUrl && <p className="doctor-alert">Patient password setup link: <a href={setupUrl} target="_blank" rel="noreferrer">Open setup link</a></p>}
+
         <div className="patient-grid">
           {patients.length === 0 ? (
             <p className="empty-state">No patients yet. Schedule an appointment to start managing patients.</p>
@@ -430,7 +497,12 @@ export default function DoctorPortalPage() {
                 {item.approvalStatus === "pending" ? <button type="button" className="btn-primary" onClick={async () => {
                   try {
                     const result = await approveGuestAppointment(doctorId, item._id);
-                    setStatus(result.emailSent ? `Patient registered. Setup link emailed to ${result.patient.email}.` : "Patient registered, but email could not be delivered. Check mail configuration.");
+                    setSetupUrl(result.setupUrl || "");
+                    setStatus(result.emailSent
+                      ? `Patient registered. Password setup instructions were emailed to ${result.patient.email}.`
+                      : result.existingAccount
+                        ? "Appointment approved and linked to the existing patient account."
+                        : "Patient registered, but setup email could not be delivered. Share the temporary setup link below with the patient.");
                     await loadDashboard(doctorId);
                   } catch (error) { setStatus(error.message || "Could not approve request."); }
                 }}>Approve and register patient</button> : <select

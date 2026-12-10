@@ -214,7 +214,7 @@ const createProviderAccount = async (req, res) => {
   const { name, email, password, role } = req.body;
   const cleanName = name?.trim();
   const cleanEmail = email?.trim().toLowerCase();
-  const allowedRoles = ["doctor", "pathology", "pharmacy", "hospital"];
+  const allowedRoles = ["admin", "doctor", "pathology", "pharmacy", "hospital"];
   const gmailWithDigitsPattern = /^[^\s@]*\d[^\s@]*@gmail\.com$/i;
 
   if (!cleanName || cleanName.length < 2 || !/^[a-zA-Z\s.'-]+$/.test(cleanName)) {
@@ -227,7 +227,7 @@ const createProviderAccount = async (req, res) => {
     return res.status(400).json({ msg: "Password must be 8+ characters and include uppercase, lowercase, and a number" });
   }
   if (!allowedRoles.includes(role)) {
-    return res.status(400).json({ msg: "Select doctor, pathology, pharmacy, or hospital" });
+    return res.status(400).json({ msg: "Select admin, doctor, pathology, pharmacy, or hospital" });
   }
   if (role === "doctor" && !req.body.specialization?.trim()) {
     return res.status(400).json({ msg: "Specialization is required for doctor accounts" });
@@ -263,7 +263,7 @@ const createProviderAccount = async (req, res) => {
       occupiedBeds: { ICU: 0, oxygen: 0, general: 0 },
     });
   }
-  return res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email, role: user.role }, msg: "Provider account created" });
+  return res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email, role: user.role }, msg: "Account created" });
 };
 
 const getAdminRecords = async (req, res) => {

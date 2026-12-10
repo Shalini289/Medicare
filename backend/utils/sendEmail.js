@@ -111,7 +111,7 @@ const sendEmail = async (to, subject, text) => {
   const config = getMailConfig();
 
   if (!config) {
-    console.log(`Email skipped for ${to}: ${subject}\n${text}`);
+    console.log(`Email skipped for ${to}: ${subject}`);
     return false;
   }
 
@@ -128,7 +128,6 @@ const sendEmail = async (to, subject, text) => {
     return true;
   } catch (err) {
     console.error(`Email failed for ${to}: ${err.code || "MAIL_ERROR"} ${err.message}`);
-    console.log(`Development fallback email for ${to}: ${subject}\n${text}`);
     return false;
   }
 };

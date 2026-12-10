@@ -8,6 +8,9 @@ const withDoctor = (path, doctorId) => {
 export const getDoctorPortalDashboard = (doctorId) =>
   api(withDoctor("/api/doctor-portal/dashboard", doctorId));
 
+export const registerDoctorPatient = (payload) =>
+  api("/api/doctor-portal/patients", "POST", payload);
+
 export const updateDoctorAvailability = (doctorId, payload) =>
   api("/api/doctor-portal/availability", "PUT", { ...payload, doctorId });
 
