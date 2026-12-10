@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   FaCalendarCheck,
+  FaFlask,
   FaHeartbeat,
+  FaHospital,
   FaHospitalUser,
   FaIdCard,
   FaLock,
@@ -23,6 +25,8 @@ const roleLabels = {
   user: "Patient",
   doctor: "Doctor",
   pharmacy: "Pharmacy",
+  hospital: "Hospital",
+  pathology: "Pathology",
   admin: "Admin",
 };
 
@@ -37,6 +41,8 @@ const baseQuickLinks = [
 const roleQuickLinks = {
   doctor: [{ href: "/doctor", label: "Doctor Portal", icon: FaUserCircle }],
   pharmacy: [{ href: "/pharmacy", label: "Pharmacy Portal", icon: FaPills }],
+  hospital: [{ href: "/hospital-portal", label: "Hospital Portal", icon: FaHospital }],
+  pathology: [{ href: "/pathology", label: "Pathology Portal", icon: FaFlask }],
   admin: [{ href: "/admin", label: "Admin Portal", icon: FaLock }],
 };
 
@@ -171,8 +177,8 @@ export default function Profile() {
   }, [counts.all, counts.booked, profile]);
 
   const quickLinks = useMemo(() => {
-    if (profile?.role === "admin") return roleQuickLinks.admin || [];
-    return [...(roleQuickLinks[profile?.role] || []), ...baseQuickLinks];
+    if (roleQuickLinks[profile?.role]) return roleQuickLinks[profile.role];
+    return baseQuickLinks;
   }, [profile?.role]);
 
   const handleFormChange = (event) => {

@@ -6,9 +6,9 @@ import { getCurrentUser } from "@/utils/auth";
 
 const workspaceAccessByRole = {
   admin: { home: "/admin", paths: ["/admin", "/profile", "/security"] },
-  hospital: { home: "/hospital-portal", paths: ["/hospital-portal"] },
-  pathology: { home: "/pathology", paths: ["/pathology"] },
-  pharmacy: { home: "/pharmacy", paths: ["/pharmacy"] },
+  hospital: { home: "/hospital-portal", paths: ["/hospital-portal", "/profile", "/security"] },
+  pathology: { home: "/pathology", paths: ["/pathology", "/profile", "/security"] },
+  pharmacy: { home: "/pharmacy", paths: ["/pharmacy", "/profile", "/security"] },
   doctor: {
     home: "/doctor",
     paths: [
@@ -20,6 +20,19 @@ const workspaceAccessByRole = {
       "/notifications",
       "/profile",
       "/security",
+    ],
+  },
+  user: {
+    home: "/dashboard",
+    paths: [
+      "/dashboard", "/profile", "/doctors", "/pharmacy", "/chat",
+      "/find-care", "/lab-tests", "/hospital", "/appointment-queue",
+      "/health-emi", "/voice-assistant", "/symptoms", "/video-call",
+      "/health", "/advanced-care", "/vitals", "/medical-id",
+      "/emergency-contacts", "/blood-donors", "/care-plans",
+      "/vaccinations", "/reminders", "/prescriptions",
+      "/prescription-analyzer", "/family", "/orders", "/reports",
+      "/security", "/notifications",
     ],
   },
 };

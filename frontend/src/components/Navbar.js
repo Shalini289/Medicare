@@ -115,9 +115,21 @@ export default function Navbar() {
       { label: "Profile", href: "/profile" },
       { label: "Security", href: "/security" },
     ],
-    hospital: [{ label: "Hospital Portal", href: "/hospital-portal" }],
-    pathology: [{ label: "Pathology Portal", href: "/pathology" }],
-    pharmacy: [{ label: "Pharmacy", href: "/pharmacy" }],
+    hospital: [
+      { label: "Hospital Portal", href: "/hospital-portal" },
+      { label: "Profile", href: "/profile" },
+      { label: "Security", href: "/security" },
+    ],
+    pathology: [
+      { label: "Pathology Portal", href: "/pathology" },
+      { label: "Profile", href: "/profile" },
+      { label: "Security", href: "/security" },
+    ],
+    pharmacy: [
+      { label: "Pharmacy", href: "/pharmacy" },
+      { label: "Profile", href: "/profile" },
+      { label: "Security", href: "/security" },
+    ],
     doctor: [
       { label: "Doctor Portal", href: "/doctor" },
       { label: "Appointment Queue", href: "/appointment-queue" },

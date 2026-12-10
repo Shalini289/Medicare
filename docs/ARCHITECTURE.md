@@ -42,12 +42,12 @@ Page or Component
 ## Authentication Flow
 
 ```text
-Signup/Login
+Patient registration API (no signup page) / Login
   -> /api/auth/register or /api/auth/login
   -> backend validates credentials
   -> JWT generated
   -> frontend stores token
-  -> protected pages decode token role
+  -> role-based frontend workspace guard
   -> backend verifies token on protected APIs
 ```
 

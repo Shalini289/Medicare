@@ -50,7 +50,7 @@ frontend/src/
 
 | Feature | Frontend | Backend |
 | --- | --- | --- |
-| Authentication | `app/login`, `app/signup`, `app/(protected)/security` | `routes/auth.js`, `controllers/authController.js`, `models/User.js` |
+| Authentication | `app/login`, `app/forgot-password`, `app/reset-password/[token]`, `app/(protected)/security` | `routes/auth.js`, `controllers/authController.js`, `models/User.js` |
 | Dashboard | `app/(protected)/dashboard` | `routes/dashboard.js`, `controllers/dashboardController.js` |
 | Doctors | `app/doctors`, `app/doctors/[id]` | `routes/doctors.js`, `controllers/doctorController.js`, `models/Doctor.js` |
 | Doctor Portal | `app/(protected)/doctor` | `routes/doctorPortal.js`, `controllers/doctorPortalController.js` |

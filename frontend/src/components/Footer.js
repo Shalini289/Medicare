@@ -4,6 +4,34 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getCurrentUser } from "@/utils/auth";
 
+const workspaceFooterLinks = {
+  admin: {
+    heading: "Admin",
+    items: [["Admin Portal", "/admin"], ["Profile", "/profile"], ["Security", "/security"]],
+  },
+  doctor: {
+    heading: "Doctor",
+    items: [
+      ["Doctor Portal", "/doctor"], ["Appointment Queue", "/appointment-queue"],
+      ["Offline Clinic", "/offline-clinic"], ["Chat", "/chat"],
+      ["Video Call", "/video-call"], ["Notifications", "/notifications"],
+      ["Profile", "/profile"], ["Security", "/security"],
+    ],
+  },
+  hospital: {
+    heading: "Hospital",
+    items: [["Hospital Portal", "/hospital-portal"], ["Profile", "/profile"], ["Security", "/security"]],
+  },
+  pathology: {
+    heading: "Pathology",
+    items: [["Pathology Portal", "/pathology"], ["Profile", "/profile"], ["Security", "/security"]],
+  },
+  pharmacy: {
+    heading: "Pharmacy",
+    items: [["Pharmacy", "/pharmacy"], ["Profile", "/profile"], ["Security", "/security"]],
+  },
+};
+
 export default function Footer() {
   const [role, setRole] = useState(null);
 
@@ -18,7 +46,7 @@ export default function Footer() {
     };
   }, []);
 
-  const isAdmin = role === "admin";
+  const workspaceLinks = workspaceFooterLinks[role];
 
   return (
     <footer className="footer">
@@ -30,12 +58,12 @@ export default function Footer() {
 
         {role !== null && (
           <div className="footer-links">
-            {isAdmin ? (
+            {workspaceLinks ? (
               <div>
-                <h4>Admin</h4>
-                <Link href="/admin">Admin Portal</Link>
-                <Link href="/profile">Profile</Link>
-                <Link href="/security">Security</Link>
+                <h4>{workspaceLinks.heading}</h4>
+                {workspaceLinks.items.map(([label, href]) => (
+                  <Link href={href} key={href}>{label}</Link>
+                ))}
               </div>
             ) : (
               <>
