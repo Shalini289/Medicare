@@ -47,7 +47,6 @@ app.use("/api/payment", require("./routes/payment"));
 app.use("/api/ai", require("./routes/ai"));
 app.use("/api/health-emi", require("./routes/healthEmi"));
 app.use("/api/review", require("./routes/review"));
-app.use("/api/family", require("./routes/family"));
 app.use("/api/chat", require("./routes/chat"));
 app.use("/api/hospital", require("./routes/hospital"));
 app.use("/api/admin", require("./routes/admin"));

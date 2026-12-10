@@ -49,6 +49,9 @@ const buildVideoAccessResponse = (appointment, doctor, nowMinutes) => {
       time: appointment.time,
       status: appointment.status,
     },
+    patient: {
+      name: appointment.patient?.name || appointment.user?.name || appointment.guest?.name || "Patient",
+    },
     doctor: {
       _id: doctor._id,
       name: doctor.name,
@@ -64,7 +67,7 @@ const buildVideoAccessResponse = (appointment, doctor, nowMinutes) => {
 
 const bookAppointment = async (req, res) => {
   try {
-    const { doctor, date, patient, guest, diseaseSummary } = req.body;
+    const { doctor, date, guest, diseaseSummary } = req.body;
 
     if (!doctor || !mongoose.isValidObjectId(doctor)) {
       return res.status(400).json({ msg: "Please select a valid doctor" });
@@ -94,17 +97,12 @@ const bookAppointment = async (req, res) => {
     if (!req.user && !/^[^\s@]*\d[^\s@]*@gmail\.com$/i.test(guest.email.trim())) {
       return res.status(400).json({ msg: "Use a Gmail address with at least one digit before @gmail.com" });
     }
-    const patientValue =
-      patient && patient !== "self" && mongoose.isValidObjectId(patient)
-        ? patient
-        : req.user?.id;
-
     const appointment = await Appointment.create({
       ...req.body,
       doctor,
       date,
       time: undefined,
-      patient: patientValue,
+      patient: req.user?.id,
       user: req.user?.id,
       guest: req.user ? undefined : { name: guest.name.trim(), email: guest.email.trim().toLowerCase(), phone: guest.phone.trim() },
       diseaseSummary: diseaseSummary?.trim() || "",
@@ -169,7 +167,9 @@ const checkVideoCallAccess = async (req, res) => {
     ];
   }
 
-  const appointments = await Appointment.find(query).sort({ time: 1 });
+  const appointments = await Appointment.find(query)
+    .populate("user patient", "name email")
+    .sort({ time: 1 });
   const activeAppointment = appointments.find((appointment) => {
     const startMinutes = toMinutes(appointment.time);
     const endMinutes = startMinutes + Number(doctor.slotDurationMinutes || AVERAGE_CONSULT_MINUTES);

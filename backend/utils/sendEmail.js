@@ -27,13 +27,31 @@ const sendEmail = async (to, subject, text) => {
     return false;
   }
 
+  const transporter = nodemailer.createTransport({
+    ...config.transport,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
+  });
+  let timeoutId;
+
   try {
-    const transporter = nodemailer.createTransport(config.transport);
-    await transporter.sendMail({ from: config.from, to, subject, text });
+    await Promise.race([
+      transporter.sendMail({ from: config.from, to, subject, text }),
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          transporter.close();
+          reject(new Error("Email sending timed out after 15 seconds"));
+        }, 15000);
+      }),
+    ]);
     return true;
   } catch (err) {
     console.error(`Email failed for ${to}: ${err.code || "MAIL_ERROR"} ${err.message}`);
     return false;
+  } finally {
+    clearTimeout(timeoutId);
+    transporter.close();
   }
 };
 

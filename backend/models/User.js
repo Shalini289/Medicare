@@ -15,14 +15,6 @@ const userSchema = new mongoose.Schema({
     default: "user"
   },
 
-  familyMembers: [
-    {
-      name: String,
-      age: Number,
-      relation: String
-    }
-  ],
-
   resetPasswordToken: String,
   resetPasswordExpire: Date
 }, { timestamps: true });

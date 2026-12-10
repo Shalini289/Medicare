@@ -35,14 +35,13 @@ const connect = async () => {
   await mongoose.connect(process.env.MONGO_URI);
 };
 
-const upsertUser = async ({ email, name, role, phone, familyMembers = [] }) => {
+const upsertUser = async ({ email, name, role, phone }) => {
   const existing = await User.findOne({ email });
 
   if (existing) {
     existing.name = name;
     existing.role = role;
     existing.phone = phone;
-    existing.familyMembers = familyMembers;
     await existing.save();
     return existing;
   }
@@ -53,7 +52,6 @@ const upsertUser = async ({ email, name, role, phone, familyMembers = [] }) => {
     role,
     phone,
     password: demoPassword,
-    familyMembers,
   });
 };
 
@@ -80,10 +78,6 @@ const seedDemo = async () => {
       name: "Arju Nayaka",
       role: "user",
       phone: "+91 98765 43210",
-      familyMembers: [
-        { name: "Meena Nayaka", age: 45, relation: "Mother" },
-        { name: "Rohan Nayaka", age: 16, relation: "Brother" },
-      ],
     }),
     secondPatient: await upsertUser({
       email: "ravi@medicare.demo",
