@@ -9,7 +9,6 @@ export const API_ENDPOINTS = {
 export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",
-  SIGNUP: "/signup",
   DOCTORS: "/doctors",
   PROFILE: "/profile",
   PHARMACY: "/pharmacy"

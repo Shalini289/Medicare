@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getCurrentUser } from "@/utils/auth";
 
 const workspaceAccessByRole = {
+  admin: { home: "/admin", paths: ["/admin", "/profile", "/security"] },
   hospital: { home: "/hospital-portal", paths: ["/hospital-portal"] },
   pathology: { home: "/pathology", paths: ["/pathology"] },
   pharmacy: { home: "/pharmacy", paths: ["/pharmacy"] },

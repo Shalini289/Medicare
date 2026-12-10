@@ -1,6 +1,25 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { getCurrentUser } from "@/utils/auth";
 
 export default function Footer() {
+  const [role, setRole] = useState(null);
+
+  useEffect(() => {
+    const syncRole = () => setRole(getCurrentUser()?.role || "");
+    syncRole();
+    window.addEventListener("authchange", syncRole);
+    window.addEventListener("storage", syncRole);
+    return () => {
+      window.removeEventListener("authchange", syncRole);
+      window.removeEventListener("storage", syncRole);
+    };
+  }, []);
+
+  const isAdmin = role === "admin";
+
   return (
     <footer className="footer">
       <div className="footer-container">
@@ -9,27 +28,40 @@ export default function Footer() {
           <p>Your trusted healthcare companion</p>
         </div>
 
-        <div className="footer-links">
-          <div>
-            <h4>Services</h4>
-            <Link href="/doctors">Doctors</Link>
-            <Link href="/pharmacy">Pharmacy</Link>
-            <Link href="/lab-tests">Lab Tests</Link>
-          </div>
+        {role !== null && (
+          <div className="footer-links">
+            {isAdmin ? (
+              <div>
+                <h4>Admin</h4>
+                <Link href="/admin">Admin Portal</Link>
+                <Link href="/profile">Profile</Link>
+                <Link href="/security">Security</Link>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <h4>Services</h4>
+                  <Link href="/doctors">Doctors</Link>
+                  <Link href="/pharmacy">Pharmacy</Link>
+                  <Link href="/lab-tests">Lab Tests</Link>
+                </div>
 
-          <div>
-            <h4>Account</h4>
-            <Link href="/profile">Profile</Link>
-            <Link href="/orders">Orders</Link>
-            <Link href="/family">Family</Link>
-          </div>
+                <div>
+                  <h4>Account</h4>
+                  <Link href="/profile">Profile</Link>
+                  <Link href="/orders">Orders</Link>
+                  <Link href="/family">Family</Link>
+                </div>
 
-          <div>
-            <h4>Support</h4>
-            <Link href="/chat">Chat</Link>
-            <Link href="/notifications">Notifications</Link>
+                <div>
+                  <h4>Support</h4>
+                  <Link href="/chat">Chat</Link>
+                  <Link href="/notifications">Notifications</Link>
+                </div>
+              </>
+            )}
           </div>
-        </div>
+        )}
       </div>
 
       <div className="footer-bottom">

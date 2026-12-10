@@ -171,6 +171,7 @@ export default function Profile() {
   }, [counts.all, counts.booked, profile]);
 
   const quickLinks = useMemo(() => {
+    if (profile?.role === "admin") return roleQuickLinks.admin || [];
     return [...(roleQuickLinks[profile?.role] || []), ...baseQuickLinks];
   }, [profile?.role]);
 
