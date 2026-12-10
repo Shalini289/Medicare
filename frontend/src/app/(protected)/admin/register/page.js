@@ -9,7 +9,6 @@ import "@/styles/admin.css";
 const emptyForm = {
   name: "",
   email: "",
-  password: "",
   role: "pharmacy",
   phone: "",
   emergencyPhone: "",
@@ -49,7 +48,7 @@ export default function AdminProviderRegistrationPage() {
 
     try {
       const result = await createProviderAccount(form);
-      setMessage(`${result.user?.role || "Provider"} account created for ${result.user?.email || form.email}.`);
+      setMessage(result.msg || `Password setup email sent to ${result.user?.email || form.email}.`);
       setForm({ ...emptyForm, role: form.role });
     } catch (submitError) {
       setError(submitError.message || "Could not create account.");
@@ -92,10 +91,6 @@ export default function AdminProviderRegistrationPage() {
           <label>Email
             <input name="email" type="email" value={form.email} onChange={update} autoComplete="email" placeholder="user23424@gmail.com" required />
           </label>
-          <label>Password
-            <input name="password" type="password" value={form.password} onChange={update} autoComplete="new-password" minLength={8} required />
-            <small>At least 8 characters, with uppercase, lowercase, and a number.</small>
-          </label>
           <label>Phone (optional)
             <input name="phone" type="tel" value={form.phone} onChange={update} autoComplete="tel" />
           </label>
@@ -117,7 +112,7 @@ export default function AdminProviderRegistrationPage() {
           </>}
 
           <button className="btn-primary" type="submit" disabled={saving}>
-            {saving ? "Creating account..." : "Create account"}
+            {saving ? "Sending setup email..." : "Create account"}
           </button>
         </form>
       </section>

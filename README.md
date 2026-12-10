@@ -135,13 +135,13 @@ For medicine demo data, run `npm.cmd run seed:medicines`.
 | `/pathology` | Pathology workspace |
 | `/hospital-portal` | Hospital workspace |
 
-Patient health tools are under routes such as `/health`, `/vitals`, `/medical-id`, `/care-plans`, `/vaccinations`, `/reminders`, `/family`, `/prescriptions`, `/reports`, and `/notifications`. Access to workspace routes depends on the signed-in role.
+Patient health tools are under routes such as `/health`, `/vitals`, `/medical-id`, `/care-plans`, `/vaccinations`, `/reminders`, `/family`, `/prescriptions`, and `/notifications`. Access to workspace routes depends on the signed-in role.
 
 ## Backend API groups
 
 The Express server mounts these API groups under `/api`:
 
-`auth`, `dashboard`, `doctors`, `doctor-portal`, `appointments`, `pharmacy`, `blood-donors`, `payment`, `ai`, `health-emi`, `review`, `family`, `chat`, `hospital`, `admin`, `notifications`, `medicine-reminders`, `prescriptions`, `stored-reports`, `vitals`, `medical-profile`, `lab-tests`, `care-plans`, and `vaccinations`.
+`auth`, `dashboard`, `doctors`, `doctor-portal`, `appointments`, `pharmacy`, `blood-donors`, `payment`, `ai`, `health-emi`, `review`, `family`, `chat`, `hospital`, `admin`, `notifications`, `medicine-reminders`, `prescriptions`, `vitals`, `medical-profile`, `lab-tests`, `care-plans`, and `vaccinations`.
 
 The detailed [API Overview](./docs/API_OVERVIEW.md) describes their main endpoints and authentication requirements.
 

@@ -2,7 +2,7 @@
 
 import "../styles/navbar.css";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import NotificationBell from "./NotificationBell";
 import { getCurrentUser, getToken } from "@/utils/auth";
 
@@ -64,6 +64,8 @@ export default function Navbar() {
   const [role, setRole] = useState("");
   const [open, setOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState(null);
+  const navLinksRef = useRef(null);
+  const dropdownRefs = useRef({});
 
   useEffect(() => {
     const syncAuthState = () => {
@@ -83,6 +85,38 @@ export default function Navbar() {
       window.removeEventListener("storage", syncAuthState);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open && !activeGroup) return undefined;
+
+    const closeOnOutsidePointer = (event) => {
+      if (activeGroup && !dropdownRefs.current[activeGroup]?.contains(event.target)) {
+        setActiveGroup(null);
+      }
+
+      if (
+        open &&
+        !navLinksRef.current?.contains(event.target) &&
+        !event.target.closest?.(".menu-toggle")
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setActiveGroup(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [activeGroup, open]);
 
   const goTo = (href) => {
     setOpen(false);
@@ -164,7 +198,7 @@ export default function Navbar() {
         MediCare
       </button>
 
-      <ul className={`nav-links ${open ? "is-open" : ""}`}>
+      <ul ref={navLinksRef} className={`nav-links ${open ? "is-open" : ""}`}>
         {!restrictedNavigation && navItems.map((item) => (
           <li key={item.href}>
             <button className={isActive(item.href) ? "is-active" : ""} onClick={() => goTo(item.href)}>
@@ -174,7 +208,14 @@ export default function Navbar() {
         ))}
 
         {visibleGroups.map((group) => (
-          <li className="nav-menu-group" key={group.label}>
+          <li
+            className="nav-menu-group"
+            key={group.label}
+            ref={(element) => {
+              if (element) dropdownRefs.current[group.label] = element;
+              else delete dropdownRefs.current[group.label];
+            }}
+          >
             <button
               className={`nav-group-trigger ${group.items.some((item) => isActive(item.href)) ? "is-active" : ""}`}
               aria-expanded={activeGroup === group.label}

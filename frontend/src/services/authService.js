@@ -7,18 +7,6 @@ export const login = async (data) => {
   return res;
 };
 
-export const verifyTwoFactorLogin = async (data) => {
-  const res = await api("/api/auth/2fa/verify", "POST", data);
-  setToken(res.token);
-  return res;
-};
-
-export const getTwoFactorSettings = () =>
-  api("/api/auth/2fa/settings");
-
-export const updateTwoFactorSettings = (enabled) =>
-  api("/api/auth/2fa/settings", "PUT", { enabled });
-
 export const getProfile = () =>
   api("/api/auth/me");
 

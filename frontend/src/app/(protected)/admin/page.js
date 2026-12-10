@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   addAmbulance,
-  addMedicine,
   deleteAmbulance,
   deleteDoctor,
   deleteMedicine,
@@ -20,25 +19,11 @@ import {
   updateUserAdmin,
   updateAmbulance,
   updateAppointment,
-  updateMedicine,
   updateOrder,
 } from "@/services/adminService";
 import { getCurrentUser } from "@/utils/auth";
 
 const emptyUserForm = { name: "", email: "", phone: "" };
-
-const emptyMedicineForm = {
-  name: "",
-  price: "",
-  stock: "",
-  reorderLevel: "10",
-  category: "",
-  supplier: "",
-  barcode: "",
-  batchNumber: "",
-  expiryDate: "",
-  description: "",
-};
 
 const emptyAmbulanceForm = {
   vehicleNumber: "",
@@ -82,7 +67,6 @@ export default function AdminDashboard() {
   const [hospitals, setHospitals] = useState([]);
   const [ambulances, setAmbulances] = useState([]);
   const [editingIds, setEditingIds] = useState({});
-  const [medicineForm, setMedicineForm] = useState(emptyMedicineForm);
   const [ambulanceForm, setAmbulanceForm] = useState(emptyAmbulanceForm);
   const [userForm, setUserForm] = useState(emptyUserForm);
   const [message, setMessage] = useState("");
@@ -178,27 +162,6 @@ export default function AdminDashboard() {
   const showSaved = async (text = "Saved") => {
     setMessage(text);
     await loadDashboard();
-  };
-
-  const saveMedicine = async () => {
-    if (!medicineForm.name || !medicineForm.price) return setError("Fill required medicine fields");
-    const medicinePayload = {
-      name: medicineForm.name,
-      price: medicineForm.price,
-      stock: medicineForm.stock,
-      reorderLevel: medicineForm.reorderLevel,
-      category: medicineForm.category,
-      supplier: medicineForm.supplier,
-      barcode: medicineForm.barcode,
-      batchNumber: medicineForm.batchNumber,
-      expiryDate: medicineForm.expiryDate,
-      description: medicineForm.description,
-    };
-    if (editingIds.medicine) await updateMedicine(editingIds.medicine, medicinePayload);
-    else await addMedicine(medicinePayload);
-    setMedicineForm(emptyMedicineForm);
-    setEditing("medicine", null);
-    showSaved("Medicine inventory saved");
   };
 
   const saveAmbulance = async () => {
@@ -432,12 +395,6 @@ export default function AdminDashboard() {
         {activeTab === "medicines" && (
           <section className="admin-section">
             <h2>Pharmacy inventory</h2>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyMedicineForm).map((field) => (
-                <input key={field} placeholder={field} value={medicineForm[field]} onChange={(e) => setMedicineForm({ ...medicineForm, [field]: e.target.value })} />
-              ))}
-              <button data-enter-submit-button onClick={saveMedicine}>{editingIds.medicine ? "Update medicine" : "Add medicine"}</button>
-            </div>
             {medicines.map((medicine) => (
               <div key={medicine._id} className="admin-card">
                 <div>
@@ -446,7 +403,6 @@ export default function AdminDashboard() {
                   <p>Barcode {medicine.barcode || "not set"} | Batch {medicine.batchNumber || "not set"} | Expiry {medicine.expiryDate ? new Date(medicine.expiryDate).toLocaleDateString() : "not set"}</p>
                 </div>
                 <div>
-                  <button onClick={() => { setMedicineForm({ ...emptyMedicineForm, ...medicine }); setEditing("medicine", medicine._id); }}>Edit</button>
                   <button onClick={async () => { await deleteMedicine(medicine._id); showSaved("Medicine deleted"); }}>Delete</button>
                 </div>
               </div>

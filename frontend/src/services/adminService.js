@@ -37,12 +37,6 @@ export const updateAppointment = (id, data) =>
 export const getMedicinesAdmin = () =>
   api("/api/admin/medicines", "GET", null, getToken());
 
-export const addMedicine = (data) =>
-  api("/api/admin/medicines", "POST", data, getToken());
-
-export const updateMedicine = (id, data) =>
-  api(`/api/admin/medicines/${id}`, "PUT", data, getToken());
-
 export const deleteMedicine = (id) =>
   api(`/api/admin/medicines/${id}`, "DELETE", null, getToken());
 

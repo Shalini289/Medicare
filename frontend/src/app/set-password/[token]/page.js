@@ -43,17 +43,17 @@ export default function SetPasswordPage() {
     <main className="password-setup-page">
       <section className="password-setup-card">
         <div className="password-setup-mark" aria-hidden="true">+</div>
-        <p className="password-setup-eyebrow">MediCare patient account</p>
+        <p className="password-setup-eyebrow">MediCare account</p>
         <h1>{complete ? "Password created" : "Create your password"}</h1>
 
         {complete ? (
           <p className="password-setup-success" role="status">
-            Your account is ready. You can close this page.
+            Your account is ready. You can now log in with your email and password.
           </p>
         ) : (
           <>
             <p className="password-setup-description">
-              Choose a password to finish setting up your patient account.
+              Choose a password to finish setting up your account.
             </p>
             {error && <p className="password-setup-error" role="alert">{error}</p>}
             <form onSubmit={submit} className="password-setup-form">

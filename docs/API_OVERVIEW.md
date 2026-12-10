@@ -16,7 +16,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 
 | Area | Base Route | Purpose |
 | --- | --- | --- |
-| Auth | `/api/auth` | Signup, login, profile, password, 2FA, reset password |
+| Auth | `/api/auth` | Signup, login, profile, password, reset password |
 | Dashboard | `/api/dashboard` | Patient dashboard data |
 | Doctors | `/api/doctors` | Doctor listing and doctor profile |
 | Doctor Portal | `/api/doctor-portal` | Doctor dashboard, patient registration, notes, prescriptions, diagnosis support |

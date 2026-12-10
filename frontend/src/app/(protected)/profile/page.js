@@ -98,6 +98,16 @@ export default function Profile() {
       const fallbackUser = getCurrentUser();
       applyProfile(fallbackUser);
 
+      if (fallbackUser?.role === "admin") {
+        try {
+          const profileResult = await getProfile();
+          applyProfile(profileResult.user || profileResult);
+        } catch (profileError) {
+          setError(profileError.message || "Could not load your account details");
+        }
+        return;
+      }
+
       const [profileResult, appointmentResult] = await Promise.allSettled([
         getProfile(),
         getMyAppointments(),
@@ -224,6 +234,37 @@ export default function Profile() {
   };
 
   if (loading) return <p className="center">Loading profile...</p>;
+
+  if (profile?.role === "admin") {
+    return (
+      <main className="profile-page">
+        <section className="profile-hero">
+          <div className="profile-identity">
+            <div className="profile-avatar" aria-hidden="true">{getInitials(profile.name)}</div>
+            <div>
+              <span className="eyebrow">Admin profile</span>
+              <h1>{profile.name || "Administrator"}</h1>
+              <p>Administrator account</p>
+            </div>
+          </div>
+        </section>
+        {error && <p className="form-error">{error}</p>}
+        <section className="profile-card">
+          <div className="profile-card-title">
+            <FaUserCircle aria-hidden="true" />
+            <h2>Account details</h2>
+          </div>
+          <dl className="profile-account-details">
+            <div><dt>Full name</dt><dd>{profile.name || "Not available"}</dd></div>
+            <div><dt>Email</dt><dd>{profile.email || "Not available"}</dd></div>
+            <div><dt>Phone</dt><dd>{profile.phone || "Not provided"}</dd></div>
+            <div><dt>Role</dt><dd>Admin</dd></div>
+            <div><dt>Account created</dt><dd>{formatDate(profile.createdAt)}</dd></div>
+          </dl>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="profile-page profile-hub">

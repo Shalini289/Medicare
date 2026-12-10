@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema({
   name: String,
   email: { type: String, unique: true },
   password: String,
+  isActive: { type: Boolean, default: true },
   phone: String,
 
   role: {
@@ -23,11 +24,7 @@ const userSchema = new mongoose.Schema({
   ],
 
   resetPasswordToken: String,
-  resetPasswordExpire: Date,
-
-  twoFactorEnabled: { type: Boolean, default: false },
-  twoFactorCodeHash: String,
-  twoFactorExpire: Date
+  resetPasswordExpire: Date
 }, { timestamps: true });
 
 userSchema.pre("save", async function () {

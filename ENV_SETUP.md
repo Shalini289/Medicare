@@ -46,7 +46,7 @@ FRONTEND_URL=https://your-vercel-frontend-domain.com
 CLIENT_URL=https://your-vercel-frontend-domain.com
 ```
 
-Email credentials are needed for password reset and two-factor authentication. Razorpay, Groq, and Twilio keys are optional unless those features are used in production.
+Email credentials are needed for password reset and account password setup. Razorpay, Groq, and Twilio keys are optional unless those features are used in production.
 
 For deployed serverless backends, prefer an HTTPS email provider such as Resend or SendGrid instead of Gmail SMTP:
 

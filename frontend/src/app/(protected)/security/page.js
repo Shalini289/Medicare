@@ -1,12 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { FaKey, FaLock, FaShieldAlt, FaUserLock } from "react-icons/fa";
-import {
-  changePassword,
-  getTwoFactorSettings,
-  updateTwoFactorSettings,
-} from "@/services/authService";
+import { useState } from "react";
+import { FaKey, FaLock, FaShieldAlt } from "react-icons/fa";
+import { changePassword } from "@/services/authService";
 import "@/styles/security.css";
 
 const passwordChecks = [
@@ -17,54 +13,14 @@ const passwordChecks = [
 ];
 
 export default function SecurityPage() {
-  const [settings, setSettings] = useState({ enabled: false, email: "" });
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
   });
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-
-  const loadSettings = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const data = await getTwoFactorSettings();
-      setSettings(data);
-    } catch (err) {
-      setError(err.message || "Could not load security settings");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      loadSettings();
-    });
-  }, [loadSettings]);
-
-  const toggleTwoFactor = async () => {
-    setSaving(true);
-    setError("");
-    setMessage("");
-
-    try {
-      const next = !settings.enabled;
-      const data = await updateTwoFactorSettings(next);
-      setSettings((current) => ({ ...current, enabled: data.enabled }));
-      setMessage(next ? "Two-factor authentication enabled." : "Two-factor authentication disabled.");
-    } catch (err) {
-      setError(err.message || "Could not update two-factor authentication");
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const updatePasswordField = (field, value) => {
     setPasswordForm((current) => ({ ...current, [field]: value }));
@@ -108,7 +64,7 @@ export default function SecurityPage() {
         <div>
           <span className="eyebrow">Account protection</span>
           <h1>Security Settings</h1>
-          <p>Protect sign-ins with a one-time verification code and keep patient records encrypted at rest.</p>
+          <p>Manage your password and keep patient records encrypted at rest.</p>
         </div>
       </section>
 
@@ -118,8 +74,8 @@ export default function SecurityPage() {
       <section className="security-status">
         <article>
           <FaShieldAlt aria-hidden="true" />
-          <span>Sign-in protection</span>
-          <strong>{settings.enabled ? "Strong" : "Basic"}</strong>
+          <span>Password sign-in</span>
+          <strong>Enabled</strong>
         </article>
         <article>
           <FaLock aria-hidden="true" />
@@ -134,27 +90,6 @@ export default function SecurityPage() {
       </section>
 
       <section className="security-grid">
-        <article className="security-card">
-          <div className="security-card__title">
-            <FaUserLock aria-hidden="true" />
-            <h2>Two-factor authentication</h2>
-          </div>
-          <p>When enabled, login requires your password and a 6-digit email verification code.</p>
-          <dl>
-            <div>
-              <dt>Email</dt>
-              <dd>{settings.email || "Not available"}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{settings.enabled ? "Enabled" : "Disabled"}</dd>
-            </div>
-          </dl>
-          <button className="btn-primary" onClick={toggleTwoFactor} disabled={loading || saving}>
-            {saving ? "Saving..." : settings.enabled ? "Disable 2FA" : "Enable 2FA"}
-          </button>
-        </article>
-
         <form className="security-card security-form" onSubmit={submitPassword}>
           <div className="security-card__title">
             <FaKey aria-hidden="true" />

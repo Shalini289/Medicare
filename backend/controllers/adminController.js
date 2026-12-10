@@ -5,6 +5,7 @@ const Medicine = require("../models/Medicine");
 const Order = require("../models/Order");
 const Hospital = require("../models/Hospital");
 const Ambulance = require("../models/Ambulance");
+const sendEmail = require("../utils/sendEmail");
 const { normalizePhone, validatePhone } = require("../utils/phoneValidation");
 
 const countByStatus = async (Model, statuses = []) => {
@@ -67,10 +68,6 @@ const getDashboardStats = async (req, res) => {
       countByStatus(Order, ["pending", "paid", "delivered"]),
     ]);
 
-    const revenueAgg = await Order.aggregate([
-      { $group: { _id: null, revenue: { $sum: "$total" } } },
-    ]);
-
     const totalBeds = hospitals.reduce((sum, hospital) =>
       sum + Number(hospital.beds?.ICU || 0) + Number(hospital.beds?.oxygen || 0) + Number(hospital.beds?.general || 0), 0);
 
@@ -96,16 +93,11 @@ const getDashboardStats = async (req, res) => {
       totalDoctors,
       totalAppointments,
       totalOrders,
-      revenue: revenueAgg[0]?.revenue || 0,
       ambulancesAvailable,
       lowStockMedicines,
       totalBeds,
       occupiedBeds,
       availableBeds: Math.max(totalBeds - occupiedBeds, 0),
-      revenueBreakdown: {
-        orders: revenueAgg[0]?.revenue || 0,
-        total: revenueAgg[0]?.revenue || 0,
-      },
       statusBreakdowns: {
         appointments: appointmentStatus,
         orders: orderStatus,
@@ -126,7 +118,7 @@ const getUsers = async (req, res) => {
 };
 
 const createProviderAccount = async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, role } = req.body;
   const cleanName = name?.trim();
   const cleanEmail = email?.trim().toLowerCase();
   const allowedRoles = ["admin", "doctor", "pathology", "pharmacy", "hospital"];
@@ -137,9 +129,6 @@ const createProviderAccount = async (req, res) => {
   }
   if (!gmailWithDigitsPattern.test(cleanEmail || "")) {
     return res.status(400).json({ msg: "Enter a Gmail address with at least one digit before @gmail.com (for example, user23424@gmail.com)" });
-  }
-  if (!password || password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
-    return res.status(400).json({ msg: "Password must be 8+ characters and include uppercase, lowercase, and a number" });
   }
   if (!allowedRoles.includes(role)) {
     return res.status(400).json({ msg: "Select admin, doctor, pathology, pharmacy, or hospital" });
@@ -159,7 +148,9 @@ const createProviderAccount = async (req, res) => {
   const phoneError = validatePhone(phone, "Phone", { required: false }) || validatePhone(emergencyPhone, "Emergency phone", { required: false });
   if (phoneError) return res.status(400).json({ msg: phoneError });
 
-  const user = await User.create({ name: cleanName, email: cleanEmail, password, phone, role });
+  const user = new User({ name: cleanName, email: cleanEmail, phone, role, isActive: false });
+  const setupToken = user.createPasswordResetToken();
+  await user.save();
   if (role === "doctor") {
     await Doctor.create({
       user: user._id, name: cleanName, specialization: req.body.specialization.trim(),
@@ -178,7 +169,25 @@ const createProviderAccount = async (req, res) => {
       occupiedBeds: { ICU: 0, oxygen: 0, general: 0 },
     });
   }
-  return res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email, role: user.role }, msg: "Account created" });
+
+  const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
+  const setupUrl = `${frontendUrl}/set-password/${setupToken}`;
+  const sent = await sendEmail(
+    cleanEmail,
+    "Create your MediCare account password",
+    `An administrator created a MediCare account for you. Create your password using this one-time link (expires in 15 minutes):\n\n${setupUrl}`
+  );
+
+  if (!sent) {
+    await Promise.all([
+      User.deleteOne({ _id: user._id }),
+      role === "doctor" ? Doctor.deleteOne({ user: user._id }) : Promise.resolve(),
+      role === "hospital" ? Hospital.deleteOne({ user: user._id }) : Promise.resolve(),
+    ]);
+    return res.status(503).json({ msg: "The setup email could not be sent. No account was created; check email configuration and try again." });
+  }
+
+  return res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email, role: user.role }, msg: `Password setup email sent to ${cleanEmail}` });
 };
 
 const deleteUser = async (req, res) => {
