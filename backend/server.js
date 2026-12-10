@@ -26,9 +26,6 @@ const server = http.createServer(app);
 initSocket(server);
 app.set("io", require("./config/socket").getIO());
 
-// 🗄️ DB
-connectDB();
-
 // 🌐 GLOBAL MIDDLEWARE
 app.use(cors());
 app.use(express.json());
@@ -71,14 +68,17 @@ app.get("/", (req, res) => {
 // ❌ ERROR HANDLER
 app.use(errorHandler);
 
-// ⏰ START JOBS
-startReminderJob();
-startMedicineReminder();
-startCleanupJob();
-
 // 🚀 SERVER START
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, () => {
-  console.log(`🔥 Server running on port ${PORT}`);
-});
+const startServer = async () => {
+  await connectDB();
+  startReminderJob();
+  startMedicineReminder();
+  startCleanupJob();
+  server.listen(PORT, () => {
+    console.log(`🔥 Server running on port ${PORT}`);
+  });
+};
+
+startServer();

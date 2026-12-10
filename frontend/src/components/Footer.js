@@ -12,8 +12,7 @@ const workspaceFooterLinks = {
   doctor: {
     heading: "Doctor",
     items: [
-      ["Doctor Portal", "/doctor"], ["Appointment Queue", "/appointment-queue"],
-      ["Offline Clinic", "/offline-clinic"], ["Chat", "/chat"],
+      ["Doctor Portal", "/doctor"], ["Chat", "/chat"],
       ["Video Call", "/video-call"], ["Notifications", "/notifications"],
       ["Profile", "/profile"], ["Security", "/security"],
     ],

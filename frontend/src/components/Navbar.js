@@ -21,9 +21,7 @@ const navGroups = [
       { label: "Find by Location", href: "/find-care" },
       { label: "Lab Tests", href: "/lab-tests" },
       { label: "Hospital Beds", href: "/hospital" },
-      { label: "Live Queue", href: "/appointment-queue" },
       { label: "Health EMI", href: "/health-emi" },
-      { label: "Offline Clinic", href: "/offline-clinic", roles: ["doctor"] },
       { label: "Voice Assistant", href: "/voice-assistant" },
       { label: "Symptom Checker", href: "/symptoms" },
       { label: "Video Call", href: "/video-call" },
@@ -158,8 +156,6 @@ export default function Navbar() {
     ],
     doctor: [
       { label: "Doctor Portal", href: "/doctor" },
-      { label: "Appointment Queue", href: "/appointment-queue" },
-      { label: "Offline Clinic", href: "/offline-clinic" },
       { label: "Chat", href: "/chat" },
       { label: "Video Call", href: "/video-call" },
       { label: "Notifications", href: "/notifications" },

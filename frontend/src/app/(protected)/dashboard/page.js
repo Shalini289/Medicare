@@ -218,7 +218,7 @@ export default function DashboardPage() {
             <div className="appointment-preview">
               <h3>{appointment.doctor?.name || "Doctor appointment"}</h3>
               <p>{appointment.doctor?.specialization || "Consultation"}</p>
-              <strong>{appointment.date} at {appointment.time}</strong>
+              <strong>{appointment.approvalStatus === "pending" ? `Requested for ${appointment.date} · awaiting doctor confirmation` : `${appointment.date}${appointment.time ? ` at ${appointment.time}` : ""}`}</strong>
               <Link href="/profile">Manage appointments</Link>
             </div>
           ) : (

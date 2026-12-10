@@ -92,12 +92,6 @@ Voice assistant health guidance uses:
 POST /api/ai/symptoms
 ```
 
-Offline clinic sync uses the doctor note API:
-
-```text
-POST /api/doctor-portal/notes
-```
-
 ## Realtime Events
 
 Socket.io runs on the backend server.
@@ -108,7 +102,6 @@ Common event areas:
 - Notifications
 - `bedUpdate`
 - `ambulanceUpdate`
-- `appointmentQueueUpdated`
 
 ## Error Format
 

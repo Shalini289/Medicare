@@ -168,6 +168,7 @@ exports.getDoctorDashboard = async (req, res) => {
     Doctor.findById(doctorId),
     Appointment.find({ doctor: doctorId })
       .populate("user", "name email phone")
+      .populate("patient", "name email phone")
       .populate("doctor", "name specialization hospital availabilitySchedule availableToday")
       .sort({ date: -1, time: 1 }),
     DoctorPatient.find({ doctor: doctorId }).populate("patient", "name email phone"),
@@ -184,7 +185,7 @@ exports.getDoctorDashboard = async (req, res) => {
     doctor,
     stats: {
       appointments: appointments.length,
-      todayAppointments: appointments.filter((item) => item.date === today && item.status === "booked").length,
+      todayAppointments: appointments.filter((item) => item.date === today && item.status === "booked" && item.approvalStatus === "approved").length,
       patients: patients.length,
       completed: appointments.filter((item) => item.status === "completed").length,
     },
@@ -334,43 +335,84 @@ exports.updateAppointmentStatus = async (req, res) => {
     return res.status(404).json({ msg: "Appointment not found" });
   }
 
-  req.app.get("io")?.emit("appointmentQueueUpdated", {
-    doctor: appointment.doctor?.toString(),
-    date: appointment.date,
-  });
-
   res.json(appointment);
 };
 
 exports.approveGuestAppointment = async (req, res) => {
   const doctorId = await getDoctorId(req);
-  const appointment = await Appointment.findOne({ _id: req.params.id, doctor: doctorId, approvalStatus: "pending" });
-  if (!appointment || !appointment.guest?.email) return res.status(404).json({ msg: "Pending guest request not found" });
-  let patient = await User.findOne({ email: appointment.guest.email.toLowerCase() });
+  const time = req.body.time?.trim();
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time || "")) {
+    return res.status(400).json({ msg: "Choose a valid appointment time" });
+  }
+
+  const appointment = await Appointment.findOne({ _id: req.params.id, doctor: doctorId, approvalStatus: "pending", status: "booked" });
+  if (!appointment) return res.status(404).json({ msg: "Pending appointment request not found" });
+
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: process.env.APP_TIME_ZONE || "Asia/Kolkata",
+    year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+  const currentTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: process.env.APP_TIME_ZONE || "Asia/Kolkata",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(new Date());
+  if (appointment.date < today || (appointment.date === today && time <= currentTime)) {
+    return res.status(400).json({ msg: "Choose a future appointment time" });
+  }
+
+  const doctor = await Doctor.findById(doctorId).select("unavailableDates");
+  if (!doctor) return res.status(404).json({ msg: "Doctor not found" });
+  if (doctor.unavailableDates?.includes(appointment.date)) {
+    return res.status(400).json({ msg: "You marked this date as unavailable" });
+  }
+
+  const slotTaken = await Appointment.exists({
+    _id: { $ne: appointment._id }, doctor: doctorId, date: appointment.date, time,
+    status: "booked", approvalStatus: "approved",
+  });
+  if (slotTaken) return res.status(409).json({ msg: "This time is already assigned to another appointment" });
+
+  const isGuest = Boolean(appointment.guest?.email && !appointment.user);
+  let patient = isGuest
+    ? await User.findOne({ email: appointment.guest.email.toLowerCase() })
+    : await User.findById(appointment.user || appointment.patient);
   let emailSent;
   let setupUrl;
+  let createdPatient = false;
   if (!patient) {
+    if (!isGuest) return res.status(404).json({ msg: "Patient account not found" });
     patient = await User.create({ name: appointment.guest.name, email: appointment.guest.email.toLowerCase(), phone: appointment.guest.phone, password: crypto.randomBytes(18).toString("base64url") + "Aa1", role: "user" });
+    createdPatient = true;
     const resetToken = patient.createPasswordResetToken();
     await patient.save({ validateBeforeSave: false });
     const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
     setupUrl = `${frontendUrl}/set-password/${resetToken}`;
-    emailSent = await sendEmail(patient.email, "Create your MediCare patient password", `Dr. approved your appointment request. Your patient account is ready. Create your password using this link (expires in 15 minutes):\n\n${setupUrl}`);
+    emailSent = await sendEmail(patient.email, "Your MediCare appointment is confirmed", `Your appointment is confirmed for ${appointment.date} at ${time}. Create your patient account password using this link (expires in 15 minutes):\n\n${setupUrl}`);
   } else if (patient.role !== "user") {
     return res.status(409).json({ msg: "That email address belongs to a provider account" });
   }
-  appointment.user = patient._id;
-  appointment.patient = patient._id;
+
+  if (isGuest) {
+    appointment.user = patient._id;
+    appointment.patient = patient._id;
+  }
+  appointment.time = time;
   appointment.approvalStatus = "approved";
   await appointment.save();
-  await Notification.create({ user: patient._id, title: "Appointment approved", message: `Your appointment on ${appointment.date} at ${appointment.time} is approved. A patient account has been created for you.`, type: "appointment" });
-  req.app.get("io")?.emit("appointmentQueueUpdated", { doctor: doctorId.toString(), date: appointment.date });
+  await Notification.create({
+    user: appointment.user || patient._id,
+    title: "Appointment time confirmed",
+    message: `Your appointment is confirmed for ${appointment.date} at ${time}.`,
+    type: "appointment",
+  });
+  req.app.get("io")?.emit("slotBooked", appointment);
   res.json({
     appointment,
     patient: { _id: patient._id, name: patient.name, email: patient.email },
     emailSent,
     setupUrl: emailSent ? undefined : setupUrl,
-    existingAccount: !setupUrl,
+    existingAccount: !createdPatient,
+    createdPatient,
   });
 };
 

@@ -20,8 +20,8 @@ export const scheduleDoctorAppointment = (doctorId, payload) =>
 export const updateDoctorAppointmentStatus = (doctorId, id, status) =>
   api(`/api/doctor-portal/appointments/${id}/status`, "PUT", { doctorId, status });
 
-export const approveGuestAppointment = (doctorId, id) =>
-  api(`/api/doctor-portal/appointments/${id}/approve`, "POST", { doctorId });
+export const approveGuestAppointment = (doctorId, id, time) =>
+  api(`/api/doctor-portal/appointments/${id}/approve`, "POST", { doctorId, time });
 
 export const createDoctorNote = (doctorId, payload) =>
   api("/api/doctor-portal/notes", "POST", { ...payload, doctorId });

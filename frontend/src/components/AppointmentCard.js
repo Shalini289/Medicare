@@ -11,15 +11,17 @@ export default function AppointmentCard({ item, onCancel, onRebook }) {
             {item.doctor?.name || "Doctor"}
           </h3>
           <p className="appointment-time">
-            {item.date} at {item.time}
+            {item.approvalStatus === "pending"
+              ? `${item.date} · awaiting doctor to assign a time`
+              : `${item.date}${item.time ? ` at ${item.time}` : ""}`}
           </p>
           <p className="appointment-meta">
             {item.doctor?.specialization || "General consultation"}
           </p>
         </div>
 
-        <span className={`status ${item.status}`}>
-          {item.status}
+        <span className={`status ${item.approvalStatus === "pending" ? "pending" : item.status}`}>
+          {item.approvalStatus === "pending" ? "Awaiting confirmation" : item.status}
         </span>
       </div>
 

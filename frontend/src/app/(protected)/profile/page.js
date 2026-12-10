@@ -363,7 +363,7 @@ export default function Profile() {
             <div className="profile-next">
               <strong>{upcomingAppointment.doctor?.name || "Doctor"}</strong>
               <span>{upcomingAppointment.doctor?.specialization || "General consultation"}</span>
-              <p>{upcomingAppointment.date} at {upcomingAppointment.time}</p>
+              <p>{upcomingAppointment.approvalStatus === "pending" ? `${upcomingAppointment.date} · awaiting doctor to assign a time` : `${upcomingAppointment.date}${upcomingAppointment.time ? ` at ${upcomingAppointment.time}` : ""}`}</p>
             </div>
           ) : (
             <div className="profile-next">

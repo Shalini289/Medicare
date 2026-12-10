@@ -8,7 +8,7 @@ const appointmentSchema = new mongoose.Schema({
   diseaseSummary: { type: String, default: "", trim: true },
   approvalStatus: { type: String, enum: ["pending", "approved", "rejected"], default: "approved" },
   date: { type: String, required: true },
-  time: { type: String, required: true },
+  time: { type: String, default: undefined },
   status: {
     type: String,
     enum: ["booked", "cancelled", "completed"],
@@ -18,7 +18,15 @@ const appointmentSchema = new mongoose.Schema({
 
 appointmentSchema.index(
   { doctor: 1, date: 1, time: 1, status: 1 },
-  { unique: true }
+  {
+    unique: true,
+    name: "confirmed_appointment_slot_unique",
+    partialFilterExpression: {
+      time: { $type: "string" },
+      status: "booked",
+      approvalStatus: "approved",
+    },
+  }
 );
 
 module.exports =

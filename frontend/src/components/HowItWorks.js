@@ -1,6 +1,6 @@
 const STEPS = [
   { num: "01", title: "Search & discover",  desc: "Browse verified doctors by specialty or symptom.",      color: "rose" },
-  { num: "02", title: "Pick a slot",        desc: "Choose from real-time available time slots.",            color: "mint" },
+  { num: "02", title: "Request a date",     desc: "Choose a doctor and preferred date; they will confirm the time.", color: "mint" },
   { num: "03", title: "Confirm & attend",   desc: "Get instant confirmation and visit your doctor.",       color: "sky" },
   { num: "04", title: "Follow-up care",     desc: "Access prescriptions, reminders, and chat support.",      color: "lavender" },
 ];

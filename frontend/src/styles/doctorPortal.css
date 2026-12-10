@@ -204,8 +204,24 @@
 }
 
 .appointment-list article {
-  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-columns: minmax(0, 1fr) minmax(185px, 230px);
   align-items: center;
+}
+
+.doctor-appointment-confirm {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.doctor-appointment-confirm label {
+  color: var(--muted-text);
+  font-size: 12px;
+}
+
+.doctor-appointment-confirm input {
+  min-height: 42px;
+  width: 100%;
 }
 
 .medicine-row {

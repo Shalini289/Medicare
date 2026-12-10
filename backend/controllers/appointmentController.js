@@ -6,20 +6,6 @@ const User = require("../models/User");
 
 const AVERAGE_CONSULT_MINUTES = 15;
 const APP_TIME_ZONE = process.env.APP_TIME_ZONE || "Asia/Kolkata";
-const AVAILABLE_SLOTS = [
-  "09:00",
-  "09:30",
-  "10:00",
-  "10:30",
-  "11:00",
-  "11:30",
-  "14:00",
-  "14:30",
-  "15:00",
-  "15:30",
-  "16:00",
-  "16:30",
-];
 
 const getToday = () => {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -76,95 +62,22 @@ const buildVideoAccessResponse = (appointment, doctor, nowMinutes) => {
   };
 };
 
-const buildQueue = async ({ doctorId, date, userId = "" }) => {
-  const doctor = await Doctor.findById(doctorId).select("name specialization hospital slotDurationMinutes");
-
-  if (!doctor) {
-    return null;
-  }
-
-  const appointments = await Appointment.find({ doctor: doctorId, date })
-    .populate("user patient", "name email phone")
-    .sort({ time: 1, createdAt: 1 });
-
-  const activeAppointments = appointments.filter((item) => item.status !== "cancelled");
-  const waitingAppointments = activeAppointments.filter((item) => item.status === "booked");
-  const completedCount = activeAppointments.filter((item) => item.status === "completed").length;
-  const slotMinutes = Number(doctor.slotDurationMinutes || AVERAGE_CONSULT_MINUTES);
-  const nowMinutes = date === getToday() ? getNowMinutes() : 0;
-  const firstWaiting = waitingAppointments[0] || null;
-  const scheduledStart = firstWaiting ? toMinutes(firstWaiting.time) : 0;
-  const predictedDelayMinutes = firstWaiting && date === getToday()
-    ? Math.max(nowMinutes - scheduledStart, 0)
-    : 0;
-
-  const queue = activeAppointments.map((appointment, index) => {
-    const activeBefore = activeAppointments
-      .slice(0, index)
-      .filter((item) => item.status === "booked").length;
-    const waitingPosition = appointment.status === "booked" ? activeBefore + 1 : 0;
-    const estimatedWaitMinutes = appointment.status === "booked"
-      ? Math.max((waitingPosition - 1) * slotMinutes + predictedDelayMinutes, 0)
-      : 0;
-
-    return {
-      _id: appointment._id,
-      tokenNumber: index + 1,
-      queuePosition: waitingPosition,
-      estimatedWaitMinutes,
-      status: appointment.status,
-      date: appointment.date,
-      time: appointment.time,
-      patient: appointment.patient || appointment.user,
-      user: appointment.user,
-      isMine: userId
-        ? appointment.user?._id?.toString() === userId || appointment.patient?._id?.toString() === userId
-        : false,
-    };
-  });
-
-  return {
-    doctor,
-    date,
-    stats: {
-      totalTokens: activeAppointments.length,
-      waiting: waitingAppointments.length,
-      completed: completedCount,
-      currentToken: firstWaiting ? queue.find((item) => item._id.toString() === firstWaiting._id.toString())?.tokenNumber || null : null,
-      predictedDelayMinutes,
-      averageConsultMinutes: slotMinutes,
-    },
-    queue,
-  };
-};
-
-const emitQueueUpdate = (req, appointment) => {
-  req.app.get("io")?.emit("appointmentQueueUpdated", {
-    doctor: appointment.doctor?.toString(),
-    date: appointment.date,
-  });
-};
-
 const bookAppointment = async (req, res) => {
   try {
-    const { doctor, date, time, patient, guest, diseaseSummary } = req.body;
+    const { doctor, date, patient, guest, diseaseSummary } = req.body;
 
     if (!doctor || !mongoose.isValidObjectId(doctor)) {
       return res.status(400).json({ msg: "Please select a valid doctor" });
     }
 
-    if (!date || !time) {
-      return res.status(400).json({ msg: "Please choose a date and time slot" });
+    if (!date) {
+      return res.status(400).json({ msg: "Please choose a preferred appointment date" });
     }
 
     const today = getToday();
 
     if (date < today) {
       return res.status(400).json({ msg: "Please choose today or a future date" });
-    }
-
-    if (date === today && toMinutes(time) <= getNowMinutes()) {
-      return res.status(400).json({ msg: "This time slot has already passed" });
     }
 
     const doctorProfile = await Doctor.findById(doctor).select("unavailableDates");
@@ -190,21 +103,18 @@ const bookAppointment = async (req, res) => {
       ...req.body,
       doctor,
       date,
-      time,
+      time: undefined,
       patient: patientValue,
       user: req.user?.id,
       guest: req.user ? undefined : { name: guest.name.trim(), email: guest.email.trim().toLowerCase(), phone: guest.phone.trim() },
       diseaseSummary: diseaseSummary?.trim() || "",
-      approvalStatus: req.user ? "approved" : "pending",
+      approvalStatus: "pending",
     });
-
-    req.app.get("io").emit("slotBooked", appointment);
-    emitQueueUpdate(req, appointment);
 
     if (req.user) await Notification.create({
       user: req.user.id,
-      title: "Appointment booked",
-      message: `Appointment confirmed for ${req.body.date} at ${req.body.time}`,
+      title: "Appointment request received",
+      message: `Your appointment request for ${date} was sent to the doctor. The doctor will confirm the time.`,
       type: "appointment",
     });
 
@@ -223,46 +133,6 @@ const getMyAppointments = async (req, res) => {
     .populate("doctor");
 
   res.json(data);
-};
-
-const getAppointmentQueue = async (req, res) => {
-  const doctorId = req.query.doctor;
-  const date = req.query.date || getToday();
-
-  if (!doctorId || !mongoose.isValidObjectId(doctorId)) {
-    return res.status(400).json({ msg: "Valid doctor is required" });
-  }
-
-  const queue = await buildQueue({ doctorId, date, userId: req.user.id });
-
-  if (!queue) {
-    return res.status(404).json({ msg: "Doctor not found" });
-  }
-
-  res.json(queue);
-};
-
-const getMyAppointmentQueues = async (req, res) => {
-  const appointments = await Appointment.find({
-    user: req.user.id,
-    status: "booked",
-    date: { $gte: getToday() },
-  })
-    .populate("doctor", "name specialization hospital slotDurationMinutes")
-    .sort({ date: 1, time: 1 })
-    .limit(8);
-
-  const queues = await Promise.all(
-    appointments.map((appointment) =>
-      buildQueue({
-        doctorId: appointment.doctor?._id || appointment.doctor,
-        date: appointment.date,
-        userId: req.user.id,
-      })
-    )
-  );
-
-  res.json(queues.filter(Boolean));
 };
 
 const checkVideoCallAccess = async (req, res) => {
@@ -284,6 +154,8 @@ const checkVideoCallAccess = async (req, res) => {
     doctor: doctorId,
     date: today,
     status: "booked",
+    approvalStatus: "approved",
+    time: { $exists: true, $ne: "" },
   };
 
   if (req.user.role === "doctor") {
@@ -333,7 +205,7 @@ const checkVideoCallAccess = async (req, res) => {
   res.json(response);
 };
 
-const getSlots = async (req, res) => {
+const getDoctorDateAvailability = async (req, res) => {
   const { doctorId, date } = req.params;
 
   if (date < getToday()) {
@@ -342,19 +214,7 @@ const getSlots = async (req, res) => {
 
   const doctor = await Doctor.findById(doctorId).select("unavailableDates");
   if (!doctor) return res.status(404).json({ msg: "Doctor not found" });
-  if (doctor.unavailableDates?.includes(date)) {
-    return res.json({ unavailableDate: true, slots: AVAILABLE_SLOTS });
-  }
-
-  const booked = await Appointment.find({ doctor: doctorId, date, status: "booked" });
-  const unavailable = booked.map((appointment) => appointment.time);
-
-  if (date === getToday()) {
-    const nowMinutes = getNowMinutes();
-    unavailable.push(...AVAILABLE_SLOTS.filter((slot) => toMinutes(slot) <= nowMinutes));
-  }
-
-  res.json({ unavailableDate: false, slots: [...new Set(unavailable)] });
+  res.json({ unavailableDate: Boolean(doctor.unavailableDates?.includes(date)) });
 };
 
 const cancelAppointment = async (req, res) => {
@@ -370,12 +230,12 @@ const cancelAppointment = async (req, res) => {
 
   appt.status = "cancelled";
   await appt.save();
-  emitQueueUpdate(req, appt);
-
   await Notification.create({
     user: req.user.id,
     title: "Appointment cancelled",
-    message: `Appointment on ${appt.date} at ${appt.time} was cancelled`,
+    message: appt.time
+      ? `Appointment on ${appt.date} at ${appt.time} was cancelled`
+      : `Appointment request for ${appt.date} was cancelled`,
     type: "appointment",
   });
 
@@ -384,10 +244,8 @@ const cancelAppointment = async (req, res) => {
 
 module.exports = {
   bookAppointment,
-  getAppointmentQueue,
-  getMyAppointmentQueues,
   getMyAppointments,
   checkVideoCallAccess,
-  getSlots,
+  getDoctorDateAvailability,
   cancelAppointment
 };

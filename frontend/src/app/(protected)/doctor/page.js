@@ -84,6 +84,7 @@ export default function DoctorPortalPage() {
   const [availableToday, setAvailableToday] = useState(true);
   const [unavailableDates, setUnavailableDates] = useState([]);
   const [unavailableDateInput, setUnavailableDateInput] = useState("");
+  const [appointmentTimeDrafts, setAppointmentTimeDrafts] = useState({});
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -99,7 +100,7 @@ export default function DoctorPortalPage() {
 
     appointments.forEach((appointment) => {
       const guest = appointment.guest;
-      if (appointment.user || appointment.approvalStatus !== "pending" || !guest?.email) return;
+      if (appointment.user || appointment.status !== "booked" || appointment.approvalStatus !== "pending" || !guest?.email) return;
 
       const email = guest.email.trim().toLowerCase();
       const existing = patientsByEmail.get(email);
@@ -113,7 +114,9 @@ export default function DoctorPortalPage() {
         name: guest.name || "Unregistered patient",
         phone: guest.phone || "",
         appointmentCount: 1,
-        appointmentDate: `${appointment.date} at ${appointment.time}`,
+        appointmentDate: appointment.time
+          ? `${appointment.date} at ${appointment.time}`
+          : `${appointment.date} · time awaiting doctor confirmation`,
       });
     });
 
@@ -128,6 +131,30 @@ export default function DoctorPortalPage() {
     });
     setStatus(`Patient details copied to the registration form for ${patient.email}.`);
     patientRegistrationFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const confirmAppointmentTime = async (appointment) => {
+    const time = appointmentTimeDrafts[appointment._id] || appointment.time;
+    if (!time) {
+      setError("Choose a time before confirming this appointment.");
+      return;
+    }
+
+    setError("");
+    setStatus("");
+    setSetupUrl("");
+    try {
+      const result = await approveGuestAppointment(doctorId, appointment._id, time);
+      setSetupUrl(result.setupUrl || "");
+      setStatus(result.createdPatient
+        ? result.emailSent
+          ? `Appointment confirmed. Password setup instructions were emailed to ${result.patient.email}.`
+          : "Appointment confirmed. The setup email could not be delivered; use the setup link below."
+        : `Appointment confirmed for ${result.patient.name}.`);
+      await loadDashboard(doctorId);
+    } catch (requestError) {
+      setError(requestError.message || "Could not confirm appointment time.");
+    }
   };
 
   useEffect(() => {
@@ -561,26 +588,33 @@ export default function DoctorPortalPage() {
           </div>
 
           <div className="appointment-list">
-            {appointments.slice(0, 6).map((item) => (
+            {[...appointments]
+              .sort((first, second) => Number(second.approvalStatus === "pending") - Number(first.approvalStatus === "pending"))
+              .slice(0, 6)
+              .map((item) => (
               <article key={item._id}>
                 <div>
-                  <strong>{item.user?.name || item.guest?.name || "Patient"}</strong>
-                  <span>{item.date} at {item.time}</span>
+                  <strong>{item.patient?.name || item.user?.name || item.guest?.name || "Patient"}</strong>
+                  <span>{item.date}{item.time ? ` at ${item.time}` : " · time awaiting doctor confirmation"}</span>
                   {item.guest && <span>{item.guest.email} · {item.guest.phone}</span>}
                   {item.diseaseSummary && <span>Summary: {item.diseaseSummary}</span>}
                 </div>
-                {item.approvalStatus === "pending" ? <button type="button" className="btn-primary" onClick={async () => {
-                  try {
-                    const result = await approveGuestAppointment(doctorId, item._id);
-                    setSetupUrl(result.setupUrl || "");
-                    setStatus(result.emailSent
-                      ? `Patient registered. Password setup instructions were emailed to ${result.patient.email}.`
-                      : result.existingAccount
-                        ? "Appointment approved and linked to the existing patient account."
-                        : "Patient registered, but setup email could not be delivered. Share the temporary setup link below with the patient.");
-                    await loadDashboard(doctorId);
-                  } catch (error) { setStatus(error.message || "Could not approve request."); }
-                }}>Approve and register patient</button> : <select
+                {item.approvalStatus === "pending" && item.status === "booked" ? (
+                  <div className="doctor-appointment-confirm">
+                    <label>
+                      Assign appointment time
+                      <input
+                        type="time"
+                        required
+                        value={appointmentTimeDrafts[item._id] || item.time || ""}
+                        onChange={(event) => setAppointmentTimeDrafts((current) => ({ ...current, [item._id]: event.target.value }))}
+                      />
+                    </label>
+                    <button type="button" className="btn-primary" onClick={() => confirmAppointmentTime(item)}>
+                      Confirm and notify patient
+                    </button>
+                  </div>
+                ) : <select
                   value={item.status}
                   onChange={(event) => updateDoctorAppointmentStatus(doctorId, item._id, event.target.value).then(() => loadDashboard(doctorId))}
                 >

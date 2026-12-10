@@ -7,11 +7,9 @@ This file groups MediCare features by user role and product area.
 - Dashboard overview
 - Doctor browsing
 - Appointment booking
-- Live appointment queue with tokens and wait time
 - AI symptom checker
 - AI prescription analyzer
 - Health EMI eligibility prediction
-- Offline clinic visit capture and sync
 - Voice-based rural assistant with speech input and spoken guidance
 - Health dashboard
 - Vitals tracking
@@ -55,8 +53,6 @@ This file groups MediCare features by user role and product area.
 - Digital prescription creation
 - Diagnosis suggestions
 - Appointment status updates
-- Live queue updates when appointments are completed or cancelled
-- Offline-to-online clinic mode for local visit capture and note sync
 
 ## Pathology Features
 
@@ -99,7 +95,6 @@ This file groups MediCare features by user role and product area.
 The Advanced Care page documents product-level enhancements:
 
 - AI Symptom Checker
-- Smart Appointment Queue (live)
 - Emergency One-Tap Health Share
 - AI Prescription Analyzer (live)
 - Family Health Dashboard
@@ -107,14 +102,12 @@ The Advanced Care page documents product-level enhancements:
 - Doctor Availability Prediction
 - Voice-Based Rural Assistant (live)
 - Medicine Reminder + Adherence
-- Offline-to-Online Clinic System (live)
 
 ## Realtime Features
 
 - Chat
 - Notifications
 - Hospital bed updates
-- Appointment queue updates
 - Operational updates through Socket.io
 
 ## Payments and Communication

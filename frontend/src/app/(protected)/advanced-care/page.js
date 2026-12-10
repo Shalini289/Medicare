@@ -4,10 +4,8 @@ import Link from "next/link";
 import {
   FaBell,
   FaChartLine,
-  FaClinicMedical,
   FaFilePrescription,
   FaMicrophone,
-  FaNotesMedical,
   FaQrcode,
   FaRobot,
   FaRupeeSign,
@@ -24,15 +22,6 @@ const features = [
     description: "Users describe symptoms before booking so the system can suggest care direction and urgency.",
     features: ["Probable specialization", "Urgency level", "Relevant doctor flow"],
     tech: ["NLP", "Decision trees", "AI API integration", "Dynamic questionnaires"],
-  },
-  {
-    title: "Smart Appointment Queue",
-    status: "Live",
-    icon: FaClinicMedical,
-    href: "/appointment-queue",
-    description: "Clinic queue logic for tokens, wait time prediction, delay alerts, and live appointment movement.",
-    features: ["Realtime wait time", "Token system", "Delay prediction", "Patient notifications"],
-    tech: ["WebSockets", "Event-driven architecture", "Realtime updates"],
   },
   {
     title: "Emergency One-Tap Health Share",
@@ -75,8 +64,8 @@ const features = [
     status: "Planned",
     icon: FaChartLine,
     href: "/doctors",
-    description: "Predicts low-wait slots and peak traffic so users can book at better consultation times.",
-    features: ["Best consultation time", "Low waiting slots", "Peak traffic analytics"],
+    description: "Helps doctors understand appointment demand and plan their availability.",
+    features: ["Appointment demand", "Availability planning", "Peak traffic analytics"],
     tech: ["Historical booking data", "Analytics", "Prediction models"],
   },
   {
@@ -96,15 +85,6 @@ const features = [
     description: "Patients can track medicines, reminders, and adherence patterns for daily care consistency.",
     features: ["Smart reminders", "Daily streaks", "Critical skip alerts", "Doctor notification idea"],
     tech: ["Push notifications", "Cron jobs", "Analytics"],
-  },
-  {
-    title: "Offline-to-Online Clinic System",
-    status: "Live",
-    icon: FaNotesMedical,
-    href: "/offline-clinic",
-    description: "Lightweight clinic mode for storing visits offline and syncing when internet returns.",
-    features: ["Offline patient storage", "Sync on reconnect", "Clinic dashboard", "Low bandwidth support"],
-    tech: ["Local storage/IndexedDB", "Sync queues", "Conflict resolution"],
   },
 ];
 

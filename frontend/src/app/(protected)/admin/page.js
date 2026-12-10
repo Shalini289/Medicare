@@ -296,7 +296,7 @@ export default function AdminDashboard() {
                   <div className="analytics-row" key={appointment._id}>
                     <div>
                       <strong>{appointment.patient?.name || appointment.user?.name || appointment.guest?.name || "Patient name unavailable"}</strong>
-                      <span>{appointment.doctor?.name || "Doctor"} | {appointment.date} at {appointment.time}</span>
+                      <span>{appointment.doctor?.name || "Doctor"} | {appointment.date}{appointment.time ? ` at ${appointment.time}` : " · awaiting doctor to assign a time"}</span>
                     </div>
                     <em>{appointment.status}</em>
                   </div>
@@ -471,7 +471,7 @@ export default function AdminDashboard() {
                 <div>
                   <h3>{appointment.doctor?.name || "Doctor"}</h3>
                   <p>Patient: {appointment.patient?.name || appointment.user?.name || appointment.guest?.name || "Patient name unavailable"}</p>
-                  <p>{appointment.date} at {appointment.time}</p>
+                  <p>{appointment.date}{appointment.time ? ` at ${appointment.time}` : " · awaiting doctor to assign a time"}</p>
                 </div>
                 <select value={appointment.status} onChange={async (e) => { await updateAppointment(appointment._id, { status: e.target.value }); loadDashboard(); }}>
                   <option value="booked">Booked</option>

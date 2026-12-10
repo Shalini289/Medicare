@@ -13,8 +13,6 @@ const workspaceAccessByRole = {
     home: "/doctor",
     paths: [
       "/doctor",
-      "/appointment-queue",
-      "/offline-clinic",
       "/chat",
       "/video-call",
       "/notifications",
@@ -26,7 +24,7 @@ const workspaceAccessByRole = {
     home: "/dashboard",
     paths: [
       "/dashboard", "/profile", "/doctors", "/pharmacy", "/chat",
-      "/find-care", "/lab-tests", "/hospital", "/appointment-queue",
+      "/find-care", "/lab-tests", "/hospital",
       "/health-emi", "/voice-assistant", "/symptoms", "/video-call",
       "/health", "/advanced-care", "/vitals", "/medical-id",
       "/emergency-contacts", "/blood-donors", "/care-plans",

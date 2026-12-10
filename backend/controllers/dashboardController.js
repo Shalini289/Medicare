@@ -54,7 +54,9 @@ const buildActionItems = ({
   if (upcomingAppointment) {
     actions.push({
       title: "Upcoming appointment",
-      text: `${upcomingAppointment.date} at ${upcomingAppointment.time}`,
+      text: upcomingAppointment.time
+        ? `${upcomingAppointment.date} at ${upcomingAppointment.time}`
+        : `${upcomingAppointment.date} · awaiting doctor confirmation`,
       href: "/profile",
     });
   }

@@ -3,11 +3,9 @@ const router = express.Router();
 
 const {
   bookAppointment,
-  getAppointmentQueue,
-  getMyAppointmentQueues,
   getMyAppointments,
   checkVideoCallAccess,
-  getSlots,
+  getDoctorDateAvailability,
   cancelAppointment
 } = require("../controllers/appointmentController");
 
@@ -19,11 +17,9 @@ const optionalProtect = (req, res, next) => {
 };
 
 router.post("/", optionalProtect, bookAppointment);
-router.get("/queue", protect, getAppointmentQueue);
-router.get("/queue/my", protect, getMyAppointmentQueues);
 router.get("/video-access", protect, checkVideoCallAccess);
 router.get("/my", protect, getMyAppointments);
-router.get("/slots/:doctorId/:date", getSlots);
+router.get("/availability/:doctorId/:date", getDoctorDateAvailability);
 router.put("/cancel/:id", protect, cancelAppointment);
 
 module.exports = router;
