@@ -8,7 +8,6 @@ import {
   addHospital,
   addMedicine,
   addStaff,
-  createProviderAccount,
   deleteAmbulance,
   deleteDoctor,
   deleteMedicine,
@@ -70,7 +69,6 @@ const emptyHospitalForm = {
 const emptyStaffForm = {
   name: "",
   role: "",
-  department: "",
   phone: "",
   shift: "",
   status: "active",
@@ -82,18 +80,6 @@ const emptyAmbulanceForm = {
   driverPhone: "",
   location: "",
   status: "available",
-};
-
-const emptyAccountForm = {
-  name: "",
-  email: "",
-  password: "",
-  role: "pharmacy",
-  phone: "",
-  emergencyPhone: "",
-  hospitalName: "",
-  city: "",
-  specialization: "",
 };
 
 const formatCurrency = (value) =>
@@ -174,14 +160,13 @@ export default function AdminDashboard() {
   const [hospitalForm, setHospitalForm] = useState(emptyHospitalForm);
   const [staffForm, setStaffForm] = useState(emptyStaffForm);
   const [ambulanceForm, setAmbulanceForm] = useState(emptyAmbulanceForm);
-  const [accountForm, setAccountForm] = useState(emptyAccountForm);
   const [userForm, setUserForm] = useState(emptyUserForm);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const tabs = useMemo(() => ([
     { id: "overview", label: "Analytics" },
-    { id: "accounts", label: "Create account" },
+    { id: "register", label: "Register provider", href: "/admin/register" },
     { id: "users", label: "Users" },
     { id: "hospitals", label: "Beds" },
     { id: "staff", label: "Staff" },
@@ -373,29 +358,6 @@ export default function AdminDashboard() {
     showSaved("Ambulance saved");
   };
 
-  const saveAccount = async () => {
-    if (!accountForm.name.trim() || !accountForm.email.trim() || !accountForm.password) {
-      return setError("Name, email, and password are required");
-    }
-    if (accountForm.role === "doctor" && !accountForm.specialization.trim()) {
-      return setError("Doctor specialization is required");
-    }
-    if (accountForm.role === "hospital" && (!accountForm.hospitalName.trim() || !accountForm.city.trim())) {
-      return setError("Hospital name and city are required for hospital accounts");
-    }
-
-    setError("");
-    try {
-      const result = await createProviderAccount(accountForm);
-      setAccountForm({ ...emptyAccountForm, role: accountForm.role });
-      setMessage(`${result.user?.role || "User"} account created for ${result.user?.email || accountForm.email}`);
-      setActiveTab("users");
-      await loadDashboard();
-    } catch (err) {
-      setError(err.message || "Could not create account");
-    }
-  };
-
   const saveUser = async () => {
     if (!userForm.name.trim() || !userForm.email.trim()) {
       return setError("Name and email are required");
@@ -460,7 +422,7 @@ export default function AdminDashboard() {
         <ul>
           {tabs.map((tab) => (
             <li key={tab.id}>
-              <button className={activeTab === tab.id ? "active" : ""} onClick={() => setActiveTab(tab.id)}>
+              <button className={tab.href ? "" : activeTab === tab.id ? "active" : ""} onClick={() => tab.href ? router.push(tab.href) : setActiveTab(tab.id)}>
                 {tab.label}
               </button>
             </li>
@@ -494,15 +456,9 @@ export default function AdminDashboard() {
                   <h2>Live database analytics</h2>
                   <p>These values are loaded from MongoDB through the admin stats API.</p>
                 </div>
-                <strong>{formatCurrency(stats.revenueBreakdown?.total)} total revenue</strong>
               </div>
 
               <div className="analytics-breakdown-grid">
-                <div className="analytics-breakdown-card">
-                  <h3>Revenue</h3>
-                  <p><span>Orders</span><strong>{formatCurrency(stats.revenueBreakdown?.orders)}</strong></p>
-                </div>
-
                 <div className="analytics-breakdown-card">
                   <h3>Appointments</h3>
                   {toStatusRows(stats.statusBreakdowns?.appointments).map((item) => (
@@ -579,87 +535,6 @@ export default function AdminDashboard() {
 
             </div>
           </>
-        )}
-
-        {activeTab === "accounts" && (
-          <section className="admin-section">
-            <h2>Create an account</h2>
-            <p>Create an admin, doctor, pathology, pharmacy, or hospital login. Passwords must be at least 8 characters and include uppercase, lowercase, and a number.</p>
-            <div className="admin-form" data-enter-submit>
-              <input
-                aria-label="Full name"
-                placeholder="Full name"
-                autoComplete="name"
-                value={accountForm.name}
-                onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })}
-              />
-              <input
-                aria-label="Email"
-                placeholder="Email (Gmail with a digit)"
-                type="email"
-                autoComplete="email"
-                value={accountForm.email}
-                onChange={(e) => setAccountForm({ ...accountForm, email: e.target.value })}
-              />
-              <input
-                aria-label="Temporary password"
-                placeholder="Temporary password"
-                type="password"
-                autoComplete="new-password"
-                value={accountForm.password}
-                onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
-              />
-              <select
-                aria-label="Account role"
-                value={accountForm.role}
-                onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })}
-              >
-                <option value="admin">Admin</option>
-                <option value="doctor">Doctor</option>
-                <option value="pathology">Pathology</option>
-                <option value="pharmacy">Pharmacy</option>
-                <option value="hospital">Hospital</option>
-              </select>
-              {accountForm.role === "doctor" && (
-                <input
-                  aria-label="Specialization"
-                  placeholder="Doctor specialization"
-                  value={accountForm.specialization}
-                  onChange={(e) => setAccountForm({ ...accountForm, specialization: e.target.value })}
-                />
-              )}
-              <input
-                aria-label="Phone"
-                placeholder="Phone (optional)"
-                autoComplete="tel"
-                value={accountForm.phone}
-                onChange={(e) => setAccountForm({ ...accountForm, phone: e.target.value })}
-              />
-              {accountForm.role === "hospital" && (
-                <>
-                  <input
-                    aria-label="Hospital name"
-                    placeholder="Hospital name"
-                    value={accountForm.hospitalName}
-                    onChange={(e) => setAccountForm({ ...accountForm, hospitalName: e.target.value })}
-                  />
-                  <input
-                    aria-label="City"
-                    placeholder="City"
-                    value={accountForm.city}
-                    onChange={(e) => setAccountForm({ ...accountForm, city: e.target.value })}
-                  />
-                  <input
-                    aria-label="Emergency phone"
-                    placeholder="Emergency phone (optional)"
-                    value={accountForm.emergencyPhone}
-                    onChange={(e) => setAccountForm({ ...accountForm, emergencyPhone: e.target.value })}
-                  />
-                </>
-              )}
-              <button data-enter-submit-button onClick={saveAccount}>Create account</button>
-            </div>
-          </section>
         )}
 
         {activeTab === "users" && (
@@ -760,7 +635,6 @@ export default function AdminDashboard() {
                   </div>
                   <div className="staff-detail-grid">
                     <p><span>Role</span><strong>{member.role || "Not assigned"}</strong></p>
-                    <p><span>Department</span><strong>{member.department || "Not assigned"}</strong></p>
                     <p><span>Phone</span><strong>{member.phone || "Not set"}</strong></p>
                     <p><span>Shift</span><strong>{member.shift || "General"}</strong></p>
                     <p><span>Added</span><strong>{formatDateTime(member.createdAt)}</strong></p>

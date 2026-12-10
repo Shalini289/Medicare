@@ -209,7 +209,6 @@ export default function StoredReportsPage() {
                 <option>Imaging</option>
                 <option>Prescription</option>
                 <option>Discharge Summary</option>
-                <option>Insurance</option>
               </select>
             </label>
 

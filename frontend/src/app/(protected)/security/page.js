@@ -217,7 +217,7 @@ export default function SecurityPage() {
           <ul>
             <li>Allergies, conditions, medications</li>
             <li>Medical history notes and attachments</li>
-            <li>Emergency contacts, insurance, notes</li>
+            <li>Emergency contacts and medical notes</li>
           </ul>
         </article>
       </section>

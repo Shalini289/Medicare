@@ -47,15 +47,6 @@ const navGroups = [
     ],
   },
   {
-    label: "Records",
-    items: [
-      { label: "Profile", href: "/profile" },
-      { label: "Orders", href: "/orders" },
-      { label: "Reports", href: "/reports" },
-      { label: "Security", href: "/security" },
-    ],
-  },
-  {
     label: "Workspaces",
     items: [
       { label: "Admin", href: "/admin", roles: ["admin"] },

@@ -58,7 +58,7 @@ const features = [
     icon: FaUsers,
     href: "/family",
     description: "One account can manage family members, appointments, prescriptions, and shared health context.",
-    features: ["Parents' records", "Child vaccination tracking", "Family appointment history", "Shared insurance context"],
+    features: ["Parents' health profiles", "Child vaccination tracking", "Family appointment history"],
     tech: ["Multi-profile data model", "Role-safe records", "Reusable care modules"],
   },
   {

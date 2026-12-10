@@ -35,11 +35,6 @@ const createEmptyForm = () => ({
   currentMedicationsText: "",
   medicalHistory: [createEmptyHistory()],
   emergencyContacts: [createEmptyContact()],
-  insurance: {
-    provider: "",
-    policyNumber: "",
-    validTill: "",
-  },
   primaryDoctor: "",
   organDonor: false,
   notes: "",
@@ -88,13 +83,6 @@ export default function MedicalIdPage() {
             phone: contact.phone || "",
           }))
         : [createEmptyContact()],
-      insurance: {
-        provider: profile.insurance?.provider || "",
-        policyNumber: profile.insurance?.policyNumber || "",
-        validTill: profile.insurance?.validTill
-          ? profile.insurance.validTill.slice(0, 10)
-          : "",
-      },
       primaryDoctor: profile.primaryDoctor || "",
       organDonor: Boolean(profile.organDonor),
       notes: profile.notes || "",
@@ -131,17 +119,6 @@ export default function MedicalIdPage() {
     setForm((current) => ({
       ...current,
       [name]: type === "checkbox" ? checked : value,
-    }));
-  };
-
-  const updateInsurance = (event) => {
-    const { name, value } = event.target;
-    setForm((current) => ({
-      ...current,
-      insurance: {
-        ...current.insurance,
-        [name]: value,
-      },
     }));
   };
 
@@ -208,10 +185,6 @@ export default function MedicalIdPage() {
           attachments: splitText(attachmentsText),
         })),
         emergencyContacts: form.emergencyContacts.map(({ clientId, ...contact }) => contact),
-        insurance: {
-          ...form.insurance,
-          validTill: form.insurance.validTill || undefined,
-        },
         primaryDoctor: form.primaryDoctor,
         organDonor: form.organDonor,
         notes: form.notes,
@@ -454,39 +427,7 @@ export default function MedicalIdPage() {
           </div>
 
           <div className="form-section">
-            <h2>Insurance and notes</h2>
-
-            <div className="form-grid">
-              <label>
-                Insurance provider
-                <input
-                  name="provider"
-                  value={form.insurance.provider}
-                  onChange={updateInsurance}
-                  placeholder="Provider"
-                />
-              </label>
-
-              <label>
-                Policy number
-                <input
-                  name="policyNumber"
-                  value={form.insurance.policyNumber}
-                  onChange={updateInsurance}
-                  placeholder="Policy number"
-                />
-              </label>
-            </div>
-
-            <label>
-              Valid till
-              <input
-                type="date"
-                name="validTill"
-                value={form.insurance.validTill}
-                onChange={updateInsurance}
-              />
-            </label>
+            <h2>Additional health information</h2>
 
             <label className="toggle-row">
               <input
