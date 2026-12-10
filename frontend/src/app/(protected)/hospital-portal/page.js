@@ -239,19 +239,19 @@ export default function HospitalPortalPage() {
           <div className="hospital-portal-form-grid">
             <label>
               Hospital name
-              <input value={form.name} onChange={(event) => updateField("name", event.target.value)} />
+              <input value={form.name} onChange={(event) => updateField("name", event.target.value)} required minLength={2} maxLength={120} />
             </label>
             <label>
               City
-              <input value={form.city} onChange={(event) => updateField("city", event.target.value)} />
+              <input value={form.city} onChange={(event) => updateField("city", event.target.value)} required minLength={2} maxLength={80} />
             </label>
             <label>
               Phone
-              <input value={form.phone} onChange={(event) => updateField("phone", event.target.value)} />
+              <input type="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
             </label>
             <label>
               Emergency phone
-              <input value={form.emergencyPhone} onChange={(event) => updateField("emergencyPhone", event.target.value)} />
+              <input type="tel" value={form.emergencyPhone} onChange={(event) => updateField("emergencyPhone", event.target.value)} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
             </label>
             <label>
               Status
@@ -281,6 +281,8 @@ export default function HospitalPortalPage() {
                   <input
                     type="number"
                     min="0"
+                    step="1"
+                    required
                     value={form.beds[key]}
                     onChange={(event) => updateBed("beds", key, event.target.value)}
                   />
@@ -291,6 +293,8 @@ export default function HospitalPortalPage() {
                     type="number"
                     min="0"
                     max={numberValue(form.beds[key])}
+                    step="1"
+                    required
                     value={form.occupiedBeds[key]}
                     onChange={(event) => updateBed("occupiedBeds", key, event.target.value)}
                   />

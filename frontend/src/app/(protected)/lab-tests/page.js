@@ -228,12 +228,13 @@ export default function LabTestsPage() {
                 value={booking.collectionDate}
                 onChange={updateBooking}
                 min={tomorrow()}
+                required
               />
             </label>
 
             <label>
               Slot
-              <select name="slot" value={booking.slot} onChange={updateBooking}>
+              <select name="slot" value={booking.slot} onChange={updateBooking} required>
                 {slots.map((slot) => (
                   <option key={slot} value={slot}>{slot}</option>
                 ))}
@@ -248,6 +249,8 @@ export default function LabTestsPage() {
                 onChange={updateBooking}
                 placeholder="House number, street, city"
                 rows="3"
+                required
+                minLength={8}
               />
             </label>
 

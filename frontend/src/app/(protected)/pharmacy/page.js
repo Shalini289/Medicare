@@ -147,8 +147,16 @@ export default function Pharmacy() {
   const saveMedicine = async (event) => {
     event.preventDefault();
 
-    if (!medicineForm.name.trim()) {
-      setMessage("Medicine name is required.");
+    if (!medicineForm.name.trim() || medicineForm.price === "" || medicineForm.stock === "") {
+      setMessage("Medicine name, price, and stock are required.");
+      return;
+    }
+    if (Number(medicineForm.price) < 0 || Number(medicineForm.stock) < 0 || Number(medicineForm.reorderLevel || 0) < 0) {
+      setMessage("Price, stock, and reorder level cannot be negative.");
+      return;
+    }
+    if (!Number.isFinite(Number(medicineForm.price)) || !Number.isInteger(Number(medicineForm.stock)) || !Number.isInteger(Number(medicineForm.reorderLevel || 0))) {
+      setMessage("Enter a valid price and whole-number stock quantities.");
       return;
     }
 
@@ -341,10 +349,10 @@ export default function Pharmacy() {
             </div>
 
             <form className="medicine-admin-form" onSubmit={saveMedicine}>
-              <input value={medicineForm.name} onChange={(e) => updateMedicineField("name", e.target.value)} placeholder="Medicine name" />
-              <input type="number" min="0" value={medicineForm.price} onChange={(e) => updateMedicineField("price", e.target.value)} placeholder="Price" />
-              <input type="number" min="0" value={medicineForm.stock} onChange={(e) => updateMedicineField("stock", e.target.value)} placeholder="Stock" />
-              <input type="number" min="0" value={medicineForm.reorderLevel} onChange={(e) => updateMedicineField("reorderLevel", e.target.value)} placeholder="Reorder level" />
+              <input value={medicineForm.name} onChange={(e) => updateMedicineField("name", e.target.value)} placeholder="Medicine name" required minLength={2} maxLength={120} />
+              <input type="number" min="0" step="0.01" value={medicineForm.price} onChange={(e) => updateMedicineField("price", e.target.value)} placeholder="Price" required />
+              <input type="number" min="0" step="1" value={medicineForm.stock} onChange={(e) => updateMedicineField("stock", e.target.value)} placeholder="Stock" required />
+              <input type="number" min="0" step="1" value={medicineForm.reorderLevel} onChange={(e) => updateMedicineField("reorderLevel", e.target.value)} placeholder="Reorder level" />
               <input value={medicineForm.category} onChange={(e) => updateMedicineField("category", e.target.value)} placeholder="Category" />
               <input value={medicineForm.supplier} onChange={(e) => updateMedicineField("supplier", e.target.value)} placeholder="Supplier" />
               <input value={medicineForm.barcode} onChange={(e) => updateMedicineField("barcode", e.target.value)} placeholder="Barcode" />

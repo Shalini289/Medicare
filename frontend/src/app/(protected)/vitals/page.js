@@ -200,6 +200,28 @@ export default function VitalsPage() {
 
   const saveVital = async (event) => {
     event.preventDefault();
+    const fields = ["systolic", "diastolic", "pulse", "oxygen", "temperature", "bloodSugar", "weight"];
+    if (!fields.some((field) => form[field] !== "" && form[field] !== null && form[field] !== undefined)) {
+      setError("Enter at least one vital reading before saving.");
+      return;
+    }
+    const ranges = {
+      systolic: [40, 300], diastolic: [20, 200], pulse: [20, 250], oxygen: [50, 100],
+      temperature: [80, 115], bloodSugar: [20, 1000], weight: [1, 500],
+    };
+    const invalidField = fields.find((field) => {
+      if (form[field] === "" || form[field] === null || form[field] === undefined) return false;
+      const value = Number(form[field]);
+      return !Number.isFinite(value) || value < ranges[field][0] || value > ranges[field][1];
+    });
+    if (invalidField) {
+      setError(`Enter a realistic ${invalidField.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)} reading.`);
+      return;
+    }
+    if (form.systolic && form.diastolic && Number(form.systolic) <= Number(form.diastolic)) {
+      setError("Systolic pressure must be higher than diastolic pressure.");
+      return;
+    }
     setSaving(true);
     setError("");
 
@@ -321,39 +343,39 @@ export default function VitalsPage() {
           <div className="form-grid">
             <label>
               Systolic
-              <input name="systolic" type="number" value={form.systolic} onChange={handleChange} placeholder="120" />
+              <input name="systolic" type="number" min="40" max="300" value={form.systolic} onChange={handleChange} placeholder="120" />
             </label>
             <label>
               Diastolic
-              <input name="diastolic" type="number" value={form.diastolic} onChange={handleChange} placeholder="80" />
+              <input name="diastolic" type="number" min="20" max="200" value={form.diastolic} onChange={handleChange} placeholder="80" />
             </label>
           </div>
 
           <div className="form-grid">
             <label>
               Pulse
-              <input name="pulse" type="number" value={form.pulse} onChange={handleChange} placeholder="72" />
+              <input name="pulse" type="number" min="20" max="250" value={form.pulse} onChange={handleChange} placeholder="72" />
             </label>
             <label>
               Oxygen
-              <input name="oxygen" type="number" value={form.oxygen} onChange={handleChange} placeholder="98" />
+              <input name="oxygen" type="number" min="50" max="100" value={form.oxygen} onChange={handleChange} placeholder="98" />
             </label>
           </div>
 
           <div className="form-grid">
             <label>
               Temperature
-              <input name="temperature" type="number" step="0.1" value={form.temperature} onChange={handleChange} placeholder="98.6" />
+              <input name="temperature" type="number" min="80" max="115" step="0.1" value={form.temperature} onChange={handleChange} placeholder="98.6" />
             </label>
             <label>
               Blood sugar
-              <input name="bloodSugar" type="number" value={form.bloodSugar} onChange={handleChange} placeholder="110" />
+              <input name="bloodSugar" type="number" min="20" max="1000" value={form.bloodSugar} onChange={handleChange} placeholder="110" />
             </label>
           </div>
 
           <label>
             Weight
-            <input name="weight" type="number" step="0.1" value={form.weight} onChange={handleChange} placeholder="65" />
+            <input name="weight" type="number" min="1" max="500" step="0.1" value={form.weight} onChange={handleChange} placeholder="65" />
           </label>
 
           <label>

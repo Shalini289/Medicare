@@ -120,22 +120,15 @@ Check:
 
 ### Forgot Password Email Not Sending
 
-Use one of:
-
-- Brevo SMTP
-- Gmail App Password
-- SendGrid verified sender
-- Resend verified sender
-
-For Brevo:
+Configure Nodemailer to deliver through Gmail SMTP. Use a Gmail App Password, not your normal account password:
 
 ```env
-SMTP_HOST=smtp-relay.brevo.com
+SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
-SMTP_USER=your_brevo_smtp_login
-SMTP_PASS=your_brevo_smtp_key
-EMAIL_FROM=MediCare <your_verified_sender_email>
+SMTP_USER=yourgmail@gmail.com
+SMTP_PASS=your_16_character_gmail_app_password
+EMAIL_FROM=MediCare <yourgmail@gmail.com>
 ```
 
 Restart backend after editing `.env`.

@@ -181,7 +181,7 @@ export default function VaccinationsPage() {
             </label>
             <label>
               Administered date
-              <input type="date" name="administeredDate" value={form.administeredDate} onChange={updateField} />
+              <input type="date" name="administeredDate" value={form.administeredDate} onChange={updateField} required={form.status === "completed"} />
             </label>
           </div>
 

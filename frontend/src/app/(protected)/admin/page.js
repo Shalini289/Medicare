@@ -165,18 +165,29 @@ export default function AdminDashboard() {
   };
 
   const saveAmbulance = async () => {
-    if (!ambulanceForm.vehicleNumber) return setError("Vehicle number is required");
-    if (editingIds.ambulance) await updateAmbulance(editingIds.ambulance, ambulanceForm);
-    else await addAmbulance(ambulanceForm);
-    setAmbulanceForm(emptyAmbulanceForm);
-    setEditing("ambulance", null);
-    showSaved("Ambulance saved");
+    const phoneDigits = ambulanceForm.driverPhone.replace(/\D/g, "");
+    if (!ambulanceForm.vehicleNumber.trim() || !ambulanceForm.driverName.trim() || !ambulanceForm.driverPhone.trim()) {
+      return setError("Vehicle number, driver name, and driver phone are required.");
+    }
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) return setError("Enter a valid driver phone number.");
+    try {
+      if (editingIds.ambulance) await updateAmbulance(editingIds.ambulance, ambulanceForm);
+      else await addAmbulance(ambulanceForm);
+      setAmbulanceForm(emptyAmbulanceForm);
+      setEditing("ambulance", null);
+      await showSaved("Ambulance saved");
+    } catch (err) {
+      setError(err.message || "Could not save ambulance");
+    }
   };
 
   const saveUser = async () => {
     if (!userForm.name.trim() || !userForm.email.trim()) {
       return setError("Name and email are required");
     }
+    if (!/^[a-zA-Z\s.'-]{2,80}$/.test(userForm.name.trim())) return setError("Enter a valid name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userForm.email.trim())) return setError("Enter a valid email address.");
+    if (userForm.phone && userForm.phone.replace(/\D/g, "").length < 7) return setError("Enter a valid phone number.");
 
     try {
       await updateUserAdmin(editingIds.user, userForm);
@@ -341,13 +352,13 @@ export default function AdminDashboard() {
         {activeTab === "users" && (
           <section className="admin-section">
             {editingIds.user && (
-              <div className="admin-form" data-enter-submit>
-                <input aria-label="Name" placeholder="Name" value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} />
-                <input aria-label="Email" placeholder="Email" type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} />
-                <input aria-label="Phone" placeholder="Phone" value={userForm.phone} onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} />
-                <button data-enter-submit-button onClick={saveUser}>Save account</button>
+              <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveUser(); }}>
+                <input aria-label="Name" placeholder="Name" value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} required minLength={2} maxLength={80} pattern="[A-Za-z][A-Za-z .'-]*" />
+                <input aria-label="Email" placeholder="Email" type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} required />
+                <input aria-label="Phone" placeholder="Phone" type="tel" value={userForm.phone} onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
+                <button type="submit">Save account</button>
                 <button type="button" onClick={() => { setUserForm(emptyUserForm); setEditing("user", null); }}>Cancel</button>
-              </div>
+              </form>
             )}
             <div className="admin-section-title">
               <h2>User accounts</h2>
@@ -413,12 +424,21 @@ export default function AdminDashboard() {
         {activeTab === "ambulances" && (
           <section className="admin-section">
             <h2>Ambulance tracking</h2>
-            <div className="admin-form" data-enter-submit>
+            <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveAmbulance(); }}>
               {Object.keys(emptyAmbulanceForm).map((field) => (
-                <input key={field} placeholder={field} value={ambulanceForm[field]} onChange={(e) => setAmbulanceForm({ ...ambulanceForm, [field]: e.target.value })} />
+                field === "status" ? (
+                  <select key={field} aria-label="Status" value={ambulanceForm.status} onChange={(event) => setAmbulanceForm({ ...ambulanceForm, status: event.target.value })} required>
+                    <option value="available">Available</option>
+                    <option value="dispatched">Dispatched</option>
+                    <option value="maintenance">Maintenance</option>
+                    <option value="offline">Offline</option>
+                  </select>
+                ) : (
+                  <input key={field} placeholder={field} value={ambulanceForm[field]} onChange={(e) => setAmbulanceForm({ ...ambulanceForm, [field]: e.target.value })} required={["vehicleNumber", "driverName", "driverPhone"].includes(field)} type={field === "driverPhone" ? "tel" : "text"} pattern={field === "driverPhone" ? "[+0-9() .-]{7,20}" : undefined} />
+                )
               ))}
-              <button data-enter-submit-button onClick={saveAmbulance}>{editingIds.ambulance ? "Update ambulance" : "Add ambulance"}</button>
-            </div>
+              <button type="submit">{editingIds.ambulance ? "Update ambulance" : "Add ambulance"}</button>
+            </form>
             {ambulances.map((ambulance) => (
               <div key={ambulance._id} className="admin-card">
                 <div><h3>{ambulance.vehicleNumber}</h3><p>{ambulance.driverName} | {ambulance.location || "Location unknown"} | {ambulance.status}</p></div>

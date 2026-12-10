@@ -32,6 +32,12 @@ const cleanContacts = (contacts = []) =>
 
 const validateContacts = (contacts = []) => {
   for (const contact of contacts) {
+    if (!contact.name || !contact.relation || !contact.phone) {
+      return "Each emergency contact needs a name, relation, and phone number";
+    }
+    if (contact.name.length < 2 || contact.name.length > 80 || contact.relation.length > 40) {
+      return "Enter a valid emergency contact name and relation";
+    }
     const phoneError = validatePhone(contact.phone, "Contact phone", { required: Boolean(contact.phone) });
     if (phoneError) return phoneError;
   }

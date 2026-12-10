@@ -74,6 +74,18 @@ exports.createVital = async (req, res) => {
     return res.status(400).json({ msg: "Add at least one vital reading" });
   }
 
+  const ranges = {
+    systolic: [40, 300], diastolic: [20, 200], pulse: [20, 250], oxygen: [50, 100],
+    temperature: [80, 115], bloodSugar: [20, 1000], weight: [1, 500],
+  };
+  const invalid = Object.entries(ranges).find(([key, [min, max]]) =>
+    data[key] !== undefined && (data[key] < min || data[key] > max)
+  );
+  if (invalid) return res.status(400).json({ msg: `Invalid ${invalid[0]} reading` });
+  if (data.systolic !== undefined && data.diastolic !== undefined && data.systolic <= data.diastolic) {
+    return res.status(400).json({ msg: "Systolic pressure must be higher than diastolic pressure" });
+  }
+
   const vital = await Vital.create({
     ...data,
     user: getUserId(req),
@@ -83,9 +95,24 @@ exports.createVital = async (req, res) => {
 };
 
 exports.updateVital = async (req, res) => {
+  const data = normalizeVital(req.body);
+  const hasReading = ["systolic", "diastolic", "pulse", "oxygen", "temperature", "bloodSugar", "weight"]
+    .some((key) => data[key] !== undefined);
+  if (!hasReading) return res.status(400).json({ msg: "Add at least one vital reading" });
+  const ranges = {
+    systolic: [40, 300], diastolic: [20, 200], pulse: [20, 250], oxygen: [50, 100],
+    temperature: [80, 115], bloodSugar: [20, 1000], weight: [1, 500],
+  };
+  const invalid = Object.entries(ranges).find(([key, [min, max]]) =>
+    data[key] !== undefined && (data[key] < min || data[key] > max)
+  );
+  if (invalid) return res.status(400).json({ msg: `Invalid ${invalid[0]} reading` });
+  if (data.systolic !== undefined && data.diastolic !== undefined && data.systolic <= data.diastolic) {
+    return res.status(400).json({ msg: "Systolic pressure must be higher than diastolic pressure" });
+  }
   const vital = await Vital.findOneAndUpdate(
     { _id: req.params.id, user: getUserId(req) },
-    normalizeVital(req.body),
+    data,
     { new: true, runValidators: true }
   );
 

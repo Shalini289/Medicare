@@ -48,18 +48,15 @@ CLIENT_URL=https://your-vercel-frontend-domain.com
 
 Email credentials are needed for password reset and account password setup. Razorpay, Groq, and Twilio keys are optional unless those features are used in production.
 
-For deployed serverless backends, prefer an HTTPS email provider such as Resend or SendGrid instead of Gmail SMTP:
+Email is sent only through Nodemailer using SMTP. For Gmail, create an App Password and configure:
 
 ```env
-RESEND_API_KEY=your_resend_api_key
-EMAIL_FROM=MediCare <noreply@your_verified_domain.com>
-```
-
-or:
-
-```env
-SENDGRID_API_KEY=your_sendgrid_api_key
-SENDGRID_FROM=noreply@your_verified_domain.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=yourgmail@gmail.com
+SMTP_PASS=your_16_character_gmail_app_password
+EMAIL_FROM=MediCare <yourgmail@gmail.com>
 ```
 
 Also make sure `FRONTEND_URL` points to the deployed frontend, otherwise reset links may be generated for `localhost`.

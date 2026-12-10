@@ -352,6 +352,14 @@ export default function DoctorPortalPage() {
     setError("");
     setStatus("");
 
+    const invalidSlot = availability.find((slot) =>
+      !slot.day.trim() || !slot.startTime || !slot.endTime || slot.startTime >= slot.endTime
+    );
+    if (invalidSlot) {
+      setError("Each availability slot needs a day and a valid start time before its end time.");
+      return;
+    }
+
     try {
       await updateDoctorAvailability(doctorId, {
         availableToday,
@@ -417,6 +425,8 @@ export default function DoctorPortalPage() {
               onChange={(event) => setPatientForm((current) => ({ ...current, name: event.target.value }))}
               autoComplete="name"
               required
+              minLength={2}
+              maxLength={80}
             />
           </label>
           <label>
@@ -436,6 +446,8 @@ export default function DoctorPortalPage() {
               value={patientForm.phone}
               onChange={(event) => setPatientForm((current) => ({ ...current, phone: event.target.value }))}
               autoComplete="tel"
+              pattern="[+0-9() .-]{7,20}"
+              title="Enter a valid phone number."
             />
           </label>
           <button className="btn-primary" type="submit" disabled={!doctorId}>Register patient</button>
@@ -488,6 +500,7 @@ export default function DoctorPortalPage() {
           <label>
             Patient
             <select
+              required
               value={scheduleForm.patientId}
               onChange={(event) => setScheduleForm((current) => ({ ...current, patientId: event.target.value }))}
             >
@@ -502,6 +515,8 @@ export default function DoctorPortalPage() {
               Date
               <input
                 type="date"
+                required
+                min={getToday()}
                 value={scheduleForm.date}
                 onChange={(event) => setScheduleForm((current) => ({ ...current, date: event.target.value }))}
               />
@@ -510,6 +525,7 @@ export default function DoctorPortalPage() {
               Time
               <input
                 type="time"
+                required
                 value={scheduleForm.time}
                 onChange={(event) => setScheduleForm((current) => ({ ...current, time: event.target.value }))}
               />
@@ -569,6 +585,7 @@ export default function DoctorPortalPage() {
           <label>
             Patient
             <select
+              required
               value={prescriptionForm.patientId}
               onChange={(event) => setPrescriptionForm((current) => ({ ...current, patientId: event.target.value }))}
             >
@@ -582,6 +599,8 @@ export default function DoctorPortalPage() {
             Diagnosis
             <input
               value={prescriptionForm.diagnosis}
+              required
+              minLength={2}
               onChange={(event) => setPrescriptionForm((current) => ({ ...current, diagnosis: event.target.value }))}
               placeholder="Diagnosis"
             />
@@ -592,19 +611,19 @@ export default function DoctorPortalPage() {
               <div className="medicine-row" key={medicine.lineId || index}>
                 <label>
                   Medicine
-                  <input value={medicine.name} onChange={(event) => changeMedicine(index, "name", event.target.value)} placeholder="Medicine name" />
+                  <input value={medicine.name} onChange={(event) => changeMedicine(index, "name", event.target.value)} placeholder="Medicine name" required minLength={2} />
                 </label>
                 <label>
                   Dose
-                  <input value={medicine.dosage} onChange={(event) => changeMedicine(index, "dosage", event.target.value)} placeholder="500mg" />
+                  <input value={medicine.dosage} onChange={(event) => changeMedicine(index, "dosage", event.target.value)} placeholder="500mg" required />
                 </label>
                 <label>
                   Frequency
-                  <input value={medicine.frequency} onChange={(event) => changeMedicine(index, "frequency", event.target.value)} placeholder="Daily" />
+                  <input value={medicine.frequency} onChange={(event) => changeMedicine(index, "frequency", event.target.value)} placeholder="Daily" required />
                 </label>
                 <label>
                   Duration
-                  <input value={medicine.duration} onChange={(event) => changeMedicine(index, "duration", event.target.value)} placeholder="5 days" />
+                  <input value={medicine.duration} onChange={(event) => changeMedicine(index, "duration", event.target.value)} placeholder="5 days" required />
                 </label>
                 <label className="medicine-instructions">
                   Instructions
@@ -648,6 +667,7 @@ export default function DoctorPortalPage() {
           <label>
             Patient
             <select
+              required
               value={noteForm.patientId}
               onChange={(event) => setNoteForm((current) => ({ ...current, patientId: event.target.value }))}
             >
@@ -659,6 +679,8 @@ export default function DoctorPortalPage() {
 
           <input
             value={noteForm.title}
+            required
+            minLength={2}
             onChange={(event) => setNoteForm((current) => ({ ...current, title: event.target.value }))}
             placeholder="Note title"
           />
@@ -673,6 +695,8 @@ export default function DoctorPortalPage() {
           <textarea
             rows="6"
             value={noteForm.transcript}
+            required
+            minLength={3}
             onChange={(event) => setNoteForm((current) => ({ ...current, transcript: event.target.value }))}
             placeholder="Dictated or typed clinical notes"
           />
@@ -727,9 +751,9 @@ export default function DoctorPortalPage() {
           <div className="availability-stack">
             {availability.map((item, index) => (
               <div className="availability-row" key={index}>
-                <input value={item.day} onChange={(event) => changeAvailability(index, "day", event.target.value)} placeholder="Day" />
-                <input type="time" value={item.startTime} onChange={(event) => changeAvailability(index, "startTime", event.target.value)} />
-                <input type="time" value={item.endTime} onChange={(event) => changeAvailability(index, "endTime", event.target.value)} />
+                <input value={item.day} onChange={(event) => changeAvailability(index, "day", event.target.value)} placeholder="Day" required />
+                <input type="time" value={item.startTime} onChange={(event) => changeAvailability(index, "startTime", event.target.value)} required />
+                <input type="time" value={item.endTime} onChange={(event) => changeAvailability(index, "endTime", event.target.value)} required />
                 <select value={item.mode} onChange={(event) => changeAvailability(index, "mode", event.target.value)}>
                   <option value="both">Clinic + video</option>
                   <option value="clinic">Clinic</option>

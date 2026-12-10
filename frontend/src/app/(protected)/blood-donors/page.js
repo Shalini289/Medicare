@@ -96,6 +96,23 @@ export default function BloodDonorFinderPage() {
 
   const saveProfile = async (event) => {
     event.preventDefault();
+    const age = Number(form.age);
+    if (!form.name.trim() || !form.city.trim() || !form.phone.trim() || !form.email.trim() || !form.age) {
+      setError("Name, blood group, age, city, phone, and email are required.");
+      return;
+    }
+    if (!Number.isInteger(age) || age < 18 || age > 65) {
+      setError("Blood donors must be between 18 and 65 years old.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    if (cleanPhone(form.phone).replace(/\D/g, "").length < 7) {
+      setError("Enter a valid phone number.");
+      return;
+    }
     setSaving(true);
     setError("");
     setMessage("");
@@ -200,13 +217,13 @@ export default function BloodDonorFinderPage() {
 
             <label>
               Name
-              <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+              <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required minLength={2} maxLength={80} />
             </label>
 
             <div className="blood-form-grid">
               <label>
                 Blood group
-                <select value={form.bloodGroup} onChange={(event) => setForm({ ...form, bloodGroup: event.target.value })}>
+                <select value={form.bloodGroup} onChange={(event) => setForm({ ...form, bloodGroup: event.target.value })} required>
                   {bloodGroups.map((group) => (
                     <option key={group} value={group}>{group}</option>
                   ))}
@@ -215,23 +232,23 @@ export default function BloodDonorFinderPage() {
 
               <label>
                 Age
-                <input value={form.age} onChange={(event) => setForm({ ...form, age: event.target.value })} placeholder="18-65" />
+                <input type="number" min="18" max="65" step="1" value={form.age} onChange={(event) => setForm({ ...form, age: event.target.value })} placeholder="18-65" required />
               </label>
             </div>
 
             <label>
               City
-              <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} />
+              <input value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} required minLength={2} />
             </label>
 
             <label>
               Phone
-              <input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+              <input type="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} required pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
             </label>
 
             <label>
               Email
-              <input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+              <input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
             </label>
 
             <label>

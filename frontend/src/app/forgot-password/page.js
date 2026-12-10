@@ -13,7 +13,8 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [resetUrl, setResetUrl] = useState("");
 
-  const submit = async () => {
+  const submit = async (event) => {
+    event?.preventDefault();
     if (!email.trim()) {
       setError("Enter your email address.");
       return;
@@ -52,11 +53,13 @@ export default function ForgotPasswordPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <div className="login-form" data-enter-submit>
+        <form className="login-form" onSubmit={submit}>
           <input
             type="email"
             placeholder="Email address"
             value={email}
+            autoComplete="email"
+            required
             onChange={(event) => {
               setEmail(event.target.value);
               setError("");
@@ -65,10 +68,10 @@ export default function ForgotPasswordPage() {
             }}
           />
 
-          <button className="login-btn" data-enter-submit-button onClick={submit} disabled={loading}>
+          <button className="login-btn" type="submit" disabled={loading}>
             {loading ? "Sending..." : "Send reset link"}
           </button>
-        </div>
+        </form>
 
         {message && <p className="auth-message">{message}</p>}
         {resetUrl && (

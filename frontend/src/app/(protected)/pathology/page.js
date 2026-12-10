@@ -116,8 +116,12 @@ export default function PathologyPage() {
   const saveTest = async (event) => {
     event.preventDefault();
 
-    if (!testForm.name.trim()) {
-      setError("Test name is required.");
+    if (!testForm.name.trim() || !testForm.category.trim() || !testForm.sampleType.trim() || !testForm.reportTime.trim() || testForm.price === "") {
+      setError("Test name, category, price, sample type, and report time are required.");
+      return;
+    }
+    if (!Number.isFinite(Number(testForm.price)) || Number(testForm.price) < 0) {
+      setError("Enter a valid non-negative test price.");
       return;
     }
 
@@ -271,11 +275,11 @@ export default function PathologyPage() {
           </div>
 
           <form className="pathology-test-form" onSubmit={saveTest}>
-            <input value={testForm.name} onChange={(event) => setTestForm((current) => ({ ...current, name: event.target.value }))} placeholder="Test name" />
-            <input value={testForm.category} onChange={(event) => setTestForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" />
-            <input type="number" min="0" value={testForm.price} onChange={(event) => setTestForm((current) => ({ ...current, price: event.target.value }))} placeholder="Price" />
-            <input value={testForm.sampleType} onChange={(event) => setTestForm((current) => ({ ...current, sampleType: event.target.value }))} placeholder="Sample type" />
-            <input value={testForm.reportTime} onChange={(event) => setTestForm((current) => ({ ...current, reportTime: event.target.value }))} placeholder="Report time" />
+            <input value={testForm.name} onChange={(event) => setTestForm((current) => ({ ...current, name: event.target.value }))} placeholder="Test name" required minLength={2} maxLength={120} />
+            <input value={testForm.category} onChange={(event) => setTestForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" required />
+            <input type="number" min="0" step="0.01" value={testForm.price} onChange={(event) => setTestForm((current) => ({ ...current, price: event.target.value }))} placeholder="Price" required />
+            <input value={testForm.sampleType} onChange={(event) => setTestForm((current) => ({ ...current, sampleType: event.target.value }))} placeholder="Sample type" required />
+            <input value={testForm.reportTime} onChange={(event) => setTestForm((current) => ({ ...current, reportTime: event.target.value }))} placeholder="Report time" required />
             <label className="pathology-checkbox">
               <input type="checkbox" checked={testForm.fastingRequired} onChange={(event) => setTestForm((current) => ({ ...current, fastingRequired: event.target.checked }))} />
               Fasting required

@@ -119,6 +119,10 @@ export default function OfflineClinicPage() {
       setError("Select a patient or enter a patient name before saving offline.");
       return;
     }
+    if (!visit.symptoms.trim() && !visit.diagnosis.trim() && !visit.plan.trim()) {
+      setError("Add symptoms, a diagnosis, or a care plan before saving the visit.");
+      return;
+    }
 
     const draft = {
       ...visit,

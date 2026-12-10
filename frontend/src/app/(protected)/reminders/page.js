@@ -228,6 +228,7 @@ export default function RemindersPage() {
                 name="startDate"
                 value={form.startDate}
                 onChange={handleChange}
+              required
               />
             </label>
           </div>
@@ -239,6 +240,7 @@ export default function RemindersPage() {
               name="endDate"
               value={form.endDate}
               onChange={handleChange}
+              min={form.startDate || undefined}
             />
           </label>
 

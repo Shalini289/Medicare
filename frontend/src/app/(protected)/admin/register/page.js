@@ -86,28 +86,28 @@ export default function AdminProviderRegistrationPage() {
             </select>
           </label>
           <label>Full name
-            <input name="name" value={form.name} onChange={update} autoComplete="name" required minLength={2} />
+            <input name="name" value={form.name} onChange={update} autoComplete="name" required minLength={2} maxLength={80} pattern="[A-Za-z][A-Za-z .'-]*" title="Enter a valid name using letters, spaces, apostrophes, periods, or hyphens." />
           </label>
           <label>Email
-            <input name="email" type="email" value={form.email} onChange={update} autoComplete="email" placeholder="user23424@gmail.com" required />
+            <input name="email" type="email" value={form.email} onChange={update} autoComplete="email" placeholder="user23424@gmail.com" pattern="[^@\\s]*[0-9][^@\\s]*@gmail\\.com" title="Enter a Gmail address containing at least one digit." required />
           </label>
           <label>Phone (optional)
-            <input name="phone" type="tel" value={form.phone} onChange={update} autoComplete="tel" />
+            <input name="phone" type="tel" value={form.phone} onChange={update} autoComplete="tel" pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
           </label>
 
           {form.role === "doctor" && <label>Specialization
-            <input name="specialization" value={form.specialization} onChange={update} required />
+            <input name="specialization" value={form.specialization} onChange={update} required minLength={2} maxLength={80} />
           </label>}
 
           {form.role === "hospital" && <>
             <label>Hospital name
-              <input name="hospitalName" value={form.hospitalName} onChange={update} required />
+              <input name="hospitalName" value={form.hospitalName} onChange={update} required minLength={2} maxLength={120} />
             </label>
             <label>City
-              <input name="city" value={form.city} onChange={update} required />
+              <input name="city" value={form.city} onChange={update} required minLength={2} maxLength={80} />
             </label>
             <label>Emergency phone (optional)
-              <input name="emergencyPhone" type="tel" value={form.emergencyPhone} onChange={update} />
+              <input name="emergencyPhone" type="tel" value={form.emergencyPhone} onChange={update} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
             </label>
           </>}
 

@@ -19,16 +19,18 @@ const normalizeDonor = (body) => ({
 });
 
 const validateDonor = (donor) => {
-  if (!donor.name || !donor.bloodGroup || !donor.city || !donor.phone) {
-    return "Name, blood group, city, and phone are required";
+  if (!donor.name || !donor.bloodGroup || !donor.city || !donor.phone || !donor.email || !donor.age) {
+    return "Name, blood group, age, city, phone, and email are required";
   }
 
   const phoneError = validatePhone(donor.phone, "Phone", { required: true });
   if (phoneError) return phoneError;
 
-  if (donor.age && (donor.age < 18 || donor.age > 65)) {
+  if (!Number.isInteger(Number(donor.age)) || donor.age < 18 || donor.age > 65) {
     return "Donor age must be between 18 and 65";
   }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donor.email)) return "Enter a valid email address";
 
   return "";
 };

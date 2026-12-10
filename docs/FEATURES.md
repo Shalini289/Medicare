@@ -120,5 +120,5 @@ The Advanced Care page documents product-level enhancements:
 ## Payments and Communication
 
 - Razorpay payment order creation and verification
-- Email through SMTP, Brevo, Gmail, SendGrid, or Resend
+- Email delivery through Nodemailer over SMTP
 - Optional Twilio SMS alerts

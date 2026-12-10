@@ -225,14 +225,17 @@ exports.updatePathologyBooking = async (req, res) => {
 };
 
 exports.createPathologyTest = async (req, res) => {
-  if (!req.body.name?.trim()) {
-    return res.status(400).json({ msg: "Test name is required" });
+  if (!req.body.name?.trim() || !req.body.category?.trim() || req.body.price === undefined || req.body.price === "" || !req.body.sampleType?.trim() || !req.body.reportTime?.trim()) {
+    return res.status(400).json({ msg: "Test name, category, price, sample type, and report time are required" });
   }
+
+  const price = Number(req.body.price);
+  if (!Number.isFinite(price) || price < 0) return res.status(400).json({ msg: "Enter a valid non-negative test price" });
 
   const test = await LabTest.create({
     name: req.body.name.trim(),
     category: req.body.category?.trim() || "General",
-    price: Number(req.body.price || 0),
+    price,
     sampleType: req.body.sampleType?.trim() || "Blood",
     fastingRequired: Boolean(req.body.fastingRequired),
     reportTime: req.body.reportTime?.trim() || "24 hours",
@@ -244,12 +247,19 @@ exports.createPathologyTest = async (req, res) => {
 };
 
 exports.updatePathologyTest = async (req, res) => {
+  if (!req.body.name?.trim() || !req.body.category?.trim() || req.body.price === undefined || req.body.price === "" || !req.body.sampleType?.trim() || !req.body.reportTime?.trim()) {
+    return res.status(400).json({ msg: "Test name, category, price, sample type, and report time are required" });
+  }
+
+  const price = Number(req.body.price);
+  if (!Number.isFinite(price) || price < 0) return res.status(400).json({ msg: "Enter a valid non-negative test price" });
+
   const test = await LabTest.findByIdAndUpdate(
     req.params.id,
     {
       name: req.body.name?.trim(),
       category: req.body.category?.trim() || "General",
-      price: Number(req.body.price || 0),
+      price,
       sampleType: req.body.sampleType?.trim() || "Blood",
       fastingRequired: Boolean(req.body.fastingRequired),
       reportTime: req.body.reportTime?.trim() || "24 hours",

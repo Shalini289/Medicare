@@ -154,6 +154,6 @@ MongoDB Atlas or hosted MongoDB
 Optional Integrations
   -> Groq
   -> Razorpay
-  -> Brevo/Gmail/SendGrid/Resend
+  -> Nodemailer over SMTP
   -> Twilio
 ```

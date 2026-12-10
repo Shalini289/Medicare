@@ -80,12 +80,22 @@ export default function EmergencyContactsPage() {
 
   const saveContacts = async (event) => {
     event.preventDefault();
+    const filledContacts = contacts.filter((contact) => contact.name.trim() || contact.relation.trim() || contact.phone.trim());
+    if (filledContacts.length === 0) {
+      setError("Add at least one emergency contact before saving.");
+      return;
+    }
+    const hasIncompleteContact = filledContacts.some((contact) => !contact.name.trim() || !contact.relation.trim() || contact.phone.replace(/\D/g, "").length < 7);
+    if (hasIncompleteContact) {
+      setError("Complete each emergency contact with a name, relation, and valid phone number, or remove the empty row.");
+      return;
+    }
     setSaving(true);
     setError("");
     setMessage("");
 
     try {
-      const payload = contacts.map(({ clientId, ...contact }) => contact);
+      const payload = filledContacts.map(({ clientId, ...contact }) => contact);
       const data = await saveEmergencyContacts(payload);
       setContacts(data.contacts?.length
         ? data.contacts.map((contact) => ({ clientId: contact._id || createClientId(), ...contact }))
@@ -218,6 +228,8 @@ export default function EmergencyContactsPage() {
                 Name
                 <input
                   value={contact.name}
+                  required={Boolean(contact.relation || contact.phone)}
+                  minLength={2}
                   onChange={(event) => updateContact(index, "name", event.target.value)}
                   placeholder="Contact name"
                 />
@@ -227,6 +239,7 @@ export default function EmergencyContactsPage() {
                 Relation
                 <input
                   value={contact.relation}
+                  required={Boolean(contact.name || contact.phone)}
                   onChange={(event) => updateContact(index, "relation", event.target.value)}
                   placeholder="Spouse, parent, friend"
                 />
@@ -239,6 +252,9 @@ export default function EmergencyContactsPage() {
                   inputMode="tel"
                   autoComplete="tel"
                   value={contact.phone}
+                  required={Boolean(contact.name || contact.relation)}
+                  pattern="[+0-9() .-]{7,20}"
+                  title="Enter a valid phone number."
                   onChange={(event) => updateContact(index, "phone", event.target.value)}
                   placeholder="+91 98765 43210"
                 />

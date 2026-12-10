@@ -316,7 +316,10 @@ const getAmbulancesAdmin = async (req, res) => {
 
 const addAmbulance = async (req, res) => {
   const payload = { ...req.body };
-  const phoneError = validatePayloadPhone(payload, "driverPhone", "Driver phone");
+  if (!payload.vehicleNumber?.trim() || !payload.driverName?.trim()) {
+    return res.status(400).json({ msg: "Vehicle number and driver name are required" });
+  }
+  const phoneError = validatePayloadPhone(payload, "driverPhone", "Driver phone", true);
   if (phoneError) return res.status(400).json({ msg: phoneError });
 
   const ambulance = await Ambulance.create(payload);
@@ -325,7 +328,10 @@ const addAmbulance = async (req, res) => {
 
 const updateAmbulance = async (req, res) => {
   const payload = { ...req.body };
-  const phoneError = validatePayloadPhone(payload, "driverPhone", "Driver phone");
+  if (!payload.vehicleNumber?.trim() || !payload.driverName?.trim()) {
+    return res.status(400).json({ msg: "Vehicle number and driver name are required" });
+  }
+  const phoneError = validatePayloadPhone(payload, "driverPhone", "Driver phone", true);
   if (phoneError) return res.status(400).json({ msg: phoneError });
 
   const ambulance = await Ambulance.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });

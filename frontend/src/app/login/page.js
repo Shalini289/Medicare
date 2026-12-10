@@ -47,7 +47,8 @@ export default function LoginPage() {
     router.push("/dashboard");
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async (event) => {
+    event?.preventDefault();
     if (!form.email || !form.password) {
       return alert("Please fill all fields");
     }
@@ -77,11 +78,13 @@ export default function LoginPage() {
 
         {error && <p className="auth-error">{error}</p>}
 
-        <div className="login-form" data-enter-submit>
+        <form className="login-form" onSubmit={handleLogin}>
           <input
             type="email"
             placeholder="Enter email"
             value={form.email}
+            autoComplete="username"
+            required
             onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
           />
 
@@ -89,19 +92,20 @@ export default function LoginPage() {
             type="password"
             placeholder="Enter password"
             value={form.password}
+            autoComplete="current-password"
+            required
             onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
           />
 
           <button
             className="login-btn"
-            data-enter-submit-button
-            onClick={handleLogin}
+            type="submit"
             disabled={loading}
           >
             {loading ? "Logging in..." : "Login"}
           </button>
 
-        </div>
+        </form>
 
       </div>
 

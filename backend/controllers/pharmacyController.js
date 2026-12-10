@@ -100,6 +100,14 @@ const createMedicine = async (req, res) => {
     return res.status(400).json({ msg: "Medicine name is required" });
   }
 
+  if (req.body.price === undefined || req.body.price === "" || req.body.stock === undefined || req.body.stock === "") {
+    return res.status(400).json({ msg: "Medicine price and stock are required" });
+  }
+
+  if (!Number.isFinite(payload.price) || !Number.isInteger(payload.stock) || !Number.isInteger(payload.reorderLevel)) {
+    return res.status(400).json({ msg: "Enter a valid price and whole-number stock quantities" });
+  }
+
   if (payload.price < 0 || payload.stock < 0 || payload.reorderLevel < 0) {
     return res.status(400).json({ msg: "Price, stock, and reorder level cannot be negative" });
   }
@@ -123,6 +131,14 @@ const updateMedicine = async (req, res) => {
 
   if (!payload.name) {
     return res.status(400).json({ msg: "Medicine name is required" });
+  }
+
+  if (req.body.price === undefined || req.body.price === "" || req.body.stock === undefined || req.body.stock === "") {
+    return res.status(400).json({ msg: "Medicine price and stock are required" });
+  }
+
+  if (!Number.isFinite(payload.price) || !Number.isInteger(payload.stock) || !Number.isInteger(payload.reorderLevel)) {
+    return res.status(400).json({ msg: "Enter a valid price and whole-number stock quantities" });
   }
 
   if (payload.price < 0 || payload.stock < 0 || payload.reorderLevel < 0) {
