@@ -89,6 +89,7 @@ export default function DoctorPortalPage() {
   const [loading, setLoading] = useState(true);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef(null);
+  const patientRegistrationFormRef = useRef(null);
 
   const patients = useMemo(() => dashboard?.patients || [], [dashboard]);
   const appointments = useMemo(() => dashboard?.appointments || [], [dashboard]);
@@ -98,7 +99,7 @@ export default function DoctorPortalPage() {
 
     appointments.forEach((appointment) => {
       const guest = appointment.guest;
-      if (appointment.user || !guest?.email) return;
+      if (appointment.user || appointment.approvalStatus !== "pending" || !guest?.email) return;
 
       const email = guest.email.trim().toLowerCase();
       const existing = patientsByEmail.get(email);
@@ -118,6 +119,16 @@ export default function DoctorPortalPage() {
 
     return [...patientsByEmail.values()];
   }, [appointments]);
+
+  const copyPatientToRegistrationForm = (patient) => {
+    setPatientForm({
+      name: patient.name === "Unregistered patient" ? "" : patient.name,
+      email: patient.email,
+      phone: patient.phone,
+    });
+    setStatus(`Patient details copied to the registration form for ${patient.email}.`);
+    patientRegistrationFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -417,7 +428,7 @@ export default function DoctorPortalPage() {
           <h2>Patients</h2>
         </div>
 
-        <form className="doctor-form-grid" onSubmit={registerPatient}>
+        <form ref={patientRegistrationFormRef} className="doctor-form-grid" onSubmit={registerPatient}>
           <label>
             Patient name
             <input
@@ -483,6 +494,14 @@ export default function DoctorPortalPage() {
                   <p>{patient.email}{patient.phone ? ` | ${patient.phone}` : ""}</p>
                   <p>{patient.appointmentCount} appointment{patient.appointmentCount === 1 ? "" : "s"}</p>
                   <p>Appointment: {patient.appointmentDate}</p>
+                  <button
+                    className="btn-secondary"
+                    type="button"
+                    onClick={() => copyPatientToRegistrationForm(patient)}
+                    aria-label={`Copy ${patient.name} details to the patient registration form`}
+                  >
+                    Copy details to registration form
+                  </button>
                 </article>
               ))}
             </div>

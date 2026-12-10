@@ -237,7 +237,7 @@ export default function Profile() {
 
   if (profile?.role === "admin") {
     return (
-      <main className="profile-page">
+      <main className="profile-page profile-page--admin">
         <section className="profile-hero">
           <div className="profile-identity">
             <div className="profile-avatar" aria-hidden="true">{getInitials(profile.name)}</div>

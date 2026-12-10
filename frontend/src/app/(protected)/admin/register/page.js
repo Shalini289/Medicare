@@ -89,7 +89,7 @@ export default function AdminProviderRegistrationPage() {
             <input name="name" value={form.name} onChange={update} autoComplete="name" required minLength={2} maxLength={80} pattern="[A-Za-z][A-Za-z .'-]*" title="Enter a valid name using letters, spaces, apostrophes, periods, or hyphens." />
           </label>
           <label>Email
-            <input name="email" type="email" value={form.email} onChange={update} autoComplete="email" placeholder="user23424@gmail.com" pattern="[^@\\s]*[0-9][^@\\s]*@gmail\\.com" title="Enter a Gmail address containing at least one digit." required />
+            <input name="email" type="email" value={form.email} onChange={update} autoComplete="email" placeholder="user23424@gmail.com" pattern="[^@]*[0-9][^@]*@[Gg][Mm][Aa][Ii][Ll][.]com" title="Enter a Gmail address containing at least one digit." required />
           </label>
           <label>Phone (optional)
             <input name="phone" type="tel" value={form.phone} onChange={update} autoComplete="tel" pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />

@@ -105,19 +105,6 @@ export default function DoctorPage() {
               Book Appointment
             </button>
 
-            <button
-              className="btn-secondary"
-              onClick={() => router.push(`/chat?doctor=${doctor._id}`)}
-            >
-              Message Doctor
-            </button>
-
-            <button
-              className="btn-secondary"
-              onClick={() => router.push(`/video-call?doctor=${doctor._id}`)}
-            >
-              Start Video Call
-            </button>
           </div>
         </div>
 
