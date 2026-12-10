@@ -41,11 +41,7 @@ This file groups MediCare features by user role and product area.
 - Order tracking
 - Hospital bed management
 - Staff management
-- Billing invoices
-- Insurance claims
 - Ambulance management
-- Department management
-- Cross-module records view
 
 ## Doctor Features
 

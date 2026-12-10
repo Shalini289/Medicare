@@ -1,45 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   addAmbulance,
-  addDepartment,
   addDoctor,
   addHospital,
-  addInsuranceClaim,
-  addInvoice,
   addMedicine,
   addStaff,
   createProviderAccount,
   deleteAmbulance,
-  deleteDepartment,
   deleteDoctor,
-  deleteInsuranceClaim,
-  deleteInvoice,
   deleteMedicine,
   deleteStaff,
   deleteUserAdmin,
   getAmbulancesAdmin,
-  getAdminRecords,
   getAppointmentsAdmin,
   getDashboardStats,
-  getDepartmentsAdmin,
   getDoctorsAdmin,
   getHospitalsAdmin,
-  getInsuranceClaimsAdmin,
-  getInvoicesAdmin,
   getMedicinesAdmin,
   getOrdersAdmin,
   getStaffAdmin,
   getUsersAdmin,
+  updateUserAdmin,
   updateAmbulance,
   updateAppointment,
-  updateDepartment,
   updateDoctor,
   updateHospital,
-  updateInsuranceClaim,
-  updateInvoice,
   updateMedicine,
   updateOrder,
   updateStaff,
@@ -51,8 +39,9 @@ const emptyDoctorForm = {
   specialization: "",
   fees: "",
   experience: "",
-  image: "",
 };
+
+const emptyUserForm = { name: "", email: "", phone: "" };
 
 const emptyMedicineForm = {
   name: "",
@@ -65,7 +54,6 @@ const emptyMedicineForm = {
   batchNumber: "",
   expiryDate: "",
   description: "",
-  image: "",
 };
 
 const emptyHospitalForm = {
@@ -88,37 +76,12 @@ const emptyStaffForm = {
   status: "active",
 };
 
-const emptyInvoiceForm = {
-  patientName: "",
-  amount: "",
-  dueDate: "",
-  status: "unpaid",
-  items: "",
-};
-
-const emptyClaimForm = {
-  patientName: "",
-  provider: "",
-  policyNumber: "",
-  amount: "",
-  status: "submitted",
-  notes: "",
-};
-
 const emptyAmbulanceForm = {
   vehicleNumber: "",
   driverName: "",
   driverPhone: "",
   location: "",
   status: "available",
-};
-
-const emptyDepartmentForm = {
-  name: "",
-  head: "",
-  phone: "",
-  beds: "",
-  status: "active",
 };
 
 const emptyAccountForm = {
@@ -152,19 +115,6 @@ const toStatusRows = (items = {}) =>
     label: label.replace(/-/g, " "),
     value,
   }));
-
-const getPersonName = (value, fallback = "Not assigned") => {
-  if (!value) return fallback;
-  if (typeof value === "string") return value;
-  return value.name || value.email || fallback;
-};
-
-const getBookedTests = (booking) => {
-  if (!Array.isArray(booking.tests) || booking.tests.length === 0) return "No tests";
-  return booking.tests
-    .map((item) => item.test?.name || "Lab test")
-    .join(", ");
-};
 
 const hospitalBedPairs = [
   ["ICU", "ICU", "occupiedICU"],
@@ -204,74 +154,28 @@ const validateHospitalBedForm = (form) => {
   return "";
 };
 
-const renderRecordValue = (value) => {
-  if (value === null || value === undefined || value === "") return "Not set";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "number") return value.toLocaleString("en-IN");
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return `${value.length} item${value.length === 1 ? "" : "s"}`;
-  if (typeof value === "object") return value.name || value.email || value.title || value._id || "Record";
-  return String(value);
-};
-
-function RecordGroup({ title, records, fields }) {
-  const items = Array.isArray(records) ? records : [];
-
-  return (
-    <section className="admin-section">
-      <div className="admin-section-title">
-        <h2>{title}</h2>
-        <span>{items.length} record{items.length === 1 ? "" : "s"}</span>
-      </div>
-
-      {items.length === 0 && <p className="analytics-empty">No records found.</p>}
-
-      {items.map((record) => (
-        <div key={record._id} className="admin-card admin-card--records">
-          <div>
-            <h3>{record.name || record.title || record.invoiceNumber || record.claimNumber || record.file?.split(/[\\/]/).pop() || record._id}</h3>
-            <div className="record-field-grid">
-              {fields.map(([label, getter]) => (
-                <p key={label}>
-                  <span>{label}</span>
-                  <strong>{renderRecordValue(getter(record))}</strong>
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 export default function AdminDashboard() {
   const router = useRouter();
+  const dashboardRequestId = useRef(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [accessStatus, setAccessStatus] = useState("checking");
   const [stats, setStats] = useState({});
   const [users, setUsers] = useState([]);
-  const [records, setRecords] = useState({});
   const [doctors, setDoctors] = useState([]);
   const [orders, setOrders] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [medicines, setMedicines] = useState([]);
   const [hospitals, setHospitals] = useState([]);
   const [staff, setStaff] = useState([]);
-  const [invoices, setInvoices] = useState([]);
-  const [claims, setClaims] = useState([]);
   const [ambulances, setAmbulances] = useState([]);
-  const [departments, setDepartments] = useState([]);
   const [editingIds, setEditingIds] = useState({});
   const [doctorForm, setDoctorForm] = useState(emptyDoctorForm);
   const [medicineForm, setMedicineForm] = useState(emptyMedicineForm);
   const [hospitalForm, setHospitalForm] = useState(emptyHospitalForm);
   const [staffForm, setStaffForm] = useState(emptyStaffForm);
-  const [invoiceForm, setInvoiceForm] = useState(emptyInvoiceForm);
-  const [claimForm, setClaimForm] = useState(emptyClaimForm);
   const [ambulanceForm, setAmbulanceForm] = useState(emptyAmbulanceForm);
-  const [departmentForm, setDepartmentForm] = useState(emptyDepartmentForm);
   const [accountForm, setAccountForm] = useState(emptyAccountForm);
+  const [userForm, setUserForm] = useState(emptyUserForm);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -279,36 +183,29 @@ export default function AdminDashboard() {
     { id: "overview", label: "Analytics" },
     { id: "accounts", label: "Create account" },
     { id: "users", label: "Users" },
-    { id: "records", label: "Records" },
     { id: "hospitals", label: "Beds" },
     { id: "staff", label: "Staff" },
-    { id: "invoices", label: "Billing" },
-    { id: "claims", label: "Insurance" },
     { id: "medicines", label: "Pharmacy" },
     { id: "ambulances", label: "Ambulances" },
-    { id: "departments", label: "Departments" },
     { id: "doctors", label: "Doctors" },
     { id: "appointments", label: "Appointments" },
     { id: "orders", label: "Orders" },
   ]), []);
 
   const loadDashboard = useCallback(async () => {
+    const requestId = ++dashboardRequestId.current;
     setError("");
 
     const requests = [
       ["stats", getDashboardStats],
       ["users", getUsersAdmin],
-      ["records", getAdminRecords],
       ["doctors", getDoctorsAdmin],
       ["orders", getOrdersAdmin],
       ["appointments", getAppointmentsAdmin],
       ["medicines", getMedicinesAdmin],
       ["hospitals", getHospitalsAdmin],
       ["staff", getStaffAdmin],
-      ["invoices", getInvoicesAdmin],
-      ["claims", getInsuranceClaimsAdmin],
       ["ambulances", getAmbulancesAdmin],
-      ["departments", getDepartmentsAdmin],
     ];
 
     const results = await Promise.allSettled(requests.map(([, request]) => request()));
@@ -325,19 +222,19 @@ export default function AdminDashboard() {
       }
     });
 
-    setStats(data.stats && typeof data.stats === "object" ? data.stats : {});
+    if (requestId !== dashboardRequestId.current) return;
+
+    if (data.stats && typeof data.stats === "object") {
+      setStats(data.stats);
+    }
     setUsers(Array.isArray(data.users) ? data.users : []);
-    setRecords(data.records && typeof data.records === "object" ? data.records : {});
     setDoctors(Array.isArray(data.doctors) ? data.doctors : []);
     setOrders(Array.isArray(data.orders) ? data.orders : []);
     setAppointments(Array.isArray(data.appointments) ? data.appointments : []);
     setMedicines(Array.isArray(data.medicines) ? data.medicines : []);
     setHospitals(Array.isArray(data.hospitals) ? data.hospitals : []);
     setStaff(Array.isArray(data.staff) ? data.staff : []);
-    setInvoices(Array.isArray(data.invoices) ? data.invoices : []);
-    setClaims(Array.isArray(data.claims) ? data.claims : []);
     setAmbulances(Array.isArray(data.ambulances) ? data.ambulances : []);
-    setDepartments(Array.isArray(data.departments) ? data.departments : []);
 
     if (failures.length) {
       setError(`Some admin data could not load. ${failures.join(" | ")}`);
@@ -358,6 +255,15 @@ export default function AdminDashboard() {
       loadDashboard();
     });
   }, [loadDashboard, router]);
+
+  useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") loadDashboard();
+    };
+
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => document.removeEventListener("visibilitychange", refreshWhenVisible);
+  }, [loadDashboard]);
 
   const setEditing = (key, id) => {
     setEditingIds((current) => ({ ...current, [key]: id }));
@@ -388,8 +294,14 @@ export default function AdminDashboard() {
 
   const saveDoctor = async () => {
     if (!doctorForm.name || !doctorForm.specialization) return setError("Fill required doctor fields");
-    if (editingIds.doctor) await updateDoctor(editingIds.doctor, doctorForm);
-    else await addDoctor(doctorForm);
+    const doctorPayload = {
+      name: doctorForm.name,
+      specialization: doctorForm.specialization,
+      fees: doctorForm.fees,
+      experience: doctorForm.experience,
+    };
+    if (editingIds.doctor) await updateDoctor(editingIds.doctor, doctorPayload);
+    else await addDoctor(doctorPayload);
     setDoctorForm(emptyDoctorForm);
     setEditing("doctor", null);
     showSaved("Doctor saved");
@@ -397,8 +309,20 @@ export default function AdminDashboard() {
 
   const saveMedicine = async () => {
     if (!medicineForm.name || !medicineForm.price) return setError("Fill required medicine fields");
-    if (editingIds.medicine) await updateMedicine(editingIds.medicine, medicineForm);
-    else await addMedicine(medicineForm);
+    const medicinePayload = {
+      name: medicineForm.name,
+      price: medicineForm.price,
+      stock: medicineForm.stock,
+      reorderLevel: medicineForm.reorderLevel,
+      category: medicineForm.category,
+      supplier: medicineForm.supplier,
+      barcode: medicineForm.barcode,
+      batchNumber: medicineForm.batchNumber,
+      expiryDate: medicineForm.expiryDate,
+      description: medicineForm.description,
+    };
+    if (editingIds.medicine) await updateMedicine(editingIds.medicine, medicinePayload);
+    else await addMedicine(medicinePayload);
     setMedicineForm(emptyMedicineForm);
     setEditing("medicine", null);
     showSaved("Medicine inventory saved");
@@ -440,24 +364,6 @@ export default function AdminDashboard() {
     showSaved("Staff record saved");
   };
 
-  const saveInvoice = async () => {
-    if (!invoiceForm.patientName || !invoiceForm.amount) return setError("Patient and amount are required");
-    if (editingIds.invoice) await updateInvoice(editingIds.invoice, invoiceForm);
-    else await addInvoice(invoiceForm);
-    setInvoiceForm(emptyInvoiceForm);
-    setEditing("invoice", null);
-    showSaved("Invoice saved");
-  };
-
-  const saveClaim = async () => {
-    if (!claimForm.patientName || !claimForm.provider) return setError("Patient and insurer are required");
-    if (editingIds.claim) await updateInsuranceClaim(editingIds.claim, claimForm);
-    else await addInsuranceClaim(claimForm);
-    setClaimForm(emptyClaimForm);
-    setEditing("claim", null);
-    showSaved("Insurance claim saved");
-  };
-
   const saveAmbulance = async () => {
     if (!ambulanceForm.vehicleNumber) return setError("Vehicle number is required");
     if (editingIds.ambulance) await updateAmbulance(editingIds.ambulance, ambulanceForm);
@@ -465,15 +371,6 @@ export default function AdminDashboard() {
     setAmbulanceForm(emptyAmbulanceForm);
     setEditing("ambulance", null);
     showSaved("Ambulance saved");
-  };
-
-  const saveDepartment = async () => {
-    if (!departmentForm.name) return setError("Department name is required");
-    if (editingIds.department) await updateDepartment(editingIds.department, departmentForm);
-    else await addDepartment(departmentForm);
-    setDepartmentForm(emptyDepartmentForm);
-    setEditing("department", null);
-    showSaved("Department saved");
   };
 
   const saveAccount = async () => {
@@ -499,6 +396,21 @@ export default function AdminDashboard() {
     }
   };
 
+  const saveUser = async () => {
+    if (!userForm.name.trim() || !userForm.email.trim()) {
+      return setError("Name and email are required");
+    }
+
+    try {
+      await updateUserAdmin(editingIds.user, userForm);
+      setUserForm(emptyUserForm);
+      setEditing("user", null);
+      await showSaved("User account updated");
+    } catch (err) {
+      setError(err.message || "Could not update user account");
+    }
+  };
+
   const editHospital = (hospital) => {
     setHospitalForm({
       name: hospital.name || "",
@@ -518,19 +430,14 @@ export default function AdminDashboard() {
     ["Doctors", stats.totalDoctors || 0],
     ["Appointments", stats.totalAppointments || 0],
     ["Orders", stats.totalOrders || 0],
-    ["Invoice revenue", formatCurrency(stats.invoiceRevenue)],
     ["Available beds", stats.availableBeds || 0],
-    ["Open claims", stats.openClaims || 0],
     ["Ambulances ready", stats.ambulancesAvailable || 0],
     ["Low stock meds", stats.lowStockMedicines || 0],
-    ["Departments", stats.totalDepartments || 0],
   ];
 
   const analyticsLists = {
     appointments: Array.isArray(stats.recentAppointments) ? stats.recentAppointments : [],
     orders: Array.isArray(stats.recentOrders) ? stats.recentOrders : [],
-    invoices: Array.isArray(stats.recentInvoices) ? stats.recentInvoices : [],
-    claims: Array.isArray(stats.recentClaims) ? stats.recentClaims : [],
     hospitals: Array.isArray(stats.hospitalBedSummary) ? stats.hospitalBedSummary : [],
     lowStock: Array.isArray(stats.lowStockItems) ? stats.lowStockItems : [],
   };
@@ -564,8 +471,8 @@ export default function AdminDashboard() {
       <main className="admin-main">
         <div className="admin-heading">
           <div>
-            <h1>Hospital Operations</h1>
-            <p>Manage beds, staff, billing, claims, pharmacy, ambulances, departments, and analytics.</p>
+            <h1>Admin Operations</h1>
+            <p>Manage users, healthcare providers, hospital services, pharmacy, and platform analytics.</p>
           </div>
           <button className="btn-primary" onClick={loadDashboard}>Refresh</button>
         </div>
@@ -593,8 +500,7 @@ export default function AdminDashboard() {
               <div className="analytics-breakdown-grid">
                 <div className="analytics-breakdown-card">
                   <h3>Revenue</h3>
-                  <p><span>Pharmacy</span><strong>{formatCurrency(stats.revenueBreakdown?.pharmacy)}</strong></p>
-                  <p><span>Invoices</span><strong>{formatCurrency(stats.revenueBreakdown?.invoices)}</strong></p>
+                  <p><span>Orders</span><strong>{formatCurrency(stats.revenueBreakdown?.orders)}</strong></p>
                 </div>
 
                 <div className="analytics-breakdown-card">
@@ -611,12 +517,6 @@ export default function AdminDashboard() {
                   ))}
                 </div>
 
-                <div className="analytics-breakdown-card">
-                  <h3>Claims</h3>
-                  {toStatusRows(stats.statusBreakdowns?.claims).map((item) => (
-                    <p key={item.label}><span>{item.label}</span><strong>{item.value}</strong></p>
-                  ))}
-                </div>
               </div>
             </section>
 
@@ -627,7 +527,7 @@ export default function AdminDashboard() {
                 {analyticsLists.appointments.map((appointment) => (
                   <div className="analytics-row" key={appointment._id}>
                     <div>
-                      <strong>{appointment.user?.name || "Patient"}</strong>
+                      <strong>{appointment.patient?.name || appointment.user?.name || appointment.guest?.name || "Patient name unavailable"}</strong>
                       <span>{appointment.doctor?.name || "Doctor"} | {appointment.date} at {appointment.time}</span>
                     </div>
                     <em>{appointment.status}</em>
@@ -677,33 +577,6 @@ export default function AdminDashboard() {
                 ))}
               </section>
 
-              <section className="analytics-panel">
-                <h2>Recent invoices</h2>
-                {analyticsLists.invoices.length === 0 && <p className="analytics-empty">No invoice records found.</p>}
-                {analyticsLists.invoices.map((invoice) => (
-                  <div className="analytics-row" key={invoice._id}>
-                    <div>
-                      <strong>{invoice.invoiceNumber || "Invoice"}</strong>
-                      <span>{invoice.patientName} | {formatDateTime(invoice.createdAt)}</span>
-                    </div>
-                    <em>{formatCurrency(invoice.amount)} | {invoice.status}</em>
-                  </div>
-                ))}
-              </section>
-
-              <section className="analytics-panel">
-                <h2>Recent insurance claims</h2>
-                {analyticsLists.claims.length === 0 && <p className="analytics-empty">No insurance claim records found.</p>}
-                {analyticsLists.claims.map((claim) => (
-                  <div className="analytics-row" key={claim._id}>
-                    <div>
-                      <strong>{claim.claimNumber || "Claim"}</strong>
-                      <span>{claim.patientName} | {claim.provider}</span>
-                    </div>
-                    <em>{formatCurrency(claim.amount)} | {claim.status}</em>
-                  </div>
-                ))}
-              </section>
             </div>
           </>
         )}
@@ -791,6 +664,15 @@ export default function AdminDashboard() {
 
         {activeTab === "users" && (
           <section className="admin-section">
+            {editingIds.user && (
+              <div className="admin-form" data-enter-submit>
+                <input aria-label="Name" placeholder="Name" value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} />
+                <input aria-label="Email" placeholder="Email" type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} />
+                <input aria-label="Phone" placeholder="Phone" value={userForm.phone} onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} />
+                <button data-enter-submit-button onClick={saveUser}>Save account</button>
+                <button type="button" onClick={() => { setUserForm(emptyUserForm); setEditing("user", null); }}>Cancel</button>
+              </div>
+            )}
             <div className="admin-section-title">
               <h2>User accounts</h2>
               <span>{users.length} record{users.length === 1 ? "" : "s"}</span>
@@ -803,142 +685,17 @@ export default function AdminDashboard() {
                   <p>{user.email || "No email"} | {user.phone || "No phone"} | {user.role || "user"}</p>
                   <p>Joined {formatDateTime(user.createdAt)}</p>
                 </div>
-                <button onClick={async () => { await deleteUserAdmin(user._id); showSaved("User deleted"); }}>Delete</button>
+                <div className="admin-card-actions">
+                  <button onClick={() => {
+                    setUserForm({ name: user.name || "", email: user.email || "", phone: user.phone || "" });
+                    setEditing("user", user._id);
+                    setError("");
+                  }}>Edit</button>
+                  <button onClick={async () => { await deleteUserAdmin(user._id); showSaved("User deleted"); }}>Delete</button>
+                </div>
               </div>
             ))}
           </section>
-        )}
-
-        {activeTab === "records" && (
-          <div className="records-grid">
-            <RecordGroup
-              title="Lab tests"
-              records={records.labTests}
-              fields={[
-                ["Category", (item) => item.category],
-                ["Price", (item) => formatCurrency(item.price)],
-                ["Report time", (item) => item.reportTime],
-              ]}
-            />
-            <RecordGroup
-              title="Lab bookings"
-              records={records.labBookings}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Tests", (item) => getBookedTests(item)],
-                ["Total", (item) => formatCurrency(item.total)],
-                ["Status", (item) => item.status],
-              ]}
-            />
-            <RecordGroup
-              title="Blood donors"
-              records={records.bloodDonors}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Blood group", (item) => item.bloodGroup],
-                ["City", (item) => item.city],
-              ]}
-            />
-            <RecordGroup
-              title="Prescriptions"
-              records={records.prescriptions}
-              fields={[
-                ["Patient", (item) => getPersonName(item.user)],
-                ["Doctor", (item) => getPersonName(item.doctor)],
-                ["Medicines", (item) => item.medicines],
-              ]}
-            />
-            <RecordGroup
-              title="Reviews"
-              records={records.reviews}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Doctor", (item) => getPersonName(item.doctor)],
-                ["Rating", (item) => item.rating],
-              ]}
-            />
-            <RecordGroup
-              title="Hospital reviews"
-              records={records.hospitalReviews}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Hospital", (item) => getPersonName(item.hospital)],
-                ["Rating", (item) => item.rating],
-              ]}
-            />
-            <RecordGroup
-              title="Notifications"
-              records={records.notifications}
-              fields={[
-                ["User", (item) => getPersonName(item.user, "Broadcast")],
-                ["Type", (item) => item.type],
-                ["Read", (item) => item.read],
-              ]}
-            />
-            <RecordGroup
-              title="Medical profiles"
-              records={records.medicalProfiles}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Blood group", (item) => item.bloodGroup],
-                ["Contacts", (item) => item.emergencyContacts],
-              ]}
-            />
-            <RecordGroup
-              title="Vitals"
-              records={records.vitals}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Recorded", (item) => formatDateTime(item.recordedAt)],
-                ["Pulse", (item) => item.pulse],
-              ]}
-            />
-            <RecordGroup
-              title="Vaccinations"
-              records={records.vaccinations}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Due", (item) => formatDateTime(item.dueDate)],
-                ["Status", (item) => item.status],
-              ]}
-            />
-            <RecordGroup
-              title="Care plans"
-              records={records.carePlans}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Status", (item) => item.status],
-                ["Tasks", (item) => item.tasks],
-              ]}
-            />
-            <RecordGroup
-              title="Medicine reminders"
-              records={records.medicineLogs}
-              fields={[
-                ["User", (item) => getPersonName(item.user)],
-                ["Medicine", (item) => item.medicine],
-                ["Reminder", (item) => item.time],
-              ]}
-            />
-            <RecordGroup
-              title="Chat messages"
-              records={records.chats}
-              fields={[
-                ["Sender", (item) => getPersonName(item.sender)],
-                ["Receiver", (item) => getPersonName(item.receiver)],
-                ["Message", (item) => item.message],
-              ]}
-            />
-            <RecordGroup
-              title="Doctor notes"
-              records={records.doctorNotes}
-              fields={[
-                ["Doctor", (item) => getPersonName(item.doctor)],
-                ["Patient", (item) => getPersonName(item.patient)],
-                ["Title", (item) => item.title],
-              ]}
-            />
-          </div>
         )}
 
         {activeTab === "hospitals" && (
@@ -1018,85 +775,6 @@ export default function AdminDashboard() {
           </section>
         )}
 
-        {activeTab === "invoices" && (
-          <section className="admin-section">
-            <div className="admin-section-title">
-              <h2>Billing and invoices</h2>
-              <span>{invoices.length} invoice{invoices.length === 1 ? "" : "s"}</span>
-            </div>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyInvoiceForm).map((field) => (
-                <input key={field} placeholder={field} value={invoiceForm[field]} onChange={(e) => setInvoiceForm({ ...invoiceForm, [field]: e.target.value })} />
-              ))}
-              <button data-enter-submit-button onClick={saveInvoice}>{editingIds.invoice ? "Update invoice" : "Create invoice"}</button>
-            </div>
-            {invoices.length === 0 && <p className="analytics-empty">No invoices found. Create an invoice above.</p>}
-            {invoices.map((invoice) => (
-              <div key={invoice._id} className="admin-card admin-card--details">
-                <div>
-                  <div className="detail-card-head">
-                    <h3>{invoice.invoiceNumber || "Invoice"}</h3>
-                    <span className={`status-pill status-pill--${invoice.status || "unpaid"}`}>
-                      {(invoice.status || "unpaid").replace(/-/g, " ")}
-                    </span>
-                  </div>
-                  <div className="detail-field-grid">
-                    <p><span>Patient</span><strong>{invoice.patientName || "Not set"}</strong></p>
-                    <p><span>Amount</span><strong>{formatCurrency(invoice.amount)}</strong></p>
-                    <p><span>Due date</span><strong>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString("en-IN") : "Not set"}</strong></p>
-                    <p><span>Items</span><strong>{Array.isArray(invoice.items) && invoice.items.length ? invoice.items.map((item) => item.name).filter(Boolean).join(", ") : "Not set"}</strong></p>
-                    <p><span>Created</span><strong>{formatDateTime(invoice.createdAt)}</strong></p>
-                  </div>
-                </div>
-                <div className="admin-card-actions">
-                  <button onClick={() => { setInvoiceForm({ ...emptyInvoiceForm, ...invoice, items: invoice.items?.map((item) => item.name).join(", ") || "" }); setEditing("invoice", invoice._id); }}>Edit</button>
-                  <button onClick={async () => { await deleteInvoice(invoice._id); showSaved("Invoice deleted"); }}>Delete</button>
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
-
-        {activeTab === "claims" && (
-          <section className="admin-section">
-            <div className="admin-section-title">
-              <h2>Insurance claim processing</h2>
-              <span>{claims.length} claim{claims.length === 1 ? "" : "s"}</span>
-            </div>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyClaimForm).map((field) => (
-                <input key={field} placeholder={field} value={claimForm[field]} onChange={(e) => setClaimForm({ ...claimForm, [field]: e.target.value })} />
-              ))}
-              <button data-enter-submit-button onClick={saveClaim}>{editingIds.claim ? "Update claim" : "Create claim"}</button>
-            </div>
-            {claims.length === 0 && <p className="analytics-empty">No insurance claims found. Create a claim above.</p>}
-            {claims.map((claim) => (
-              <div key={claim._id} className="admin-card admin-card--details">
-                <div>
-                  <div className="detail-card-head">
-                    <h3>{claim.claimNumber || "Claim"}</h3>
-                    <span className={`status-pill status-pill--${claim.status || "submitted"}`}>
-                      {(claim.status || "submitted").replace(/-/g, " ")}
-                    </span>
-                  </div>
-                  <div className="detail-field-grid">
-                    <p><span>Patient</span><strong>{claim.patientName || "Not set"}</strong></p>
-                    <p><span>Provider</span><strong>{claim.provider || "Not set"}</strong></p>
-                    <p><span>Policy</span><strong>{claim.policyNumber || "Not set"}</strong></p>
-                    <p><span>Amount</span><strong>{formatCurrency(claim.amount)}</strong></p>
-                    <p><span>Notes</span><strong>{claim.notes || "No notes"}</strong></p>
-                    <p><span>Created</span><strong>{formatDateTime(claim.createdAt)}</strong></p>
-                  </div>
-                </div>
-                <div className="admin-card-actions">
-                  <button onClick={() => { setClaimForm({ ...emptyClaimForm, ...claim }); setEditing("claim", claim._id); }}>Edit</button>
-                  <button onClick={async () => { await deleteInsuranceClaim(claim._id); showSaved("Claim deleted"); }}>Delete</button>
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
-
         {activeTab === "medicines" && (
           <section className="admin-section">
             <h2>Pharmacy inventory</h2>
@@ -1143,27 +821,6 @@ export default function AdminDashboard() {
           </section>
         )}
 
-        {activeTab === "departments" && (
-          <section className="admin-section">
-            <h2>Department management</h2>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyDepartmentForm).map((field) => (
-                <input key={field} placeholder={field} value={departmentForm[field]} onChange={(e) => setDepartmentForm({ ...departmentForm, [field]: e.target.value })} />
-              ))}
-              <button data-enter-submit-button onClick={saveDepartment}>{editingIds.department ? "Update department" : "Add department"}</button>
-            </div>
-            {departments.map((department) => (
-              <div key={department._id} className="admin-card">
-                <div><h3>{department.name}</h3><p>Head: {department.head || "Not assigned"} | Beds {department.beds || 0} | {department.status}</p></div>
-                <div>
-                  <button onClick={() => { setDepartmentForm({ ...emptyDepartmentForm, ...department }); setEditing("department", department._id); }}>Edit</button>
-                  <button onClick={async () => { await deleteDepartment(department._id); showSaved("Department deleted"); }}>Delete</button>
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
-
         {activeTab === "doctors" && (
           <section className="admin-section">
             <h2>Doctor management</h2>
@@ -1177,7 +834,15 @@ export default function AdminDashboard() {
               <div key={doctor._id} className="admin-card">
                 <div><h3>{doctor.name}</h3><p>{doctor.specialization} | Rs {doctor.fees || 0} | {doctor.experience || 0} yrs</p></div>
                 <div>
-                  <button onClick={() => { setDoctorForm({ ...emptyDoctorForm, ...doctor }); setEditing("doctor", doctor._id); }}>Edit</button>
+                  <button onClick={() => {
+                    setDoctorForm({
+                      name: doctor.name || "",
+                      specialization: doctor.specialization || "",
+                      fees: doctor.fees ?? "",
+                      experience: doctor.experience ?? "",
+                    });
+                    setEditing("doctor", doctor._id);
+                  }}>Edit</button>
                   <button onClick={async () => { await deleteDoctor(doctor._id); showSaved("Doctor deleted"); }}>Delete</button>
                 </div>
               </div>
@@ -1190,7 +855,11 @@ export default function AdminDashboard() {
             <h2>Appointment tracking</h2>
             {appointments.map((appointment) => (
               <div key={appointment._id} className="admin-card">
-                <div><h3>{appointment.doctor?.name || "Doctor"}</h3><p>{appointment.user?.name || "Patient"} | {appointment.date} at {appointment.time}</p></div>
+                <div>
+                  <h3>{appointment.doctor?.name || "Doctor"}</h3>
+                  <p>Patient: {appointment.patient?.name || appointment.user?.name || appointment.guest?.name || "Patient name unavailable"}</p>
+                  <p>{appointment.date} at {appointment.time}</p>
+                </div>
                 <select value={appointment.status} onChange={async (e) => { await updateAppointment(appointment._id, { status: e.target.value }); loadDashboard(); }}>
                   <option value="booked">Booked</option>
                   <option value="completed">Completed</option>
@@ -1206,7 +875,13 @@ export default function AdminDashboard() {
             <h2>Order tracking</h2>
             {orders.map((order) => (
               <div key={order._id} className="admin-card">
-                <div><h3>{order.user?.name || "Customer"}</h3><p>Total: Rs {order.total || 0}</p></div>
+                <div>
+                  <h3>{order.user?.name || "Customer"}</h3>
+                  <p>{order.user?.email || "No customer email"}{order.user?.phone ? ` | ${order.user.phone}` : ""}</p>
+                  <p>Order {order._id?.slice(-8).toUpperCase()} | {formatDateTime(order.createdAt)}</p>
+                  <p>Items: {order.items?.length ? order.items.map((item) => `${item.medicine?.name || "Unavailable item"} × ${item.quantity || 0}`).join(", ") : "No item details"}</p>
+                  <p>Total: {formatCurrency(order.total)}{order.paymentId ? ` | Payment: ${order.paymentId}` : ""}</p>
+                </div>
                 <select value={order.status} onChange={async (e) => { await updateOrder(order._id, { status: e.target.value }); loadDashboard(); }}>
                   <option value="pending">Pending</option>
                   <option value="paid">Paid</option>

@@ -82,7 +82,6 @@ http://localhost:3000
 
 ```bash
 cd backend
-npm run seed:doctors
 npm run seed:medicines
 ```
 

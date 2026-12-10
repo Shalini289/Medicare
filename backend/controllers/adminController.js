@@ -4,29 +4,9 @@ const Appointment = require("../models/Appointment");
 const Medicine = require("../models/Medicine");
 const Order = require("../models/Order");
 const Hospital = require("../models/Hospital");
-const HospitalReview = require("../models/HospitalReview");
 const Staff = require("../models/Staff");
-const Invoice = require("../models/Invoice");
-const InsuranceClaim = require("../models/InsuranceClaim");
 const Ambulance = require("../models/Ambulance");
-const Department = require("../models/Department");
-const BloodDonor = require("../models/BloodDonor");
-const CarePlan = require("../models/CarePlan");
-const Chat = require("../models/Chat");
-const DoctorNote = require("../models/DoctorNote");
-const LabBooking = require("../models/LabBooking");
-const LabTest = require("../models/LabTest");
-const MedicalProfile = require("../models/MedicalProfile");
-const MedicineLog = require("../models/MedicineLog");
-const Notification = require("../models/Notification");
-const Prescription = require("../models/Prescription");
-const Review = require("../models/Review");
-const Vaccination = require("../models/Vaccination");
-const Vital = require("../models/Vital");
 const { normalizePhone, validatePhone } = require("../utils/phoneValidation");
-
-const makeCode = (prefix) =>
-  `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
 const countByStatus = async (Model, statuses = []) => {
   const counts = await Model.aggregate([
@@ -37,22 +17,6 @@ const countByStatus = async (Model, statuses = []) => {
     acc[status] = counts.find((item) => item._id === status)?.count || 0;
     return acc;
   }, {});
-};
-
-const parseItems = (items = []) => {
-  if (Array.isArray(items)) {
-    return items
-      .map((item) => ({
-        name: item.name?.trim() || "",
-        amount: Number(item.amount || 0),
-      }))
-      .filter((item) => item.name || item.amount);
-  }
-
-  return String(items || "")
-    .split(",")
-    .map((name) => ({ name: name.trim(), amount: 0 }))
-    .filter((item) => item.name);
 };
 
 const bedTypes = ["ICU", "oxygen", "general"];
@@ -90,35 +54,26 @@ const getDashboardStats = async (req, res) => {
       totalAppointments,
       totalOrders,
       totalStaff,
-      totalInvoices,
-      openClaims,
       ambulancesAvailable,
-      totalDepartments,
       lowStockMedicines,
       hospitals,
       recentAppointments,
       recentOrders,
-      recentInvoices,
-      recentClaims,
       lowStockItems,
       appointmentStatus,
       orderStatus,
-      invoiceStatus,
-      claimStatus,
     ] = await Promise.all([
       User.countDocuments(),
       Doctor.countDocuments(),
       Appointment.countDocuments(),
       Order.countDocuments(),
       Staff.countDocuments(),
-      Invoice.countDocuments(),
-      InsuranceClaim.countDocuments({ status: { $in: ["submitted", "under-review"] } }),
       Ambulance.countDocuments({ status: "available" }),
-      Department.countDocuments(),
       Medicine.countDocuments({ $expr: { $lte: ["$stock", "$reorderLevel"] } }),
       Hospital.find(),
       Appointment.find()
         .populate("user", "name email")
+        .populate("patient", "name email")
         .populate("doctor", "name specialization")
         .sort({ createdAt: -1 })
         .limit(5),
@@ -127,23 +82,15 @@ const getDashboardStats = async (req, res) => {
         .populate("items.medicine", "name price")
         .sort({ createdAt: -1 })
         .limit(5),
-      Invoice.find().sort({ createdAt: -1 }).limit(5),
-      InsuranceClaim.find().sort({ createdAt: -1 }).limit(5),
       Medicine.find({ $expr: { $lte: ["$stock", "$reorderLevel"] } })
         .sort({ stock: 1, name: 1 })
         .limit(6),
       countByStatus(Appointment, ["booked", "completed", "cancelled"]),
       countByStatus(Order, ["pending", "paid", "delivered"]),
-      countByStatus(Invoice, ["draft", "unpaid", "paid", "overdue"]),
-      countByStatus(InsuranceClaim, ["submitted", "under-review", "approved", "rejected", "paid"]),
     ]);
 
     const revenueAgg = await Order.aggregate([
       { $group: { _id: null, revenue: { $sum: "$total" } } },
-    ]);
-
-    const invoiceAgg = await Invoice.aggregate([
-      { $group: { _id: null, revenue: { $sum: "$amount" } } },
     ]);
 
     const totalBeds = hospitals.reduce((sum, hospital) =>
@@ -173,32 +120,23 @@ const getDashboardStats = async (req, res) => {
       totalOrders,
       revenue: revenueAgg[0]?.revenue || 0,
       totalStaff,
-      totalInvoices,
-      invoiceRevenue: invoiceAgg[0]?.revenue || 0,
-      openClaims,
       ambulancesAvailable,
-      totalDepartments,
       lowStockMedicines,
       totalBeds,
       occupiedBeds,
       availableBeds: Math.max(totalBeds - occupiedBeds, 0),
       revenueBreakdown: {
-        pharmacy: revenueAgg[0]?.revenue || 0,
-        invoices: invoiceAgg[0]?.revenue || 0,
-        total: (revenueAgg[0]?.revenue || 0) + (invoiceAgg[0]?.revenue || 0),
+        orders: revenueAgg[0]?.revenue || 0,
+        total: revenueAgg[0]?.revenue || 0,
       },
       statusBreakdowns: {
         appointments: appointmentStatus,
         orders: orderStatus,
-        invoices: invoiceStatus,
-        claims: claimStatus,
       },
       hospitalBedSummary,
       lowStockItems,
       recentAppointments,
       recentOrders,
-      recentInvoices,
-      recentClaims,
     });
   } catch (err) {
     res.status(500).json({ msg: err.message });
@@ -266,63 +204,38 @@ const createProviderAccount = async (req, res) => {
   return res.status(201).json({ user: { _id: user._id, name: user.name, email: user.email, role: user.role }, msg: "Account created" });
 };
 
-const getAdminRecords = async (req, res) => {
-  const [
-    labTests,
-    labBookings,
-    bloodDonors,
-    prescriptions,
-    reviews,
-    hospitalReviews,
-    notifications,
-    medicalProfiles,
-    vitals,
-    vaccinations,
-    carePlans,
-    medicineLogs,
-    chats,
-    doctorNotes,
-  ] = await Promise.all([
-    LabTest.find().sort({ name: 1 }),
-    LabBooking.find()
-      .populate("user", "name email role")
-      .populate("tests.test", "name price category reportTime")
-      .sort({ createdAt: -1 }),
-    BloodDonor.find().populate("user", "name email phone").sort({ updatedAt: -1 }),
-    Prescription.find().populate("user doctor issuedBy", "name email specialization role").sort({ createdAt: -1 }),
-    Review.find().populate("user doctor", "name email specialization").sort({ createdAt: -1 }),
-    HospitalReview.find().populate("user hospital", "name email city").sort({ createdAt: -1 }),
-    Notification.find().populate("user", "name email").sort({ createdAt: -1 }),
-    MedicalProfile.find().populate("user", "name email phone").sort({ updatedAt: -1 }),
-    Vital.find().populate("user", "name email").sort({ recordedAt: -1 }),
-    Vaccination.find().populate("user", "name email").sort({ dueDate: 1, createdAt: -1 }),
-    CarePlan.find().populate("user", "name email").sort({ createdAt: -1 }),
-    MedicineLog.find().populate("user", "name email").sort({ time: 1, createdAt: -1 }),
-    Chat.find().populate("sender receiver doctor", "name email specialization").sort({ createdAt: -1 }),
-    DoctorNote.find().populate("doctor patient", "name email specialization").sort({ createdAt: -1 }),
-  ]);
-
-  res.json({
-    labTests,
-    labBookings,
-    bloodDonors,
-    prescriptions,
-    reviews,
-    hospitalReviews,
-    notifications,
-    medicalProfiles,
-    vitals,
-    vaccinations,
-    carePlans,
-    medicineLogs,
-    chats,
-    doctorNotes,
-  });
-};
-
 const deleteUser = async (req, res) => {
   await User.findByIdAndDelete(req.params.id);
   res.json({ success: true, msg: "User deleted" });
+};
+
+const updateUser = async (req, res) => {
+  const name = req.body.name?.trim();
+  const email = req.body.email?.trim().toLowerCase();
+  const phone = normalizePhone(req.body.phone);
+
+  if (!name || name.length < 2 || !/^[a-zA-Z\s.'-]+$/.test(name)) {
+    return res.status(400).json({ msg: "Enter a valid full name" });
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ msg: "Enter a valid email address" });
+  }
+
+  const phoneError = validatePhone(phone, "Phone", { required: false });
+  if (phoneError) return res.status(400).json({ msg: phoneError });
+
+  const existingEmail = await User.exists({ email, _id: { $ne: req.params.id } });
+  if (existingEmail) return res.status(409).json({ msg: "An account with this email already exists" });
+
+  const user = await User.findById(req.params.id);
+  if (!user) return res.status(404).json({ msg: "User not found" });
+
+  user.name = name;
+  user.email = email;
+  user.phone = phone;
+  await user.save();
+
+  res.json({ user: { _id: user._id, name: user.name, email: user.email, phone: user.phone, role: user.role } });
 };
 
 const getDoctorsAdmin = async (req, res) => {
@@ -347,7 +260,10 @@ const deleteDoctor = async (req, res) => {
 };
 
 const getAppointmentsAdmin = async (req, res) => {
-  const appointments = await Appointment.find().populate("user doctor");
+  const appointments = await Appointment.find()
+    .populate("user", "name email")
+    .populate("patient", "name email")
+    .populate("doctor", "name specialization");
   res.json(appointments);
 };
 
@@ -399,7 +315,9 @@ const deleteMedicine = async (req, res) => {
 };
 
 const getOrdersAdmin = async (req, res) => {
-  const orders = await Order.find().populate("user items.medicine");
+  const orders = await Order.find()
+    .populate("user", "name email phone")
+    .populate("items.medicine", "name price");
   res.json(orders);
 };
 
@@ -473,66 +391,6 @@ const deleteStaff = async (req, res) => {
   res.json({ success: true, msg: "Staff member deleted" });
 };
 
-const getInvoicesAdmin = async (req, res) => {
-  const invoices = await Invoice.find().sort({ createdAt: -1 });
-  res.json(invoices);
-};
-
-const addInvoice = async (req, res) => {
-  const items = parseItems(req.body.items);
-  const invoice = await Invoice.create({
-    ...req.body,
-    invoiceNumber: makeCode("INV"),
-    items,
-    amount: Number(req.body.amount || items.reduce((sum, item) => sum + item.amount, 0)),
-  });
-  res.json(invoice);
-};
-
-const updateInvoice = async (req, res) => {
-  const payload = { ...req.body };
-  if (req.body.items) payload.items = parseItems(req.body.items);
-  if (req.body.amount !== undefined) payload.amount = Number(req.body.amount || 0);
-
-  const invoice = await Invoice.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
-  if (!invoice) return res.status(404).json({ msg: "Invoice not found" });
-  res.json(invoice);
-};
-
-const deleteInvoice = async (req, res) => {
-  await Invoice.findByIdAndDelete(req.params.id);
-  res.json({ success: true, msg: "Invoice deleted" });
-};
-
-const getInsuranceClaimsAdmin = async (req, res) => {
-  const claims = await InsuranceClaim.find().sort({ createdAt: -1 });
-  res.json(claims);
-};
-
-const addInsuranceClaim = async (req, res) => {
-  const claim = await InsuranceClaim.create({
-    ...req.body,
-    claimNumber: makeCode("CLM"),
-    amount: Number(req.body.amount || 0),
-  });
-  res.json(claim);
-};
-
-const updateInsuranceClaim = async (req, res) => {
-  const claim = await InsuranceClaim.findByIdAndUpdate(
-    req.params.id,
-    { ...req.body, amount: Number(req.body.amount || 0) },
-    { new: true, runValidators: true }
-  );
-  if (!claim) return res.status(404).json({ msg: "Claim not found" });
-  res.json(claim);
-};
-
-const deleteInsuranceClaim = async (req, res) => {
-  await InsuranceClaim.findByIdAndDelete(req.params.id);
-  res.json({ success: true, msg: "Claim deleted" });
-};
-
 const getAmbulancesAdmin = async (req, res) => {
   const ambulances = await Ambulance.find().sort({ status: 1, vehicleNumber: 1 });
   res.json(ambulances);
@@ -563,45 +421,12 @@ const deleteAmbulance = async (req, res) => {
   res.json({ success: true, msg: "Ambulance deleted" });
 };
 
-const getDepartmentsAdmin = async (req, res) => {
-  const departments = await Department.find().sort({ name: 1 });
-  res.json(departments);
-};
-
-const addDepartment = async (req, res) => {
-  const payload = { ...req.body, beds: Number(req.body.beds || 0) };
-  const phoneError = validatePayloadPhone(payload, "phone", "Department phone");
-  if (phoneError) return res.status(400).json({ msg: phoneError });
-
-  const department = await Department.create(payload);
-  res.json(department);
-};
-
-const updateDepartment = async (req, res) => {
-  const payload = { ...req.body, beds: Number(req.body.beds || 0) };
-  const phoneError = validatePayloadPhone(payload, "phone", "Department phone");
-  if (phoneError) return res.status(400).json({ msg: phoneError });
-
-  const department = await Department.findByIdAndUpdate(
-    req.params.id,
-    payload,
-    { new: true, runValidators: true }
-  );
-  if (!department) return res.status(404).json({ msg: "Department not found" });
-  res.json(department);
-};
-
-const deleteDepartment = async (req, res) => {
-  await Department.findByIdAndDelete(req.params.id);
-  res.json({ success: true, msg: "Department deleted" });
-};
-
 module.exports = {
   getDashboardStats,
   getUsers,
   createProviderAccount,
-  getAdminRecords,
   deleteUser,
+  updateUser,
   getDoctorsAdmin,
   addDoctor,
   updateDoctor,
@@ -621,20 +446,8 @@ module.exports = {
   addStaff,
   updateStaff,
   deleteStaff,
-  getInvoicesAdmin,
-  addInvoice,
-  updateInvoice,
-  deleteInvoice,
-  getInsuranceClaimsAdmin,
-  addInsuranceClaim,
-  updateInsuranceClaim,
-  deleteInsuranceClaim,
   getAmbulancesAdmin,
   addAmbulance,
   updateAmbulance,
   deleteAmbulance,
-  getDepartmentsAdmin,
-  addDepartment,
-  updateDepartment,
-  deleteDepartment,
 };

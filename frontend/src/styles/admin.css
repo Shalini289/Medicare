@@ -249,11 +249,6 @@
   margin-top: 10px;
 }
 
-.records-grid {
-  display: grid;
-  gap: 18px;
-}
-
 .admin-section-title {
   align-items: center;
   display: flex;
@@ -273,14 +268,6 @@
   font-size: 13px;
   font-weight: 800;
   padding: 7px 10px;
-}
-
-.admin-card--records {
-  align-items: stretch;
-}
-
-.admin-card--records > div {
-  width: 100%;
 }
 
 .admin-card--staff,
@@ -401,37 +388,6 @@
 
 .admin-card-actions button {
   margin-left: 0;
-}
-
-.record-field-grid {
-  display: grid;
-  gap: 8px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 10px;
-}
-
-.record-field-grid p {
-  background: #fffafb;
-  border: 1px solid #f7e5eb;
-  border-radius: 10px;
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  padding: 10px;
-}
-
-.record-field-grid span {
-  color: #9f3f61;
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.record-field-grid strong {
-  color: #28222a;
-  font-size: 14px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .record-analysis-preview {
@@ -567,7 +523,6 @@
 
   .analytics-grid,
   .analytics-breakdown-grid,
-  .record-field-grid,
   .staff-detail-grid,
   .detail-field-grid {
     grid-template-columns: 1fr;

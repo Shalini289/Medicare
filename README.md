@@ -35,7 +35,7 @@ The frontend filters workspace navigation by role and redirects users away from 
 - Pathology workflows for lab tests, bookings, and report updates.
 - Hospital bed and occupancy management with realtime availability updates.
 - Pharmacy inventory and order management, including a demo payment flow when Razorpay is not configured.
-- Admin analytics and management for users, doctors, appointments, orders, beds, staff, invoices, insurance claims, medicines, ambulances, and departments.
+- Admin analytics and management for users, doctors, appointments, orders, beds, staff, pharmacy inventory, and ambulances.
 - Realtime chat, notifications, and appointment or bed updates through Socket.IO.
 - AI-assisted symptom guidance and prescription analysis. Groq configuration is optional; some workflows have non-AI fallback behavior.
 - Optional email, SMS, and Razorpay integrations.
@@ -114,7 +114,7 @@ npm.cmd run seed:demo
 
 This script inserts or updates demo users and related sample records in the database named by `MONGO_URI`. Use it only with a development database. Demo account details are defined in `backend/scripts/seedDemo.js`.
 
-Other available seed commands are `npm.cmd run seed:doctors` and `npm.cmd run seed:medicines`.
+For medicine demo data, run `npm.cmd run seed:medicines`.
 
 ## Main frontend routes
 
