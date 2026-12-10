@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaCalendarAlt, FaFilePrescription, FaMicrophone, FaSave, FaTrash, FaUserInjured, FaVideo } from "react-icons/fa";
+import { FaCalendarAlt, FaFilePrescription, FaMicrophone, FaSave, FaTrash, FaUserInjured } from "react-icons/fa";
 import { getMyDoctorProfile } from "@/services/doctorService";
 import { getCurrentUser } from "@/utils/auth";
 import {
@@ -11,7 +11,6 @@ import {
   approveGuestAppointment,
   createDoctorPrescription,
   getDoctorDiagnosisSuggestions,
-  getDoctorNotes,
   getDoctorPortalDashboard,
   scheduleDoctorAppointment,
   updateDoctorAppointmentStatus,
@@ -59,6 +58,8 @@ const blankPatientRegistration = {
   phone: "",
 };
 
+const getToday = () => new Date().toISOString().slice(0, 10);
+
 const defaultAvailability = [
   { day: "Monday", startTime: "09:00", endTime: "13:00", mode: "both" },
   { day: "Wednesday", startTime: "14:00", endTime: "18:00", mode: "video" },
@@ -72,7 +73,6 @@ export default function DoctorPortalPage() {
   const [doctorId, setDoctorId] = useState("");
   const [accessStatus, setAccessStatus] = useState("checking");
   const [dashboard, setDashboard] = useState(null);
-  const [notes, setNotes] = useState([]);
   const [scheduleForm, setScheduleForm] = useState(blankSchedule);
   const [prescriptionForm, setPrescriptionForm] = useState(blankPrescription);
   const [noteForm, setNoteForm] = useState(blankNote);
@@ -82,6 +82,8 @@ export default function DoctorPortalPage() {
   const [aiResult, setAiResult] = useState(null);
   const [availability, setAvailability] = useState(defaultAvailability);
   const [availableToday, setAvailableToday] = useState(true);
+  const [unavailableDates, setUnavailableDates] = useState([]);
+  const [unavailableDateInput, setUnavailableDateInput] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -91,11 +93,31 @@ export default function DoctorPortalPage() {
   const patients = useMemo(() => dashboard?.patients || [], [dashboard]);
   const appointments = useMemo(() => dashboard?.appointments || [], [dashboard]);
   const doctor = dashboard?.doctor;
+  const unregisteredPatients = useMemo(() => {
+    const patientsByEmail = new Map();
 
-  const selectedPatient = useMemo(
-    () => patients.find((patient) => patient._id === (noteForm.patientId || prescriptionForm.patientId || scheduleForm.patientId)),
-    [noteForm.patientId, patients, prescriptionForm.patientId, scheduleForm.patientId]
-  );
+    appointments.forEach((appointment) => {
+      const guest = appointment.guest;
+      if (appointment.user || !guest?.email) return;
+
+      const email = guest.email.trim().toLowerCase();
+      const existing = patientsByEmail.get(email);
+      if (existing) {
+        existing.appointmentCount += 1;
+        return;
+      }
+
+      patientsByEmail.set(email, {
+        email,
+        name: guest.name || "Unregistered patient",
+        phone: guest.phone || "",
+        appointmentCount: 1,
+        appointmentDate: `${appointment.date} at ${appointment.time}`,
+      });
+    });
+
+    return [...patientsByEmail.values()];
+  }, [appointments]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -122,12 +144,11 @@ export default function DoctorPortalPage() {
       setDashboard(data);
       setAvailability(data.doctor?.availabilitySchedule?.length ? data.doctor.availabilitySchedule : defaultAvailability);
       setAvailableToday(Boolean(data.doctor?.availableToday));
+      setUnavailableDates(data.doctor?.unavailableDates || []);
       const firstPatient = data.patients?.[0]?._id || "";
       setScheduleForm((current) => ({ ...current, patientId: current.patientId || firstPatient }));
       setPrescriptionForm((current) => ({ ...current, patientId: current.patientId || firstPatient }));
       setNoteForm((current) => ({ ...current, patientId: current.patientId || firstPatient }));
-      const noteData = await getDoctorNotes(id);
-      setNotes(Array.isArray(noteData) ? noteData : []);
     } catch (err) {
       setError(err.message || "Could not load doctor portal");
     } finally {
@@ -255,8 +276,7 @@ export default function DoctorPortalPage() {
       });
       setStatus("Medical note saved.");
       setNoteForm((current) => ({ ...blankNote, patientId: current.patientId }));
-      const noteData = await getDoctorNotes(doctorId);
-      setNotes(Array.isArray(noteData) ? noteData : []);
+      await loadDashboard(doctorId);
     } catch (err) {
       setError(err.message || "Could not save note");
     }
@@ -322,6 +342,12 @@ export default function DoctorPortalPage() {
     setAvailability((current) => [...current, { day: "Friday", startTime: "09:00", endTime: "12:00", mode: "both" }]);
   };
 
+  const addUnavailableDate = () => {
+    if (!unavailableDateInput) return;
+    setUnavailableDates((current) => [...new Set([...current, unavailableDateInput])].sort());
+    setUnavailableDateInput("");
+  };
+
   const saveAvailability = async () => {
     setError("");
     setStatus("");
@@ -331,6 +357,7 @@ export default function DoctorPortalPage() {
         availableToday,
         availability: availability.map((item) => `${item.day} ${item.startTime}-${item.endTime}`).join(", "),
         availabilitySchedule: availability,
+        unavailableDates,
       });
       setStatus("Availability updated.");
       await loadDashboard(doctorId);
@@ -355,7 +382,7 @@ export default function DoctorPortalPage() {
         <div>
           <span className="eyebrow">Doctor features</span>
           <h1>Doctor Portal</h1>
-          <p>Manage patients, visits, prescriptions, schedules, notes, AI suggestions, and availability from one clinical workspace.</p>
+          <p>Manage patients, visits, prescriptions, schedules, AI suggestions, and availability from one clinical workspace.</p>
         </div>
 
         <div className="doctor-profile-chip">
@@ -363,10 +390,6 @@ export default function DoctorPortalPage() {
           <span>{doctor?.specialization || "Your portal"}</span>
         </div>
 
-        <a className="doctor-video-link" href={`/video-call?doctor=${doctorId}&role=doctor`} aria-disabled={!doctorId}>
-          <FaVideo aria-hidden="true" />
-          Join video room
-        </a>
       </section>
 
       {error && <p className="doctor-alert error">{error}</p>}
@@ -383,7 +406,7 @@ export default function DoctorPortalPage() {
       <section className="doctor-section">
         <div className="section-title">
           <FaUserInjured aria-hidden="true" />
-          <h2>Patient management</h2>
+          <h2>Patients</h2>
         </div>
 
         <form className="doctor-form-grid" onSubmit={registerPatient}>
@@ -419,22 +442,39 @@ export default function DoctorPortalPage() {
         </form>
         {setupUrl && <p className="doctor-alert">Patient password setup link: <a href={setupUrl} target="_blank" rel="noreferrer">Open setup link</a></p>}
 
-        <div className="patient-grid">
-          {patients.length === 0 ? (
-            <p className="empty-state">No patients yet. Schedule an appointment to start managing patients.</p>
-          ) : patients.map((patient) => (
-            <article className="patient-card" key={patient._id}>
-              <h3>{patient.name}</h3>
-              <p>{patient.email || patient.phone || "No contact saved"}</p>
-              <dl>
-                <div><dt>Appointments</dt><dd>{patient.appointmentCount}</dd></div>
-                <div><dt>Prescriptions</dt><dd>{patient.prescriptions}</dd></div>
-                <div><dt>Notes</dt><dd>{patient.notes}</dd></div>
-              </dl>
-              <p>{patient.conditions?.length ? `Conditions: ${patient.conditions.join(", ")}` : "No conditions recorded"}</p>
-              <p>{patient.allergies?.length ? `Allergies: ${patient.allergies.join(", ")}` : "No allergies recorded"}</p>
-            </article>
-          ))}
+        <div className="patient-list-columns">
+          <section>
+            <h3>Registered patients</h3>
+            <div className="patient-grid">
+              {patients.length === 0 ? <p className="empty-state">No registered patients yet.</p> : patients.map((patient) => (
+                <article className="patient-card" key={patient._id}>
+                  <h4>{patient.name}</h4>
+                  <p>{patient.email || patient.phone || "No contact saved"}</p>
+                  <dl>
+                    <div><dt>Appointments</dt><dd>{patient.appointmentCount}</dd></div>
+                    <div><dt>Prescriptions</dt><dd>{patient.prescriptions}</dd></div>
+                    <div><dt>Notes</dt><dd>{patient.notes}</dd></div>
+                  </dl>
+                  <p>{patient.conditions?.length ? `Conditions: ${patient.conditions.join(", ")}` : "No conditions recorded"}</p>
+                  <p>{patient.allergies?.length ? `Allergies: ${patient.allergies.join(", ")}` : "No allergies recorded"}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h3>Unregistered patients</h3>
+            <div className="patient-grid">
+              {unregisteredPatients.length === 0 ? <p className="empty-state">No unregistered patients.</p> : unregisteredPatients.map((patient) => (
+                <article className="patient-card" key={patient.email}>
+                  <h4>{patient.name}</h4>
+                  <p>{patient.email}{patient.phone ? ` | ${patient.phone}` : ""}</p>
+                  <p>{patient.appointmentCount} appointment{patient.appointmentCount === 1 ? "" : "s"}</p>
+                  <p>Appointment: {patient.appointmentDate}</p>
+                </article>
+              ))}
+            </div>
+          </section>
         </div>
       </section>
 
@@ -700,21 +740,32 @@ export default function DoctorPortalPage() {
           </div>
 
           <button className="btn-secondary" onClick={addAvailabilityRow}>Add slot</button>
-          <button className="btn-primary" data-enter-submit-button onClick={saveAvailability}>Save availability</button>
-        </div>
-      </section>
 
-      <section className="doctor-section">
-        <h2>Recent clinical notes</h2>
-        <div className="notes-list">
-          {notes.slice(0, 5).map((note) => (
-            <article key={note._id}>
-              <strong>{note.title || "Clinical note"}</strong>
-              <span>{note.patient?.name || selectedPatient?.name || "Patient"}</span>
-              <p>{note.transcript || note.summary || note.plan}</p>
-            </article>
-          ))}
-          {notes.length === 0 && <p className="empty-state">No notes yet.</p>}
+          <div className="unavailable-date-controls">
+            <label>
+              Mark a date unavailable
+              <input
+                type="date"
+                min={getToday()}
+                value={unavailableDateInput}
+                onChange={(event) => setUnavailableDateInput(event.target.value)}
+              />
+            </label>
+            <button className="btn-secondary" type="button" onClick={addUnavailableDate} disabled={!unavailableDateInput}>Add unavailable date</button>
+          </div>
+
+          {unavailableDates.length > 0 && (
+            <ul className="unavailable-date-list">
+              {unavailableDates.map((date) => (
+                <li key={date}>
+                  <span>{new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                  <button className="btn-secondary" type="button" onClick={() => setUnavailableDates((current) => current.filter((item) => item !== date))}>Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <button className="btn-primary" data-enter-submit-button onClick={saveAvailability}>Save availability</button>
         </div>
       </section>
     </main>

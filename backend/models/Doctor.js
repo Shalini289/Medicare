@@ -31,6 +31,7 @@ const doctorSchema = new mongoose.Schema({
       },
     },
   ],
+  unavailableDates: { type: [String], default: [] },
   slotDurationMinutes: { type: Number, default: 30 }
 }, { timestamps: true });
 

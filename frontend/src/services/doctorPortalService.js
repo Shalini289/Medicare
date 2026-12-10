@@ -26,9 +26,6 @@ export const approveGuestAppointment = (doctorId, id) =>
 export const createDoctorNote = (doctorId, payload) =>
   api("/api/doctor-portal/notes", "POST", { ...payload, doctorId });
 
-export const getDoctorNotes = (doctorId, patientId = "") =>
-  api(withDoctor(`/api/doctor-portal/notes${patientId ? `?patientId=${patientId}` : ""}`, doctorId));
-
 export const createDoctorPrescription = (doctorId, payload) =>
   api("/api/doctor-portal/prescriptions", "POST", { ...payload, doctorId });
 

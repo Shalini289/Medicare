@@ -167,9 +167,12 @@ const bookAppointment = async (req, res) => {
       return res.status(400).json({ msg: "This time slot has already passed" });
     }
 
-    const doctorExists = await Doctor.exists({ _id: doctor });
-    if (!doctorExists) {
+    const doctorProfile = await Doctor.findById(doctor).select("unavailableDates");
+    if (!doctorProfile) {
       return res.status(404).json({ msg: "Doctor not found" });
+    }
+    if (doctorProfile.unavailableDates?.includes(date)) {
+      return res.status(400).json({ msg: "This doctor is unavailable on the selected date" });
     }
 
     if (!req.user && (!guest?.name?.trim() || !guest?.email?.trim() || !guest?.phone?.trim() || !diseaseSummary?.trim())) {
@@ -181,7 +184,7 @@ const bookAppointment = async (req, res) => {
     const patientValue =
       patient && patient !== "self" && mongoose.isValidObjectId(patient)
         ? patient
-        : req.user.id;
+        : req.user?.id;
 
     const appointment = await Appointment.create({
       ...req.body,
@@ -337,6 +340,12 @@ const getSlots = async (req, res) => {
     return res.status(400).json({ msg: "Please choose today or a future date" });
   }
 
+  const doctor = await Doctor.findById(doctorId).select("unavailableDates");
+  if (!doctor) return res.status(404).json({ msg: "Doctor not found" });
+  if (doctor.unavailableDates?.includes(date)) {
+    return res.json({ unavailableDate: true, slots: AVAILABLE_SLOTS });
+  }
+
   const booked = await Appointment.find({ doctor: doctorId, date, status: "booked" });
   const unavailable = booked.map((appointment) => appointment.time);
 
@@ -345,7 +354,7 @@ const getSlots = async (req, res) => {
     unavailable.push(...AVAILABLE_SLOTS.filter((slot) => toMinutes(slot) <= nowMinutes));
   }
 
-  res.json([...new Set(unavailable)]);
+  res.json({ unavailableDate: false, slots: [...new Set(unavailable)] });
 };
 
 const cancelAppointment = async (req, res) => {

@@ -387,7 +387,7 @@ export default function Pharmacy() {
               ) : orders.map((order) => (
                 <article key={order._id} className="order-row">
                   <div>
-                    <strong>{order.user?.name || "Patient"}</strong>
+                    <strong>{order.user?.name || order.customerName || order.user?.email || "Name unavailable"}</strong>
                     <span>Rs {order.total || 0} - {order.items?.length || 0} item{order.items?.length === 1 ? "" : "s"}</span>
                     <small>{new Date(order.createdAt).toLocaleString()}</small>
                   </div>

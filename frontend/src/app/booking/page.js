@@ -54,6 +54,7 @@ export default function Booking() {
   const [diseaseSummary, setDiseaseSummary] = useState("");
   const [selected, setSelected] = useState("self");
   const [bookedSlots, setBookedSlots] = useState([]);
+  const [doctorUnavailable, setDoctorUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [message, setMessage] = useState("");
@@ -118,12 +119,19 @@ export default function Booking() {
   useEffect(() => {
     if (!selectedDoctorId || !date) {
       setBookedSlots([]);
+      setDoctorUnavailable(false);
       return;
     }
 
     getSlots(selectedDoctorId, date)
-      .then((slots) => setBookedSlots(Array.isArray(slots) ? slots : []))
-      .catch(() => setBookedSlots([]));
+      .then((result) => {
+        setBookedSlots(Array.isArray(result?.slots) ? result.slots : []);
+        setDoctorUnavailable(Boolean(result?.unavailableDate));
+      })
+      .catch(() => {
+        setBookedSlots([]);
+        setDoctorUnavailable(false);
+      });
   }, [date, selectedDoctorId]);
 
   const handle = async () => {
@@ -168,8 +176,9 @@ export default function Booking() {
 
       setMessage(user ? "Appointment booked successfully." : "Request sent to the doctor for approval.");
       setTime("");
-      const slots = await getSlots(selectedDoctorId, date);
-      setBookedSlots(Array.isArray(slots) ? slots : []);
+      const result = await getSlots(selectedDoctorId, date);
+      setBookedSlots(Array.isArray(result?.slots) ? result.slots : []);
+      setDoctorUnavailable(Boolean(result?.unavailableDate));
     } catch (err) {
       setError(err.message || "Booking failed. Please try again.");
     } finally {
@@ -224,6 +233,7 @@ export default function Booking() {
               const nextDate = e.target.value;
               setDate(nextDate);
               setTime("");
+              setDoctorUnavailable(false);
               setError(nextDate && nextDate < today ? "Please choose today or a future date." : "");
               setMessage("");
             }}
@@ -232,6 +242,7 @@ export default function Booking() {
 
         <div className="field">
           <label>Time Slot</label>
+          {doctorUnavailable && <p className="booking-alert error">This doctor is unavailable on the selected date.</p>}
           <div className="slots">
             {visibleSlots.map((slot) => {
               const booked = bookedSlots.includes(slot);
@@ -242,7 +253,7 @@ export default function Booking() {
                   key={slot}
                   className={`slot ${time === slot ? "selected" : ""} ${unavailable ? "booked" : ""}`}
                   disabled={unavailable}
-                  title={booked ? "Already booked" : "Available"}
+                  title={doctorUnavailable ? "Doctor unavailable" : booked ? "Already booked" : "Available"}
                   onClick={() => {
                     setTime(slot);
                     setError("");

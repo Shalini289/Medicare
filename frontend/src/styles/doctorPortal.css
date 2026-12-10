@@ -34,26 +34,6 @@
   font: inherit;
 }
 
-.doctor-video-link {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 9px;
-  min-height: 46px;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: var(--primary);
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.doctor-video-link[aria-disabled="true"] {
-  pointer-events: none;
-  opacity: 0.58;
-}
-
 .doctor-profile-chip {
   align-self: stretch;
   display: grid;
@@ -123,8 +103,7 @@
 .doctor-stat-grid span,
 .patient-card p,
 .appointment-list span,
-.voice-actions span,
-.notes-list span {
+.voice-actions span {
   color: var(--muted-text);
 }
 
@@ -168,6 +147,17 @@
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
 }
 
+.patient-list-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.patient-list-columns section > h3 {
+  margin: 0 0 12px;
+}
+
 .patient-card {
   display: grid;
   gap: 9px;
@@ -196,7 +186,6 @@
 }
 
 .appointment-list,
-.notes-list,
 .medicine-stack,
 .availability-stack {
   display: grid;
@@ -204,7 +193,6 @@
 }
 
 .appointment-list article,
-.notes-list article,
 .medicine-row,
 .availability-row {
   display: grid;
@@ -293,6 +281,32 @@
   height: 18px;
 }
 
+.unavailable-date-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.unavailable-date-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.unavailable-date-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
 .availability-row {
   grid-template-columns: 1fr 0.8fr 0.8fr 1fr;
 }
@@ -300,6 +314,7 @@
 @media (max-width: 980px) {
   .doctor-portal-hero,
   .doctor-two-col,
+  .patient-list-columns,
   .doctor-stat-grid {
     grid-template-columns: 1fr;
   }
@@ -312,6 +327,7 @@
   }
 
   .doctor-form-grid,
+  .unavailable-date-controls,
   .medicine-row,
   .availability-row,
   .appointment-list article {

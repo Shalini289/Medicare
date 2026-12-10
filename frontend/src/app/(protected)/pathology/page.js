@@ -35,7 +35,11 @@ const formatDate = (value) => {
 };
 
 const getPatientName = (booking) =>
-  booking.user?.name || booking.user?.email || "Patient";
+  booking.user?.name ||
+  booking.patient?.name ||
+  booking.patientName ||
+  booking.user?.email?.split("@")[0] ||
+  "Name unavailable";
 
 export default function PathologyPage() {
   const router = useRouter();
@@ -221,7 +225,7 @@ export default function PathologyPage() {
                   <div className="pathology-card__head">
                     <div>
                       <h3>{getPatientName(booking)}</h3>
-                      <p>{booking.user?.phone || booking.user?.email || "No contact"} | {formatDate(booking.collectionDate)} | {booking.slot}</p>
+                      <p>{booking.user?.phone || booking.patient?.phone || booking.user?.email || "No contact"} | {formatDate(booking.collectionDate)} | {booking.slot}</p>
                     </div>
                     <span className={`pathology-status ${booking.status}`}>{booking.status.replace("_", " ")}</span>
                   </div>

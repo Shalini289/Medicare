@@ -258,12 +258,16 @@ exports.registerDoctorPatient = async (req, res) => {
 
 exports.updateAvailability = async (req, res) => {
   const doctorId = await getDoctorId(req);
+  const unavailableDates = Array.isArray(req.body.unavailableDates)
+    ? [...new Set(req.body.unavailableDates.filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)))].sort()
+    : [];
   const doctor = await Doctor.findByIdAndUpdate(
     doctorId,
     {
       availableToday: Boolean(req.body.availableToday),
       availability: req.body.availability?.trim() || "",
       availabilitySchedule: Array.isArray(req.body.availabilitySchedule) ? req.body.availabilitySchedule : [],
+      unavailableDates,
       slotDurationMinutes: Number(req.body.slotDurationMinutes) || 30,
     },
     { new: true, runValidators: true }
@@ -282,6 +286,12 @@ exports.scheduleAppointment = async (req, res) => {
 
   if (!patientId || !date || !time) {
     return res.status(400).json({ msg: "Patient, date, and time are required" });
+  }
+
+  const doctor = await Doctor.findById(doctorId).select("unavailableDates");
+  if (!doctor) return res.status(404).json({ msg: "Doctor not found" });
+  if (doctor.unavailableDates?.includes(date)) {
+    return res.status(400).json({ msg: "You marked this date as unavailable" });
   }
 
   const patient = await User.findById(patientId);
@@ -384,21 +394,6 @@ exports.createDoctorNote = async (req, res) => {
   });
 
   res.status(201).json(note);
-};
-
-exports.getDoctorNotes = async (req, res) => {
-  const doctorId = await getDoctorId(req);
-  const query = { doctor: doctorId };
-
-  if (req.query.patientId) {
-    query.patient = req.query.patientId;
-  }
-
-  const notes = await DoctorNote.find(query)
-    .populate("patient", "name email phone")
-    .sort({ createdAt: -1 });
-
-  res.json(notes);
 };
 
 exports.createPatientPrescription = async (req, res) => {

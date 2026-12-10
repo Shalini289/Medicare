@@ -1,5 +1,6 @@
 const Medicine = require("../models/Medicine");
 const Order = require("../models/Order");
+const User = require("../models/User");
 const Notification = require("../models/Notification");
 const demoMedicines = require("../data/medicines");
 
@@ -166,6 +167,9 @@ const placeOrder = async (req, res) => {
     return res.status(400).json({ msg: "Order items are required" });
   }
 
+  const customer = await User.findById(req.user.id).select("name");
+  if (!customer) return res.status(404).json({ msg: "Patient account not found" });
+
   let total = 0;
 
   for (let item of items) {
@@ -211,6 +215,7 @@ const placeOrder = async (req, res) => {
 
   const order = await Order.create({
     user: req.user.id,
+    customerName: customer.name || req.user.name || "",
     items,
     total,
     paymentId: req.body.paymentId || null
