@@ -56,20 +56,8 @@ const getMyDoctorProfile = async (req, res) => {
   res.json(doctor);
 };
 
-const addDoctor = async (req, res) => {
-  const doctor = await Doctor.create(req.body);
-  res.json(doctor);
-};
-
-const deleteDoctor = async (req, res) => {
-  await Doctor.findByIdAndDelete(req.params.id);
-  res.json({ msg: "Deleted" });
-};
-
 module.exports = {
   getDoctors,
   getDoctorById,
   getMyDoctorProfile,
-  addDoctor,
-  deleteDoctor
 };

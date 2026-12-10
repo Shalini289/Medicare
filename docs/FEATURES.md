@@ -40,7 +40,6 @@ This file groups MediCare features by user role and product area.
 - Pharmacy inventory management
 - Order tracking
 - Hospital bed management
-- Staff management
 - Ambulance management
 
 ## Doctor Features

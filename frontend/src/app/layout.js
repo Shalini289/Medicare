@@ -19,7 +19,6 @@ import "../styles/prescriptionAnalyzer.css";
 import "../styles/healthEmi.css";
 import "../styles/offlineClinic.css";
 import "../styles/voiceAssistant.css";
-import "../styles/storedReports.css";
 
 import AppShell from "../components/AppShell";
 

@@ -35,7 +35,7 @@ The frontend filters workspace navigation by role and redirects users away from 
 - Pathology workflows for lab tests, bookings, and report updates.
 - Hospital bed and occupancy management with realtime availability updates.
 - Pharmacy inventory and order management, including a demo payment flow when Razorpay is not configured.
-- Admin analytics and management for users, doctors, appointments, orders, beds, staff, pharmacy inventory, and ambulances.
+- Admin analytics and management for users, doctors, appointments, orders, beds, pharmacy inventory, and ambulances.
 - Realtime chat, notifications, and appointment or bed updates through Socket.IO.
 - AI-assisted symptom guidance and prescription analysis. Groq configuration is optional; some workflows have non-AI fallback behavior.
 - Optional email, SMS, and Razorpay integrations.

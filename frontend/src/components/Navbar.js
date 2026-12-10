@@ -103,6 +103,7 @@ export default function Navbar() {
   const restrictedNavigationByRole = {
     admin: [
       { label: "Admin Portal", href: "/admin" },
+      { label: "Register provider", href: "/admin/register" },
       { label: "Profile", href: "/profile" },
       { label: "Security", href: "/security" },
     ],

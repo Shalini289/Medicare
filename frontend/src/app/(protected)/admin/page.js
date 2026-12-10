@@ -4,14 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   addAmbulance,
-  addDoctor,
-  addHospital,
   addMedicine,
-  addStaff,
   deleteAmbulance,
   deleteDoctor,
   deleteMedicine,
-  deleteStaff,
   deleteUserAdmin,
   getAmbulancesAdmin,
   getAppointmentsAdmin,
@@ -20,25 +16,14 @@ import {
   getHospitalsAdmin,
   getMedicinesAdmin,
   getOrdersAdmin,
-  getStaffAdmin,
   getUsersAdmin,
   updateUserAdmin,
   updateAmbulance,
   updateAppointment,
-  updateDoctor,
-  updateHospital,
   updateMedicine,
   updateOrder,
-  updateStaff,
 } from "@/services/adminService";
 import { getCurrentUser } from "@/utils/auth";
-
-const emptyDoctorForm = {
-  name: "",
-  specialization: "",
-  fees: "",
-  experience: "",
-};
 
 const emptyUserForm = { name: "", email: "", phone: "" };
 
@@ -53,25 +38,6 @@ const emptyMedicineForm = {
   batchNumber: "",
   expiryDate: "",
   description: "",
-};
-
-const emptyHospitalForm = {
-  name: "",
-  city: "",
-  ICU: "",
-  oxygen: "",
-  general: "",
-  occupiedICU: "",
-  occupiedOxygen: "",
-  occupiedGeneral: "",
-};
-
-const emptyStaffForm = {
-  name: "",
-  role: "",
-  phone: "",
-  shift: "",
-  status: "active",
 };
 
 const emptyAmbulanceForm = {
@@ -102,44 +68,6 @@ const toStatusRows = (items = {}) =>
     value,
   }));
 
-const hospitalBedPairs = [
-  ["ICU", "ICU", "occupiedICU"],
-  ["oxygen", "Oxygen", "occupiedOxygen"],
-  ["general", "General", "occupiedGeneral"],
-];
-
-const hospitalNumberFields = new Set([
-  "ICU",
-  "oxygen",
-  "general",
-  "occupiedICU",
-  "occupiedOxygen",
-  "occupiedGeneral",
-]);
-
-const hospitalOccupiedLimits = {
-  occupiedICU: "ICU",
-  occupiedOxygen: "oxygen",
-  occupiedGeneral: "general",
-};
-
-const validateHospitalBedForm = (form) => {
-  for (const [totalKey, label, occupiedKey] of hospitalBedPairs) {
-    const total = Number(form[totalKey] || 0);
-    const occupied = Number(form[occupiedKey] || 0);
-
-    if (total < 0 || occupied < 0) {
-      return `${label} beds cannot be negative`;
-    }
-
-    if (occupied > total) {
-      return `${label} occupied beds cannot be greater than total beds`;
-    }
-  }
-
-  return "";
-};
-
 export default function AdminDashboard() {
   const router = useRouter();
   const dashboardRequestId = useRef(0);
@@ -152,13 +80,9 @@ export default function AdminDashboard() {
   const [appointments, setAppointments] = useState([]);
   const [medicines, setMedicines] = useState([]);
   const [hospitals, setHospitals] = useState([]);
-  const [staff, setStaff] = useState([]);
   const [ambulances, setAmbulances] = useState([]);
   const [editingIds, setEditingIds] = useState({});
-  const [doctorForm, setDoctorForm] = useState(emptyDoctorForm);
   const [medicineForm, setMedicineForm] = useState(emptyMedicineForm);
-  const [hospitalForm, setHospitalForm] = useState(emptyHospitalForm);
-  const [staffForm, setStaffForm] = useState(emptyStaffForm);
   const [ambulanceForm, setAmbulanceForm] = useState(emptyAmbulanceForm);
   const [userForm, setUserForm] = useState(emptyUserForm);
   const [message, setMessage] = useState("");
@@ -168,8 +92,7 @@ export default function AdminDashboard() {
     { id: "overview", label: "Analytics" },
     { id: "register", label: "Register provider", href: "/admin/register" },
     { id: "users", label: "Users" },
-    { id: "hospitals", label: "Beds" },
-    { id: "staff", label: "Staff" },
+    { id: "hospitals", label: "Hospitals" },
     { id: "medicines", label: "Pharmacy" },
     { id: "ambulances", label: "Ambulances" },
     { id: "doctors", label: "Doctors" },
@@ -189,7 +112,6 @@ export default function AdminDashboard() {
       ["appointments", getAppointmentsAdmin],
       ["medicines", getMedicinesAdmin],
       ["hospitals", getHospitalsAdmin],
-      ["staff", getStaffAdmin],
       ["ambulances", getAmbulancesAdmin],
     ];
 
@@ -218,7 +140,6 @@ export default function AdminDashboard() {
     setAppointments(Array.isArray(data.appointments) ? data.appointments : []);
     setMedicines(Array.isArray(data.medicines) ? data.medicines : []);
     setHospitals(Array.isArray(data.hospitals) ? data.hospitals : []);
-    setStaff(Array.isArray(data.staff) ? data.staff : []);
     setAmbulances(Array.isArray(data.ambulances) ? data.ambulances : []);
 
     if (failures.length) {
@@ -259,39 +180,6 @@ export default function AdminDashboard() {
     await loadDashboard();
   };
 
-  const updateHospitalField = (field, value) => {
-    setHospitalForm((current) => {
-      const next = { ...current, [field]: value };
-
-      hospitalBedPairs.forEach(([totalKey, , occupiedKey]) => {
-        const total = Number(next[totalKey] || 0);
-        const occupied = Number(next[occupiedKey] || 0);
-
-        if (occupied > total) {
-          next[occupiedKey] = String(total);
-        }
-      });
-
-      return next;
-    });
-    setError("");
-  };
-
-  const saveDoctor = async () => {
-    if (!doctorForm.name || !doctorForm.specialization) return setError("Fill required doctor fields");
-    const doctorPayload = {
-      name: doctorForm.name,
-      specialization: doctorForm.specialization,
-      fees: doctorForm.fees,
-      experience: doctorForm.experience,
-    };
-    if (editingIds.doctor) await updateDoctor(editingIds.doctor, doctorPayload);
-    else await addDoctor(doctorPayload);
-    setDoctorForm(emptyDoctorForm);
-    setEditing("doctor", null);
-    showSaved("Doctor saved");
-  };
-
   const saveMedicine = async () => {
     if (!medicineForm.name || !medicineForm.price) return setError("Fill required medicine fields");
     const medicinePayload = {
@@ -311,42 +199,6 @@ export default function AdminDashboard() {
     setMedicineForm(emptyMedicineForm);
     setEditing("medicine", null);
     showSaved("Medicine inventory saved");
-  };
-
-  const saveHospital = async () => {
-    if (!hospitalForm.name || !hospitalForm.city) return setError("Fill required hospital fields");
-    const bedError = validateHospitalBedForm(hospitalForm);
-    if (bedError) return setError(bedError);
-
-    const payload = {
-      name: hospitalForm.name,
-      city: hospitalForm.city,
-      beds: {
-        ICU: Number(hospitalForm.ICU || 0),
-        oxygen: Number(hospitalForm.oxygen || 0),
-        general: Number(hospitalForm.general || 0),
-      },
-      occupiedBeds: {
-        ICU: Number(hospitalForm.occupiedICU || 0),
-        oxygen: Number(hospitalForm.occupiedOxygen || 0),
-        general: Number(hospitalForm.occupiedGeneral || 0),
-      },
-    };
-
-    if (editingIds.hospital) await updateHospital(editingIds.hospital, payload);
-    else await addHospital(payload);
-    setHospitalForm(emptyHospitalForm);
-    setEditing("hospital", null);
-    showSaved("Bed data saved");
-  };
-
-  const saveStaff = async () => {
-    if (!staffForm.name) return setError("Staff name is required");
-    if (editingIds.staff) await updateStaff(editingIds.staff, staffForm);
-    else await addStaff(staffForm);
-    setStaffForm(emptyStaffForm);
-    setEditing("staff", null);
-    showSaved("Staff record saved");
   };
 
   const saveAmbulance = async () => {
@@ -371,20 +223,6 @@ export default function AdminDashboard() {
     } catch (err) {
       setError(err.message || "Could not update user account");
     }
-  };
-
-  const editHospital = (hospital) => {
-    setHospitalForm({
-      name: hospital.name || "",
-      city: hospital.city || "",
-      ICU: hospital.beds?.ICU || "",
-      oxygen: hospital.beds?.oxygen || "",
-      general: hospital.beds?.general || "",
-      occupiedICU: hospital.occupiedBeds?.ICU || "",
-      occupiedOxygen: hospital.occupiedBeds?.oxygen || "",
-      occupiedGeneral: hospital.occupiedBeds?.general || "",
-    });
-    setEditing("hospital", hospital._id);
   };
 
   const statCards = [
@@ -575,26 +413,7 @@ export default function AdminDashboard() {
 
         {activeTab === "hospitals" && (
           <section className="admin-section">
-            <h2>Bed management</h2>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyHospitalForm).map((field) => {
-                const isNumberField = hospitalNumberFields.has(field);
-                const maxField = hospitalOccupiedLimits[field];
-
-                return (
-                  <input
-                    key={field}
-                    type={isNumberField ? "number" : "text"}
-                    min={isNumberField ? "0" : undefined}
-                    max={maxField ? Number(hospitalForm[maxField] || 0) : undefined}
-                    placeholder={field}
-                    value={hospitalForm[field]}
-                    onChange={(e) => updateHospitalField(field, e.target.value)}
-                  />
-                );
-              })}
-              <button data-enter-submit-button onClick={saveHospital}>{editingIds.hospital ? "Update beds" : "Add hospital"}</button>
-            </div>
+            <h2>Hospital bed overview</h2>
             {hospitals.map((hospital) => {
               const total = Number(hospital.beds?.ICU || 0) + Number(hospital.beds?.oxygen || 0) + Number(hospital.beds?.general || 0);
               const occupied = Number(hospital.occupiedBeds?.ICU || 0) + Number(hospital.occupiedBeds?.oxygen || 0) + Number(hospital.occupiedBeds?.general || 0);
@@ -604,48 +423,9 @@ export default function AdminDashboard() {
                     <h3>{hospital.name}</h3>
                     <p>{hospital.city} | Total {total} | Occupied {occupied} | Available {Math.max(total - occupied, 0)}</p>
                   </div>
-                  <button onClick={() => editHospital(hospital)}>Edit beds</button>
                 </div>
               );
             })}
-          </section>
-        )}
-
-        {activeTab === "staff" && (
-          <section className="admin-section">
-            <div className="admin-section-title">
-              <h2>Staff management</h2>
-              <span>{staff.length} member{staff.length === 1 ? "" : "s"}</span>
-            </div>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyStaffForm).map((field) => (
-                <input key={field} placeholder={field} value={staffForm[field]} onChange={(e) => setStaffForm({ ...staffForm, [field]: e.target.value })} />
-              ))}
-              <button data-enter-submit-button onClick={saveStaff}>{editingIds.staff ? "Update staff" : "Add staff"}</button>
-            </div>
-            {staff.length === 0 && <p className="analytics-empty">No staff records found. Add a staff member above.</p>}
-            {staff.map((member) => (
-              <div key={member._id} className="admin-card admin-card--staff">
-                <div>
-                  <div className="staff-card-head">
-                    <h3>{member.name || "Unnamed staff"}</h3>
-                    <span className={`status-pill status-pill--${member.status || "active"}`}>
-                      {(member.status || "active").replace(/-/g, " ")}
-                    </span>
-                  </div>
-                  <div className="staff-detail-grid">
-                    <p><span>Role</span><strong>{member.role || "Not assigned"}</strong></p>
-                    <p><span>Phone</span><strong>{member.phone || "Not set"}</strong></p>
-                    <p><span>Shift</span><strong>{member.shift || "General"}</strong></p>
-                    <p><span>Added</span><strong>{formatDateTime(member.createdAt)}</strong></p>
-                  </div>
-                </div>
-                <div className="admin-card-actions">
-                  <button onClick={() => { setStaffForm({ ...emptyStaffForm, ...member }); setEditing("staff", member._id); }}>Edit</button>
-                  <button onClick={async () => { await deleteStaff(member._id); showSaved("Staff deleted"); }}>Delete</button>
-                </div>
-              </div>
-            ))}
           </section>
         )}
 
@@ -698,27 +478,10 @@ export default function AdminDashboard() {
         {activeTab === "doctors" && (
           <section className="admin-section">
             <h2>Doctor management</h2>
-            <div className="admin-form" data-enter-submit>
-              {Object.keys(emptyDoctorForm).map((field) => (
-                <input key={field} placeholder={field} value={doctorForm[field]} onChange={(e) => setDoctorForm({ ...doctorForm, [field]: e.target.value })} />
-              ))}
-              <button data-enter-submit-button onClick={saveDoctor}>{editingIds.doctor ? "Update doctor" : "Add doctor"}</button>
-            </div>
             {doctors.map((doctor) => (
               <div key={doctor._id} className="admin-card">
                 <div><h3>{doctor.name}</h3><p>{doctor.specialization} | Rs {doctor.fees || 0} | {doctor.experience || 0} yrs</p></div>
-                <div>
-                  <button onClick={() => {
-                    setDoctorForm({
-                      name: doctor.name || "",
-                      specialization: doctor.specialization || "",
-                      fees: doctor.fees ?? "",
-                      experience: doctor.experience ?? "",
-                    });
-                    setEditing("doctor", doctor._id);
-                  }}>Edit</button>
-                  <button onClick={async () => { await deleteDoctor(doctor._id); showSaved("Doctor deleted"); }}>Delete</button>
-                </div>
+                <button onClick={async () => { await deleteDoctor(doctor._id); showSaved("Doctor deleted"); }}>Delete</button>
               </div>
             ))}
           </section>

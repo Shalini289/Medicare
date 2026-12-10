@@ -22,7 +22,6 @@ const getMedicalProfileCompletion = (profile) => {
     profile.conditions?.length,
     profile.currentMedications?.length,
     profile.emergencyContacts?.length,
-    profile.insurance?.provider,
     profile.primaryDoctor,
     profile.notes,
   ];

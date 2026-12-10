@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FaChartLine, FaFileInvoiceDollar, FaRupeeSign, FaShieldAlt } from "react-icons/fa";
+import { FaChartLine, FaRupeeSign, FaShieldAlt } from "react-icons/fa";
 import { predictHealthEmi } from "@/services/healthEmiService";
 import "@/styles/healthEmi.css";
 
@@ -69,7 +69,7 @@ export default function HealthEmiPage() {
         </div>
 
         <div className="health-emi-hero-card">
-          <FaFileInvoiceDollar aria-hidden="true" />
+          <FaRupeeSign aria-hidden="true" />
           <strong>{result?.decision || "Ready to check"}</strong>
           <span>{result ? riskCopy[result.riskLevel] : "Enter care cost and income details"}</span>
         </div>

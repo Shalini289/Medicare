@@ -4,7 +4,6 @@ const Appointment = require("../models/Appointment");
 const Medicine = require("../models/Medicine");
 const Order = require("../models/Order");
 const Hospital = require("../models/Hospital");
-const Staff = require("../models/Staff");
 const Ambulance = require("../models/Ambulance");
 const { normalizePhone, validatePhone } = require("../utils/phoneValidation");
 
@@ -17,25 +16,6 @@ const countByStatus = async (Model, statuses = []) => {
     acc[status] = counts.find((item) => item._id === status)?.count || 0;
     return acc;
   }, {});
-};
-
-const bedTypes = ["ICU", "oxygen", "general"];
-
-const validateBedCounts = (beds = {}, occupiedBeds = {}) => {
-  for (const type of bedTypes) {
-    const total = Number(beds[type] || 0);
-    const occupied = Number(occupiedBeds[type] || 0);
-
-    if (total < 0 || occupied < 0) {
-      return `${type} beds cannot be negative`;
-    }
-
-    if (occupied > total) {
-      return `${type} occupied beds cannot be greater than total beds`;
-    }
-  }
-
-  return "";
 };
 
 const validatePayloadPhone = (payload, field, label, required = false) => {
@@ -53,7 +33,6 @@ const getDashboardStats = async (req, res) => {
       totalDoctors,
       totalAppointments,
       totalOrders,
-      totalStaff,
       ambulancesAvailable,
       lowStockMedicines,
       hospitals,
@@ -67,7 +46,6 @@ const getDashboardStats = async (req, res) => {
       Doctor.countDocuments(),
       Appointment.countDocuments(),
       Order.countDocuments(),
-      Staff.countDocuments(),
       Ambulance.countDocuments({ status: "available" }),
       Medicine.countDocuments({ $expr: { $lte: ["$stock", "$reorderLevel"] } }),
       Hospital.find(),
@@ -119,7 +97,6 @@ const getDashboardStats = async (req, res) => {
       totalAppointments,
       totalOrders,
       revenue: revenueAgg[0]?.revenue || 0,
-      totalStaff,
       ambulancesAvailable,
       lowStockMedicines,
       totalBeds,
@@ -243,17 +220,6 @@ const getDoctorsAdmin = async (req, res) => {
   res.json(doctors);
 };
 
-const addDoctor = async (req, res) => {
-  const doctor = await Doctor.create(req.body);
-  res.json(doctor);
-};
-
-const updateDoctor = async (req, res) => {
-  const doctor = await Doctor.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-  if (!doctor) return res.status(404).json({ msg: "Doctor not found" });
-  res.json(doctor);
-};
-
 const deleteDoctor = async (req, res) => {
   await Doctor.findByIdAndDelete(req.params.id);
   res.json({ success: true, msg: "Doctor deleted" });
@@ -334,63 +300,6 @@ const getHospitalsAdmin = async (req, res) => {
   res.json(hospitals);
 };
 
-const addHospital = async (req, res) => {
-  const payload = { ...req.body };
-  const phoneError = validatePayloadPhone(payload, "phone", "Phone") ||
-    validatePayloadPhone(payload, "emergencyPhone", "Emergency phone");
-  if (phoneError) return res.status(400).json({ msg: phoneError });
-
-  const validationError = validateBedCounts(payload.beds, payload.occupiedBeds);
-  if (validationError) return res.status(400).json({ msg: validationError });
-
-  const hospital = await Hospital.create(payload);
-  res.json(hospital);
-};
-
-const updateHospitalBeds = async (req, res) => {
-  const payload = { ...req.body };
-  const phoneError = validatePayloadPhone(payload, "phone", "Phone") ||
-    validatePayloadPhone(payload, "emergencyPhone", "Emergency phone");
-  if (phoneError) return res.status(400).json({ msg: phoneError });
-
-  const validationError = validateBedCounts(payload.beds, payload.occupiedBeds);
-  if (validationError) return res.status(400).json({ msg: validationError });
-
-  const hospital = await Hospital.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
-  if (!hospital) return res.status(404).json({ msg: "Hospital not found" });
-  req.app.get("io").emit("bedUpdate", hospital);
-  res.json(hospital);
-};
-
-const getStaffAdmin = async (req, res) => {
-  const staff = await Staff.find().sort({ department: 1, name: 1 });
-  res.json(staff);
-};
-
-const addStaff = async (req, res) => {
-  const payload = { ...req.body };
-  const phoneError = validatePayloadPhone(payload, "phone", "Staff phone");
-  if (phoneError) return res.status(400).json({ msg: phoneError });
-
-  const staff = await Staff.create(payload);
-  res.json(staff);
-};
-
-const updateStaff = async (req, res) => {
-  const payload = { ...req.body };
-  const phoneError = validatePayloadPhone(payload, "phone", "Staff phone");
-  if (phoneError) return res.status(400).json({ msg: phoneError });
-
-  const staff = await Staff.findByIdAndUpdate(req.params.id, payload, { new: true, runValidators: true });
-  if (!staff) return res.status(404).json({ msg: "Staff member not found" });
-  res.json(staff);
-};
-
-const deleteStaff = async (req, res) => {
-  await Staff.findByIdAndDelete(req.params.id);
-  res.json({ success: true, msg: "Staff member deleted" });
-};
-
 const getAmbulancesAdmin = async (req, res) => {
   const ambulances = await Ambulance.find().sort({ status: 1, vehicleNumber: 1 });
   res.json(ambulances);
@@ -428,8 +337,6 @@ module.exports = {
   deleteUser,
   updateUser,
   getDoctorsAdmin,
-  addDoctor,
-  updateDoctor,
   deleteDoctor,
   getAppointmentsAdmin,
   updateAppointmentStatus,
@@ -440,12 +347,6 @@ module.exports = {
   getOrdersAdmin,
   updateOrderStatus,
   getHospitalsAdmin,
-  addHospital,
-  updateHospitalBeds,
-  getStaffAdmin,
-  addStaff,
-  updateStaff,
-  deleteStaff,
   getAmbulancesAdmin,
   addAmbulance,
   updateAmbulance,

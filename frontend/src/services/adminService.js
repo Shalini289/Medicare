@@ -19,9 +19,6 @@ export const updateUserAdmin = (id, data) =>
 export const getDoctorsAdmin = () =>
   api("/api/admin/doctors", "GET", null, getToken());
 
-export const addDoctor = (data) =>
-  api("/api/admin/doctors", "POST", data, getToken());
-
 export const deleteDoctor = (id) =>
   api(`/api/admin/doctors/${id}`, "DELETE", null, getToken());
 
@@ -30,9 +27,6 @@ export const getOrdersAdmin = () =>
 
 export const updateOrder = (id, data) =>
   api(`/api/admin/orders/${id}`, "PUT", data, getToken());
-
-export const updateDoctor = (id, data) =>
-  api(`/api/admin/doctors/${id}`, "PUT", data, getToken());
 
 export const getAppointmentsAdmin = () =>
   api("/api/admin/appointments", "GET", null, getToken());
@@ -54,24 +48,6 @@ export const deleteMedicine = (id) =>
 
 export const getHospitalsAdmin = () =>
   api("/api/admin/hospitals", "GET", null, getToken());
-
-export const addHospital = (data) =>
-  api("/api/admin/hospitals", "POST", data, getToken());
-
-export const updateHospital = (id, data) =>
-  api(`/api/admin/hospitals/${id}`, "PUT", data, getToken());
-
-export const getStaffAdmin = () =>
-  api("/api/admin/staff", "GET", null, getToken());
-
-export const addStaff = (data) =>
-  api("/api/admin/staff", "POST", data, getToken());
-
-export const updateStaff = (id, data) =>
-  api(`/api/admin/staff/${id}`, "PUT", data, getToken());
-
-export const deleteStaff = (id) =>
-  api(`/api/admin/staff/${id}`, "DELETE", null, getToken());
 
 export const getAmbulancesAdmin = () =>
   api("/api/admin/ambulances", "GET", null, getToken());

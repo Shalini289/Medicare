@@ -8,12 +8,9 @@ const Appointment = require("../models/Appointment");
 const BloodDonor = require("../models/BloodDonor");
 const CarePlan = require("../models/CarePlan");
 const Chat = require("../models/Chat");
-const Department = require("../models/Department");
 const Doctor = require("../models/Doctor");
 const DoctorNote = require("../models/DoctorNote");
 const Hospital = require("../models/Hospital");
-const InsuranceClaim = require("../models/InsuranceClaim");
-const Invoice = require("../models/Invoice");
 const LabBooking = require("../models/LabBooking");
 const LabTest = require("../models/LabTest");
 const MedicalProfile = require("../models/MedicalProfile");
@@ -23,7 +20,6 @@ const Notification = require("../models/Notification");
 const Order = require("../models/Order");
 const Prescription = require("../models/Prescription");
 const Review = require("../models/Review");
-const Staff = require("../models/Staff");
 const User = require("../models/User");
 const Vaccination = require("../models/Vaccination");
 const Vital = require("../models/Vital");
@@ -103,19 +99,19 @@ const seedDemo = async () => {
     }),
     pharmacy: await upsertUser({
       email: "pharmacy@medicare.demo",
-      name: "MediCare Pharmacy Staff",
+      name: "MediCare Pharmacy",
       role: "pharmacy",
       phone: "+91 90000 00003",
     }),
     pathology: await upsertUser({
       email: "pathology@medicare.demo",
-      name: "MediCare Pathology Staff",
+      name: "MediCare Pathology",
       role: "pathology",
       phone: "+91 90000 00004",
     }),
     hospital: await upsertUser({
       email: "hospital@medicare.demo",
-      name: "City Hospital Staff",
+      name: "City Hospital",
       role: "hospital",
       phone: "+91 90000 00005",
     }),
@@ -283,11 +279,6 @@ const seedDemo = async () => {
       emergencyContacts: [
         { name: "Meena Nayaka", relation: "Mother", phone: "+91 98765 00001" },
       ],
-      insurance: {
-        provider: "Care Health",
-        policyNumber: "CARE-DEMO-260414",
-        validTill: new Date("2027-03-31"),
-      },
       primaryDoctor: "Dr. C. G. Dogne",
       organDonor: false,
       notes: "Demo patient profile for prescription, lab booking, and appointment workflows.",
@@ -459,47 +450,12 @@ const seedDemo = async () => {
   ]);
 
   await Promise.all([
-    upsertOne(Staff, { name: "Anita Verma", phone: "+91 90000 01001" }, {
-      name: "Anita Verma",
-      role: "Nurse",
-      department: "Emergency",
-      phone: "+91 90000 01001",
-      shift: "Morning",
-      status: "active",
-    }),
-    upsertOne(Invoice, { invoiceNumber: "INV-DEMO-001" }, {
-      invoiceNumber: "INV-DEMO-001",
-      patientName: "Arju Nayaka",
-      items: [
-        { name: "Consultation", amount: 500 },
-        { name: "Lab tests", amount: 1000 },
-      ],
-      amount: 1500,
-      dueDate: new Date("2026-06-01"),
-      status: "unpaid",
-    }),
-    upsertOne(InsuranceClaim, { claimNumber: "CLM-DEMO-001" }, {
-      claimNumber: "CLM-DEMO-001",
-      patientName: "Arju Nayaka",
-      provider: "Care Health",
-      policyNumber: "CARE-DEMO-260414",
-      amount: 1500,
-      status: "under-review",
-      notes: "Demo claim for consultation and tests.",
-    }),
     upsertOne(Ambulance, { vehicleNumber: "MP09-AMB-108" }, {
       vehicleNumber: "MP09-AMB-108",
       driverName: "Suresh Patel",
       driverPhone: "+91 90000 02002",
       location: "Palasia, Indore",
       status: "available",
-    }),
-    upsertOne(Department, { name: "Emergency" }, {
-      name: "Emergency",
-      head: "Dr. Priya Menon",
-      phone: "+91 73100 22222",
-      beds: 18,
-      status: "active",
     }),
   ]);
 

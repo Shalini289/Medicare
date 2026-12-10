@@ -92,11 +92,6 @@ const decryptProfile = (profile) => {
     currentMedications: decryptList(data.currentMedications),
     medicalHistory: decryptHistory(data.medicalHistory || []),
     emergencyContacts: decryptContacts(data.emergencyContacts || []),
-    insurance: {
-      ...data.insurance,
-      provider: decryptString(data.insurance?.provider || ""),
-      policyNumber: decryptString(data.insurance?.policyNumber || ""),
-    },
     primaryDoctor: decryptString(data.primaryDoctor),
     notes: decryptString(data.notes),
   };
@@ -113,11 +108,6 @@ const normalizeProfile = (body) => ({
     relation: encryptString(contact.relation),
     phone: encryptString(contact.phone),
   })),
-  insurance: {
-    provider: encryptString(body.insurance?.provider?.trim() || ""),
-    policyNumber: encryptString(body.insurance?.policyNumber?.trim() || ""),
-    validTill: body.insurance?.validTill || undefined,
-  },
   primaryDoctor: encryptString(body.primaryDoctor?.trim() || ""),
   organDonor: Boolean(body.organDonor),
   notes: encryptString(body.notes?.trim() || ""),
@@ -133,7 +123,6 @@ const calculateCompletion = (profile) => {
     profile.currentMedications?.length,
     profile.medicalHistory?.length,
     profile.emergencyContacts?.length,
-    profile.insurance?.provider,
     profile.primaryDoctor,
     profile.notes,
   ];

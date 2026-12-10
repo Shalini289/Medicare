@@ -31,7 +31,7 @@ const workspaceAccessByRole = {
       "/health", "/advanced-care", "/vitals", "/medical-id",
       "/emergency-contacts", "/blood-donors", "/care-plans",
       "/vaccinations", "/reminders", "/prescriptions",
-      "/prescription-analyzer", "/family", "/orders", "/reports",
+      "/prescription-analyzer", "/family", "/orders",
       "/security", "/notifications",
     ],
   },

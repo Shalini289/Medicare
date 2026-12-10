@@ -6,12 +6,6 @@ const contactSchema = new mongoose.Schema({
   phone: { type: String, default: "", trim: true },
 }, { _id: false });
 
-const insuranceSchema = new mongoose.Schema({
-  provider: { type: String, default: "", trim: true },
-  policyNumber: { type: String, default: "", trim: true },
-  validTill: Date,
-}, { _id: false });
-
 const historySchema = new mongoose.Schema({
   type: {
     type: String,
@@ -34,7 +28,6 @@ const medicalProfileSchema = new mongoose.Schema({
   currentMedications: [{ type: String, trim: true }],
   medicalHistory: [historySchema],
   emergencyContacts: [contactSchema],
-  insurance: insuranceSchema,
   primaryDoctor: { type: String, default: "", trim: true },
   organDonor: { type: Boolean, default: false },
   notes: { type: String, default: "", trim: true },
