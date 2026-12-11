@@ -282,7 +282,6 @@ export default function DashboardPage() {
             <p className="empty-state">No notifications yet.</p>
           )}
 
-          <Link href="/notifications">View all notifications</Link>
         </div>
 
         <div className="dashboard-card module-card">

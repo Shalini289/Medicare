@@ -1,13 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import "../styles/card.css";
 import "../styles/doctor.css";
 
 export default function DoctorCard({ doctor }) {
-  const router = useRouter();
-
   return (
     <div
       className="doctor-card"
@@ -38,15 +36,13 @@ export default function DoctorCard({ doctor }) {
         </span>
       </div>
 
-      <button
+      <Link
         className="book-btn"
-        onClick={(e) => {
-          e.stopPropagation();
-          router.push(`/booking?id=${doctor._id}`);
-        }}
+        href={`/booking?id=${encodeURIComponent(doctor._id)}`}
+        onClick={(event) => event.stopPropagation()}
       >
         Book Appointment
-      </button>
+      </Link>
 
     </div>
   );

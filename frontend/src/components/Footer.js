@@ -82,7 +82,6 @@ export default function Footer() {
                 <div>
                   <h4>Support</h4>
                   <Link href="/chat">Chat</Link>
-                  <Link href="/notifications">Notifications</Link>
                 </div>
               </>
             )}

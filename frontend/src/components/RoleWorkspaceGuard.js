@@ -29,7 +29,7 @@ const workspaceAccessByRole = {
       "/emergency-contacts", "/blood-donors", "/care-plans",
       "/vaccinations", "/reminders", "/prescriptions",
       "/prescription-analyzer", "/orders",
-      "/security", "/notifications",
+      "/security",
     ],
   },
 };

@@ -256,7 +256,7 @@ export default function EmergencyContactsPage() {
                   pattern="[+0-9() .-]{7,20}"
                   title="Enter a valid phone number."
                   onChange={(event) => updateContact(index, "phone", event.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="Enter phone number"
                 />
               </label>
 

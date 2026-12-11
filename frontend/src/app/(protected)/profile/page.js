@@ -281,9 +281,6 @@ export default function Profile() {
         </div>
 
         <div className="profile-hero-actions">
-          <Link className="btn-secondary" href="/notifications">
-            Notifications
-          </Link>
           <Link className="btn-primary" href="/doctors">
             Book appointment
           </Link>
@@ -326,7 +323,7 @@ export default function Profile() {
               autoComplete="tel"
               inputMode="tel"
               maxLength={20}
-              placeholder="+91 98765 43210"
+              placeholder="Enter phone number"
             />
           </label>
 

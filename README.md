@@ -135,7 +135,7 @@ For medicine demo data, run `npm.cmd run seed:medicines`.
 | `/pathology` | Pathology workspace |
 | `/hospital-portal` | Hospital workspace |
 
-Patient health tools are under routes such as `/vitals`, `/medical-id`, `/care-plans`, `/vaccinations`, `/reminders`, `/prescriptions`, and `/notifications`. Access to workspace routes depends on the signed-in role.
+Patient health tools are under routes such as `/vitals`, `/medical-id`, `/care-plans`, `/vaccinations`, `/reminders`, and `/prescriptions`. Access to workspace routes depends on the signed-in role.
 
 ## Backend API groups
 

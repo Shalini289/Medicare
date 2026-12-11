@@ -42,7 +42,6 @@ const getVitalAlerts = (vital) => {
 
 const buildActionItems = ({
   upcomingAppointment,
-  unreadNotifications,
   overdueVaccines,
   activeCarePlans,
   activeReminders,
@@ -58,14 +57,6 @@ const buildActionItems = ({
         ? `${upcomingAppointment.date} at ${upcomingAppointment.time}`
         : `${upcomingAppointment.date} · awaiting doctor confirmation`,
       href: "/profile",
-    });
-  }
-
-  if (unreadNotifications > 0) {
-    actions.push({
-      title: "Unread notifications",
-      text: `${unreadNotifications} update${unreadNotifications > 1 ? "s" : ""} need attention`,
-      href: "/notifications",
     });
   }
 
@@ -132,7 +123,6 @@ exports.getDashboard = async (req, res) => {
     overdueVaccines,
     completedVaccines,
     medicalProfile,
-    unreadNotifications,
     latestNotifications,
   ] = await Promise.all([
     Appointment.findOne({ user: userId, status: "booked", date: { $gte: today } })
@@ -156,7 +146,6 @@ exports.getDashboard = async (req, res) => {
     }),
     Vaccination.countDocuments({ user: userId, status: "completed" }),
     MedicalProfile.findOne({ user: userId }),
-    Notification.countDocuments({ user: userId, read: false }),
     Notification.find({ user: userId }).sort({ createdAt: -1 }).limit(5),
   ]);
 
@@ -174,7 +163,6 @@ exports.getDashboard = async (req, res) => {
 
   const actionItems = buildActionItems({
     upcomingAppointment,
-    unreadNotifications,
     overdueVaccines,
     activeCarePlans,
     activeReminders,
@@ -190,7 +178,6 @@ exports.getDashboard = async (req, res) => {
     vitalAlerts: getVitalAlerts(latestVital),
     medicalProfileCompletion,
     completedVaccines,
-    unreadNotifications,
     latestNotifications,
   });
 };
