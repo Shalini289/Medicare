@@ -1,4 +1,4 @@
 import { api } from "@/utils/api";
 
-export const checkSymptoms = (symptoms) =>
-  api("/api/ai/symptoms", "POST", { symptoms });
+export const checkSymptoms = (symptoms, language = "hi") =>
+  api("/api/ai/symptoms", "POST", { symptoms, language });

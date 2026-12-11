@@ -148,4 +148,4 @@ Doctor profiles are now auto-created for doctor users when `/api/doctors/me/prof
 7. Show pathology and hospital portals.
 8. Show admin analytics and records.
 9. Mention realtime layer: chat, notifications, bed updates.
-10. Mention Advanced Care roadmap for product thinking.
+10. Explain the project architecture and current roadmap from the documentation.

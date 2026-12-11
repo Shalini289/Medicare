@@ -240,7 +240,7 @@
   margin: 0;
 }
 
-.profile-page--admin {
+.profile-page--account {
   box-sizing: border-box;
   display: grid;
   gap: 20px;
@@ -248,14 +248,26 @@
   padding: 8px 16px 36px;
 }
 
-.profile-page--admin .profile-hero {
+.profile-page--account .profile-hero {
   justify-content: flex-start;
   min-height: 150px;
 }
 
-.profile-page--admin .profile-avatar {
+.profile-page--account .profile-avatar {
   flex-basis: 88px;
   font-size: 30px;
+}
+
+.profile-page--account > .profile-card {
+  padding: 26px 30px;
+}
+
+.profile-page--account .profile-card-title {
+  margin-bottom: 10px;
+}
+
+.profile-page--account .profile-card-title h2 {
+  font-size: 22px;
 }
 
 .profile-account-details {

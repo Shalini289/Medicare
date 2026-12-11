@@ -98,7 +98,7 @@ export default function Profile() {
       const fallbackUser = getCurrentUser();
       applyProfile(fallbackUser);
 
-      if (fallbackUser?.role === "admin") {
+      if (["admin", "doctor", "pharmacy", "pathology", "hospital"].includes(fallbackUser?.role)) {
         try {
           const profileResult = await getProfile();
           applyProfile(profileResult.user || profileResult);
@@ -235,16 +235,16 @@ export default function Profile() {
 
   if (loading) return <p className="center">Loading profile...</p>;
 
-  if (profile?.role === "admin") {
+  if (["admin", "doctor", "pharmacy", "pathology", "hospital"].includes(profile?.role)) {
     return (
-      <main className="profile-page profile-page--admin">
+      <main className="profile-page profile-page--account">
         <section className="profile-hero">
           <div className="profile-identity">
             <div className="profile-avatar" aria-hidden="true">{getInitials(profile.name)}</div>
             <div>
-              <span className="eyebrow">Admin profile</span>
-              <h1>{profile.name || "Administrator"}</h1>
-              <p>Administrator account</p>
+              <span className="eyebrow">{roleLabels[profile.role]} profile</span>
+              <h1>{profile.name || `${roleLabels[profile.role]} account`}</h1>
+              <p>{roleLabels[profile.role]} account details</p>
             </div>
           </div>
         </section>
@@ -258,7 +258,7 @@ export default function Profile() {
             <div><dt>Full name</dt><dd>{profile.name || "Not available"}</dd></div>
             <div><dt>Email</dt><dd>{profile.email || "Not available"}</dd></div>
             <div><dt>Phone</dt><dd>{profile.phone || "Not provided"}</dd></div>
-            <div><dt>Role</dt><dd>Admin</dd></div>
+            <div><dt>Role</dt><dd>{roleLabels[profile.role] || "Account"}</dd></div>
             <div><dt>Account created</dt><dd>{formatDate(profile.createdAt)}</dd></div>
           </dl>
         </section>

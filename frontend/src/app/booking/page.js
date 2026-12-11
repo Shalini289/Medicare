@@ -1,11 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { bookAppointment, getDoctorDateAvailability } from "@/services/appointmentService";
 import { getDoctors } from "@/services/doctorService";
-import { api } from "@/utils/api";
 import { getCurrentUser } from "@/utils/auth";
+import { phoneError as getPhoneError } from "@/utils/phoneValidation";
 
 const toDateInputValue = (value = new Date()) => {
   const dateValue = new Date(value);
@@ -22,11 +22,10 @@ export default function Booking() {
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
   const [date, setDate] = useState("");
-  const [family, setFamily] = useState([]);
   const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [guest, setGuest] = useState({ name: "", email: "", phone: "" });
   const [diseaseSummary, setDiseaseSummary] = useState("");
-  const [selected, setSelected] = useState("self");
   const [doctorUnavailable, setDoctorUnavailable] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
@@ -34,21 +33,10 @@ export default function Booking() {
   const [error, setError] = useState("");
   const today = toDateInputValue();
 
-  const loadFamily = useCallback(async () => {
-    const res = await api("/api/family");
-    setFamily(Array.isArray(res) ? res : []);
-  }, []);
-
   useEffect(() => {
     setUser(getCurrentUser());
+    setAuthReady(true);
   }, []);
-
-  useEffect(() => {
-    if (!user) return;
-    queueMicrotask(() => {
-      loadFamily();
-    });
-  }, [loadFamily, user]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -89,6 +77,11 @@ export default function Booking() {
     setError("");
     setMessage("");
 
+    if (!authReady) {
+      setError("Checking your account. Please try again in a moment.");
+      return;
+    }
+
     if (!selectedDoctorId) {
       setError("Please select a doctor.");
       return;
@@ -108,13 +101,19 @@ export default function Booking() {
       setError("Please complete your name, Gmail, phone, and disease summary.");
       return;
     }
+    if (!user) {
+      const phoneValidationError = getPhoneError(guest.phone, "Phone", { required: true });
+      if (phoneValidationError) {
+        setError(phoneValidationError);
+        return;
+      }
+    }
     try {
       setLoading(true);
 
       await bookAppointment({
         doctor: selectedDoctorId,
         date,
-        patient: selected,
         guest,
         diseaseSummary,
       });
@@ -136,10 +135,18 @@ export default function Booking() {
         {error && <p className="booking-alert error">{error}</p>}
         {message && <p className="booking-alert success">{message}</p>}
 
-        {!user && <>
+        {!authReady && <p className="field-hint">Checking your account...</p>}
+
+        {authReady && !user && <>
           <div className="field"><label>Your name</label><input required value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} /></div>
           <div className="field"><label>Gmail address</label><input required type="email" placeholder="user23424@gmail.com" value={guest.email} onChange={(e) => setGuest({ ...guest, email: e.target.value })} /><small>Use Gmail with at least one digit before @gmail.com.</small></div>
-          <div className="field"><label>Phone</label><input required type="tel" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} /></div>
+          <div className="field">
+            <label htmlFor="guest-phone">Phone</label>
+            <input id="guest-phone" required type="tel" inputMode="numeric" autoComplete="tel-national" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} aria-describedby="guest-phone-hint" />
+            <small id="guest-phone-hint" className={guest.phone && getPhoneError(guest.phone, "Phone", { required: true }) ? "booking-phone-error" : "field-hint"}>
+              {guest.phone && getPhoneError(guest.phone, "Phone", { required: true }) || "Enter exactly 10 digits."}
+            </small>
+          </div>
           <div className="field"><label>Summary of disease or symptoms</label><textarea required rows={4} value={diseaseSummary} onChange={(e) => setDiseaseSummary(e.target.value)} /></div>
         </>}
 
@@ -184,31 +191,10 @@ export default function Booking() {
         {doctorUnavailable && <p className="booking-alert error">This doctor is unavailable on the selected date.</p>}
         <p className="field-hint">Your selected date is a request. The doctor will send you a confirmed time.</p>
 
-        {user && <div className="field">
-          <label>Select Patient</label>
-          <select
-            value={selected}
-            onChange={(e)=>setSelected(e.target.value)}
-          >
-            <option value="self">Myself</option>
-
-            {family.map(f => (
-              <option key={f._id} value={f._id}>
-                {f.name} ({f.relation})
-              </option>
-            ))}
-          </select>
-          {family.length === 0 && (
-            <p className="field-hint">
-              Add family members from Family Health to book for someone else.
-            </p>
-          )}
-        </div>}
-
         <button
           className="btn-primary"
           onClick={handle}
-          disabled={loading || !selectedDoctorId || !date || date < today || doctorUnavailable}
+          disabled={!authReady || loading || !selectedDoctorId || !date || date < today || doctorUnavailable}
         >
           {loading ? "Sending request..." : "Send Appointment Request"}
         </button>

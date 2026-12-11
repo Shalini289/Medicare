@@ -34,10 +34,6 @@ const getUserName = () => {
 
 const getUserRole = () => {
   if (typeof window === "undefined") return "patient";
-
-  const roleFromUrl = new URLSearchParams(window.location.search).get("role");
-  if (["doctor", "patient"].includes(roleFromUrl)) return roleFromUrl;
-
   try {
     const token = localStorage.getItem("token");
     if (!token) return "patient";
@@ -62,7 +58,7 @@ const getMediaErrorMessage = (err) => {
 export default function VideoCallPage() {
   const [doctors, setDoctors] = useState([]);
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
-  const [status, setStatus] = useState("Choose a doctor and start the call.");
+  const [status, setStatus] = useState("Preparing your consultation room...");
   const [error, setError] = useState("");
   const [joined, setJoined] = useState(false);
   const [connecting, setConnecting] = useState(false);
@@ -72,6 +68,7 @@ export default function VideoCallPage() {
   const [participantCount, setParticipantCount] = useState(0);
   const [callAccess, setCallAccess] = useState(null);
   const [checkingAccess, setCheckingAccess] = useState(false);
+  const [callRole, setCallRole] = useState("patient");
 
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
@@ -85,12 +82,6 @@ export default function VideoCallPage() {
   const selectedDoctor = useMemo(
     () => doctors.find((doctor) => doctor._id === selectedDoctorId),
     [doctors, selectedDoctorId]
-  );
-
-  const callRole = useMemo(() => getUserRole(), []);
-  const roomId = useMemo(
-    () => (selectedDoctorId ? `doctor:${selectedDoctorId}` : ""),
-    [selectedDoctorId]
   );
 
   const closePeer = useCallback(() => {
@@ -195,27 +186,29 @@ export default function VideoCallPage() {
 
   useEffect(() => {
     queueMicrotask(() => {
+      const role = getUserRole();
+      setCallRole(role);
+      setStatus(role === "doctor" ? "Your consultation room is ready." : "Choose a doctor to check your appointment.");
+
+      if (role === "doctor") {
+        getMyDoctorProfile()
+          .then((profile) => {
+            const ownDoctor = profile ? [profile] : [];
+            setDoctors(ownDoctor);
+            setSelectedDoctorId(profile?._id || "");
+            if (!profile) setError("Your doctor profile could not be loaded.");
+          })
+          .catch(() => setError("Your doctor profile could not be loaded."));
+        return;
+      }
+
       getDoctors()
-        .then(async (items) => {
+        .then((items) => {
           const list = Array.isArray(items) ? items : [];
           const doctorFromUrl = new URLSearchParams(window.location.search).get("doctor");
-          let initialDoctor = list.some((doctor) => doctor._id === doctorFromUrl)
+          const initialDoctor = list.some((doctor) => doctor._id === doctorFromUrl)
             ? doctorFromUrl
-            : "";
-
-          if (!initialDoctor && getUserRole() === "doctor") {
-            try {
-              const profile = await getMyDoctorProfile();
-              initialDoctor = profile?._id || "";
-            } catch {
-              initialDoctor = "";
-            }
-          }
-
-          if (!initialDoctor) {
-            initialDoctor = list[0]?._id || "";
-          }
-
+            : list[0]?._id || "";
           setDoctors(list);
           setSelectedDoctorId(initialDoctor);
         })
@@ -269,7 +262,7 @@ export default function VideoCallPage() {
     return () => clearInterval(interval);
   }, [joined, refreshCallAccess]);
 
-  const setupSocket = useCallback(() => {
+  const setupSocket = useCallback((appointmentId) => {
     const socketUrl = getSocketUrl();
 
     if (!socketUrl) {
@@ -283,7 +276,7 @@ export default function VideoCallPage() {
       setError("");
       setStatus("Waiting for the other participant to join...");
       socket.emit("joinVideoRoom", {
-        roomId,
+        roomId: `appointment:${appointmentId}`,
         user: {
           name: getUserName(),
           role: callRole,
@@ -381,7 +374,7 @@ export default function VideoCallPage() {
     socket.on("connect_error", (err) => {
       setError(err?.message ? `Could not connect to the video server: ${err.message}` : "Could not connect to the video server.");
     });
-  }, [addPendingIceCandidates, callRole, closePeer, createPeer, roomId]);
+  }, [addPendingIceCandidates, callRole, closePeer, createPeer]);
 
   const startCall = async () => {
     if (!selectedDoctorId) {
@@ -392,7 +385,7 @@ export default function VideoCallPage() {
     try {
       setConnecting(true);
       setError("");
-      setStatus("Checking your booked appointment slot...");
+      setStatus("Checking today's appointment...");
 
       const access = await refreshCallAccess();
       if (!access?.allowed) {
@@ -419,7 +412,7 @@ export default function VideoCallPage() {
       setJoined(true);
       setMicOn(true);
       setCameraOn(true);
-      setupSocket();
+      setupSocket(access.appointment?._id);
     } catch (err) {
       setError(getMediaErrorMessage(err));
       cleanupCall();
@@ -453,8 +446,7 @@ export default function VideoCallPage() {
   const copyInviteLink = async () => {
     if (!selectedDoctorId || typeof window === "undefined") return;
 
-    const inviteRole = callRole === "doctor" ? "patient" : "doctor";
-    const url = `${window.location.origin}/video-call?doctor=${selectedDoctorId}&role=${inviteRole}`;
+    const url = `${window.location.origin}/video-call?doctor=${selectedDoctorId}`;
 
     try {
       await navigator.clipboard.writeText(url);
@@ -468,20 +460,27 @@ export default function VideoCallPage() {
     <div className="video-call-page">
       <section className="video-call-header">
         <div>
-          <h1>Video Call</h1>
-          <p>{selectedDoctor ? `Connect with ${selectedDoctor.name}` : "Select a doctor to start a secure call"}</p>
+          <h1>{callRole === "doctor" ? "Doctor video consultation" : "Video Call"}</h1>
+          <p>{callRole === "doctor"
+            ? `Your consultation room${callAccess?.patient ? ` · ${callAccess.patient.name}` : ""}`
+            : selectedDoctor ? `Connect with ${selectedDoctor.name}` : "Select a doctor to start a secure call"}</p>
           <span className="video-room-meta">
-            Joining as {callRole} {participantCount ? `- ${participantCount} participant${participantCount > 1 ? "s" : ""} online` : ""}
+            {callRole === "doctor" ? "Doctor consultation" : "Patient consultation"} {participantCount ? `- ${participantCount} participants online` : ""}
           </span>
         </div>
 
-        <select
+        {callRole === "doctor" ? (
+          <div className="video-doctor-badge">
+            <span>Doctor</span>
+            <strong>{selectedDoctor?.name || "Your doctor profile"}</strong>
+          </div>
+        ) : <select
           value={selectedDoctorId}
           onChange={(event) => {
             setSelectedDoctorId(event.target.value);
             setCallAccess(null);
             setError("");
-            setStatus("Checking appointment slot...");
+            setStatus("Checking your appointment...");
           }}
           disabled={joined}
           aria-label="Select doctor for video call"
@@ -492,14 +491,15 @@ export default function VideoCallPage() {
               {doctor.name} - {doctor.specialization}
             </option>
           ))}
-        </select>
+        </select>}
       </section>
 
       {error && <div className="video-call-alert">{error}</div>}
 
       {callAccess?.window && (
         <div className={`video-call-slot ${callAccess.allowed ? "is-open" : ""}`}>
-          Booked slot: {callAccess.window.start} - {callAccess.window.end}
+          {callRole === "doctor" ? `Consultation with ${callAccess.patient?.name || "patient"}: ` : "Booked appointment: "}
+          {callAccess.window.start} - {callAccess.window.end}
           {callAccess.allowed ? " | Call is open now" : " | Call opens only in this time window"}
         </div>
       )}
@@ -509,8 +509,8 @@ export default function VideoCallPage() {
           <video ref={remoteVideoRef} autoPlay playsInline />
           {!remoteConnected && (
             <div className="video-placeholder">
-              <strong>{selectedDoctor?.name || "Doctor"}</strong>
-              <span>{joined ? "Waiting to join..." : "Remote video"}</span>
+              <strong>{callRole === "doctor" ? callAccess?.patient?.name || "Patient" : selectedDoctor?.name || "Doctor"}</strong>
+              <span>{joined ? (callRole === "doctor" ? "Waiting for patient..." : "Waiting for doctor...") : "Remote video"}</span>
             </div>
           )}
         </div>
@@ -531,7 +531,7 @@ export default function VideoCallPage() {
 
         <div>
           <button onClick={copyInviteLink} disabled={!selectedDoctorId}>
-            Copy Call Link
+            {callRole === "doctor" ? "Copy patient call link" : "Copy doctor call link"}
           </button>
 
           {!joined ? (
@@ -540,7 +540,7 @@ export default function VideoCallPage() {
               onClick={startCall}
               disabled={connecting || checkingAccess || !selectedDoctorId || callAccess?.allowed === false}
             >
-              {connecting ? "Starting..." : checkingAccess ? "Checking slot..." : "Start Video Call"}
+              {connecting ? "Starting..." : checkingAccess ? "Checking appointment..." : callRole === "doctor" ? "Start patient call" : "Start Video Call"}
             </button>
           ) : (
             <>

@@ -9,14 +9,12 @@ This file groups MediCare features by user role and product area.
 - Appointment booking
 - AI symptom checker
 - AI prescription analyzer
-- Health EMI eligibility prediction
 - Voice-based rural assistant with speech input and spoken guidance
 - Health dashboard
 - Vitals tracking
 - Medical ID
 - Emergency contacts
 - Blood donor search
-- Family members
 - Vaccination tracker
 - Care plans
 - Medicine reminders
@@ -85,24 +83,8 @@ This file groups MediCare features by user role and product area.
 
 - Health-only symptom checker
 - AI prescription analysis with OCR and medication safety review
-- Health EMI scoring and repayment plan suggestions
 - Voice assistant backed by health-only symptom guidance
 - Diagnosis suggestion support inside doctor portal
-- Advanced Care roadmap page
-
-## Advanced Care Roadmap
-
-The Advanced Care page documents product-level enhancements:
-
-- AI Symptom Checker
-- Emergency One-Tap Health Share
-- AI Prescription Analyzer (live)
-- Family Health Dashboard
-- Health EMI Eligibility Predictor (live)
-- Doctor Availability Prediction
-- Voice-Based Rural Assistant (live)
-- Medicine Reminder + Adherence
-
 ## Realtime Features
 
 - Chat

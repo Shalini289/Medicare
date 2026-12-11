@@ -2,7 +2,7 @@ import"../styles/testimonials.css";
 const TESTIMONIALS = [
   { name: "Meera Sharma", city: "Mumbai",    text: "Booking was so easy and the doctor was incredibly kind. I felt genuinely cared for.",   color: "rose" },
   { name: "Rohan Verma",  city: "Delhi",     text: "The lab test at home service is a game-changer. Results were ready the next morning!",  color: "mint" },
-  { name: "Anjali Patel", city: "Bangalore", text: "I love how I can manage my entire family's health from one place. Highly recommended.", color: "lavender" },
+  { name: "Anjali Patel", city: "Bangalore", text: "I can manage my health records in one place. Highly recommended.", color: "lavender" },
 ];
 
 export default function Testimonials() {

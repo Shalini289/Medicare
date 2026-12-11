@@ -45,7 +45,6 @@ app.use("/api/pharmacy", require("./routes/pharmacy"));
 app.use("/api/blood-donors", require("./routes/bloodDonors"));
 app.use("/api/payment", require("./routes/payment"));
 app.use("/api/ai", require("./routes/ai"));
-app.use("/api/health-emi", require("./routes/healthEmi"));
 app.use("/api/review", require("./routes/review"));
 app.use("/api/chat", require("./routes/chat"));
 app.use("/api/hospital", require("./routes/hospital"));

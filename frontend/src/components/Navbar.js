@@ -21,8 +21,7 @@ const navGroups = [
       { label: "Find by Location", href: "/find-care" },
       { label: "Lab Tests", href: "/lab-tests" },
       { label: "Hospital Beds", href: "/hospital" },
-      { label: "Health EMI", href: "/health-emi" },
-      { label: "Voice Assistant", href: "/voice-assistant" },
+      { label: "हिंदी स्वास्थ्य सहायता", href: "/voice-assistant" },
       { label: "Symptom Checker", href: "/symptoms" },
       { label: "Video Call", href: "/video-call" },
     ],
@@ -30,8 +29,6 @@ const navGroups = [
   {
     label: "Health",
     items: [
-      { label: "Health Summary", href: "/health" },
-      { label: "Advanced Care", href: "/advanced-care" },
       { label: "Vitals", href: "/vitals" },
       { label: "Medical History", href: "/medical-id" },
       { label: "Emergency Contacts", href: "/emergency-contacts" },
@@ -41,7 +38,6 @@ const navGroups = [
       { label: "Reminders", href: "/reminders" },
       { label: "Prescriptions", href: "/prescriptions" },
       { label: "Prescription Analyzer", href: "/prescription-analyzer" },
-      { label: "Family", href: "/family" },
     ],
   },
   {
@@ -158,7 +154,6 @@ export default function Navbar() {
       { label: "Doctor Portal", href: "/doctor" },
       { label: "Chat", href: "/chat" },
       { label: "Video Call", href: "/video-call" },
-      { label: "Notifications", href: "/notifications" },
       { label: "Profile", href: "/profile" },
       { label: "Security", href: "/security" },
     ],
@@ -237,7 +232,7 @@ export default function Navbar() {
       </ul>
 
       <div className="nav-right">
-        {loggedIn && <NotificationBell />}
+        {loggedIn && role !== "doctor" && <NotificationBell />}
 
         {loggedIn ? (
           <button className="btn-primary nav-auth" onClick={handleLogout}>

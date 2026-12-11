@@ -1,8 +1,10 @@
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
+const DoctorPatient = require("../models/DoctorPatient");
 const Notification = require("../models/Notification");
 const mongoose = require("mongoose");
 const User = require("../models/User");
+const { normalizePhone, validatePhone } = require("../utils/phoneValidation");
 
 const AVERAGE_CONSULT_MINUTES = 15;
 const APP_TIME_ZONE = process.env.APP_TIME_ZONE || "Asia/Kolkata";
@@ -94,6 +96,9 @@ const bookAppointment = async (req, res) => {
     if (!req.user && (!guest?.name?.trim() || !guest?.email?.trim() || !guest?.phone?.trim() || !diseaseSummary?.trim())) {
       return res.status(400).json({ msg: "Name, email, phone, and disease summary are required" });
     }
+    const guestPhone = req.user ? "" : normalizePhone(guest.phone);
+    const phoneError = req.user ? "" : validatePhone(guestPhone, "Phone", { required: true });
+    if (phoneError) return res.status(400).json({ msg: phoneError });
     if (!req.user && !/^[^\s@]*\d[^\s@]*@gmail\.com$/i.test(guest.email.trim())) {
       return res.status(400).json({ msg: "Use a Gmail address with at least one digit before @gmail.com" });
     }
@@ -104,17 +109,28 @@ const bookAppointment = async (req, res) => {
       time: undefined,
       patient: req.user?.id,
       user: req.user?.id,
-      guest: req.user ? undefined : { name: guest.name.trim(), email: guest.email.trim().toLowerCase(), phone: guest.phone.trim() },
+      guest: req.user ? undefined : { name: guest.name.trim(), email: guest.email.trim().toLowerCase(), phone: guestPhone },
       diseaseSummary: diseaseSummary?.trim() || "",
       approvalStatus: "pending",
     });
 
-    if (req.user) await Notification.create({
-      user: req.user.id,
-      title: "Appointment request received",
-      message: `Your appointment request for ${date} was sent to the doctor. The doctor will confirm the time.`,
-      type: "appointment",
-    });
+    if (req.user) {
+      try {
+        await DoctorPatient.updateOne(
+          { doctor, patient: req.user.id },
+          { $setOnInsert: { doctor, patient: req.user.id } },
+          { upsert: true }
+        );
+      } catch (linkError) {
+        if (linkError.code !== 11000) throw linkError;
+      }
+      await Notification.create({
+        user: req.user.id,
+        title: "Appointment request received",
+        message: `Your appointment request for ${date} was sent to the doctor. The doctor will confirm the time.`,
+        type: "appointment",
+      });
+    }
 
     res.json(appointment);
   } catch (err) {

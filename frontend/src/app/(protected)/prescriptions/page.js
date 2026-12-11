@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaFilePrescription, FaPrint } from "react-icons/fa";
 import { getPrescriptions } from "@/services/prescriptionService";
@@ -63,8 +62,7 @@ export default function PrescriptionsPage() {
         <div className="prescription-info-panel">
           <FaFilePrescription aria-hidden="true" />
           <h2>Prescriptions are created by doctors</h2>
-          <p>Patients can view, print, and order medicines from prescriptions. New prescriptions are issued from the Doctor Portal after consultation.</p>
-          <Link href="/doctor">Doctor Portal</Link>
+          <p>View, print, and order medicines from your prescriptions. Your doctor will add a prescription after your consultation.</p>
         </div>
 
         <div className="prescription-panel">

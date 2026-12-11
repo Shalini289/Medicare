@@ -6,16 +6,12 @@ import "../styles/footer.css";
 import "../styles/card.css";
 import "../styles/booking.css";
 import "../styles/notification.css";
-import "../styles/health.css";
 import "../styles/hospital.css";
-import "../styles/family.css";
 import "../styles/admin.css";
 import "../styles/pathology.css";
 import "../styles/hospitalPortal.css";
 import "../styles/findCare.css";
-import "../styles/advancedCare.css";
 import "../styles/prescriptionAnalyzer.css";
-import "../styles/healthEmi.css";
 import "../styles/voiceAssistant.css";
 
 import AppShell from "../components/AppShell";
@@ -26,7 +22,7 @@ export const metadata = {
     template: "%s | MediCare",
   },
   description:
-    "Book appointments with top-rated doctors, manage your family's health, and get expert care.",
+    "Book appointments with top-rated doctors, manage health records, and get expert care.",
   keywords: ["healthcare", "doctors", "appointments", "pharmacy", "India"],
   authors: [{ name: "MediCare" }],
 };

@@ -62,7 +62,6 @@ frontend/src/
 | Admin | `app/(protected)/admin` | `routes/admin.js`, `controllers/adminController.js` |
 | Health Records | `app/(protected)/medical-id`, `vitals`, `vaccinations`, `care-plans`, `reminders` | related health controllers and models |
 | Realtime Chat | `app/(protected)/chat` | `routes/chat.js`, `controllers/chatController.js`, Socket.io in `server.js` |
-| Advanced Care | `app/(protected)/advanced-care` | Uses existing modules and documents roadmap features |
 
 ## Naming Rules
 
@@ -78,7 +77,7 @@ frontend/src/
 
 | Role | Main UI | Backend Access |
 | --- | --- | --- |
-| Patient/User | `/dashboard`, `/health`, `/booking` | Protected user routes |
+| Patient/User | `/dashboard`, `/booking` | Protected user routes |
 | Admin | `/admin` | `protect, admin` |
 | Doctor | `/doctor` | `protect, doctorOnly` |
 | Pharmacy | `/pharmacy` | `protect, pharmacyStaff` |

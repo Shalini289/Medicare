@@ -25,9 +25,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 | Blood Donors | `/api/blood-donors` | Donor search and donor profile |
 | Payment | `/api/payment` | Razorpay order and verification |
 | AI | `/api/ai` | Symptom checker |
-| Health EMI | `/api/health-emi` | EMI eligibility scoring and repayment options |
 | Reviews | `/api/review` | Doctor reviews |
-| Family | `/api/family` | Family member management |
 | Chat | `/api/chat` | Chat threads and messages |
 | Hospital | `/api/hospital` | Public hospitals and hospital portal |
 | Admin | `/api/admin` | Admin analytics and CRUD modules |
@@ -78,12 +76,6 @@ Prescription analysis upload:
 POST /api/prescriptions/analyze
 Content-Type: multipart/form-data
 field: file
-```
-
-Health EMI prediction:
-
-```text
-POST /api/health-emi/predict
 ```
 
 Voice assistant health guidance uses:

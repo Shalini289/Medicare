@@ -13,7 +13,7 @@ const workspaceFooterLinks = {
     heading: "Doctor",
     items: [
       ["Doctor Portal", "/doctor"], ["Chat", "/chat"],
-      ["Video Call", "/video-call"], ["Notifications", "/notifications"],
+      ["Video Call", "/video-call"],
       ["Profile", "/profile"], ["Security", "/security"],
     ],
   },
@@ -77,7 +77,6 @@ export default function Footer() {
                   <h4>Account</h4>
                   <Link href="/profile">Profile</Link>
                   <Link href="/orders">Orders</Link>
-                  <Link href="/family">Family</Link>
                 </div>
 
                 <div>

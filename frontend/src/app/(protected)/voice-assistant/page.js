@@ -14,32 +14,26 @@ import { checkSymptoms } from "@/services/aiService";
 import { cleanApiErrorMessage } from "@/utils/api";
 import "@/styles/voiceAssistant.css";
 
-const languages = [
-  { label: "English", speech: "en-IN", prompt: "Answer in simple English." },
-  { label: "Hindi", speech: "hi-IN", prompt: "Answer in simple Hindi written in easy Hindi or Hinglish." },
-  { label: "Marathi", speech: "mr-IN", prompt: "Answer in simple Marathi if possible, otherwise simple English." },
-  { label: "Tamil", speech: "ta-IN", prompt: "Answer in simple Tamil if possible, otherwise simple English." },
-  { label: "Telugu", speech: "te-IN", prompt: "Answer in simple Telugu if possible, otherwise simple English." },
-];
+const language = { label: "हिंदी", speech: "hi-IN" };
 
 const quickActions = [
   {
-    label: "Book doctor",
+    label: "डॉक्टर बुक करें",
     href: "/doctors",
     icon: FaCalendarCheck,
-    phrases: ["doctor", "appointment", "book", "consult"],
+    phrases: ["doctor", "appointment", "book", "consult", "डॉक्टर", "अपॉइंटमेंट", "मुलाकात", "बुक"],
   },
   {
-    label: "Find hospital",
+    label: "अस्पताल खोजें",
     href: "/find-care",
     icon: FaHospital,
-    phrases: ["hospital", "near me", "location", "bed"],
+    phrases: ["hospital", "near me", "location", "bed", "अस्पताल", "हॉस्पिटल", "नज़दीक", "पास में"],
   },
   {
-    label: "Read prescription",
+    label: "दवा की पर्ची पढ़ें",
     href: "/prescription-analyzer",
     icon: FaPrescriptionBottleAlt,
-    phrases: ["prescription", "medicine", "tablet", "dose"],
+    phrases: ["prescription", "medicine", "tablet", "dose", "पर्ची", "दवा", "गोली"],
   },
 ];
 
@@ -49,11 +43,12 @@ const getSpeechRecognition = () => {
 };
 
 const buildSpokenSummary = (result) => {
+  const urgencyLabels = { high: "जल्दी चिकित्सा सहायता लें", routine: "सामान्य सलाह", low: "कम ज़रूरी", not_applicable: "स्वास्थ्य से जुड़ा सवाल पूछें" };
   const parts = [
     result?.summary,
-    result?.urgency ? `Urgency level is ${result.urgency}.` : "",
-    result?.advice?.length ? `Advice: ${result.advice.slice(0, 2).join(" ")}` : "",
-    result?.nextSteps?.length ? `Next step: ${result.nextSteps[0]}` : "",
+    result?.urgency ? `ज़रूरत: ${urgencyLabels[result.urgency] || result.urgency}.` : "",
+    result?.advice?.length ? `सलाह: ${result.advice.slice(0, 2).join(" ")}` : "",
+    result?.nextSteps?.length ? `अगला कदम: ${result.nextSteps[0]}` : "",
   ];
 
   return parts.filter(Boolean).join(" ");
@@ -62,7 +57,6 @@ const buildSpokenSummary = (result) => {
 export default function VoiceAssistantPage() {
   const router = useRouter();
   const recognitionRef = useRef(null);
-  const [language, setLanguage] = useState(languages[0]);
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [result, setResult] = useState(null);
@@ -80,7 +74,7 @@ export default function VoiceAssistantPage() {
     const SpeechRecognition = getSpeechRecognition();
 
     if (!SpeechRecognition) {
-      setError("Voice recognition is not supported in this browser. You can type your request instead.");
+      setError("इस ब्राउज़र में आवाज़ पहचानने की सुविधा उपलब्ध नहीं है। आप अपना सवाल लिख सकते हैं।");
       return;
     }
 
@@ -101,7 +95,7 @@ export default function VoiceAssistantPage() {
     };
 
     recognition.onerror = () => {
-      setError("Could not capture voice clearly. Try again or type your request.");
+      setError("आवाज़ साफ़ नहीं सुनाई दी। फिर कोशिश करें या अपना सवाल लिखें।");
       setListening(false);
     };
 
@@ -117,7 +111,7 @@ export default function VoiceAssistantPage() {
 
   const speak = (message) => {
     if (typeof window === "undefined" || !window.speechSynthesis) {
-      setError("Text-to-speech is not supported in this browser.");
+      setError("इस ब्राउज़र में आवाज़ में जवाब सुनाने की सुविधा उपलब्ध नहीं है।");
       return;
     }
 
@@ -130,7 +124,7 @@ export default function VoiceAssistantPage() {
 
   const analyzeVoiceRequest = async () => {
     if (!text.trim()) {
-      setError("Speak or type a health question first.");
+      setError("पहले स्वास्थ्य से जुड़ा सवाल बोलें या लिखें।");
       return;
     }
 
@@ -139,7 +133,7 @@ export default function VoiceAssistantPage() {
     setResult(null);
 
     try {
-      const response = await checkSymptoms(`${language.prompt}\nVoice request: ${text}`);
+      const response = await checkSymptoms(text, "hi");
       const nextResult = {
         conditions: response?.conditions || [],
         urgency: response?.urgency || "routine",
@@ -151,64 +145,53 @@ export default function VoiceAssistantPage() {
       setResult(nextResult);
       speak(buildSpokenSummary(nextResult));
     } catch (err) {
-      setError(cleanApiErrorMessage(err.message) || "Could not process voice request");
+      const message = cleanApiErrorMessage(err.message);
+      setError(err.status === 401
+        ? "कृपया पहले लॉग इन करें।"
+        : /[\u0900-\u097F]/.test(message)
+          ? message
+          : "अभी जवाब नहीं मिल सका। इंटरनेट जांचें और फिर कोशिश करें।");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="voice-assistant-page">
+    <main className="voice-assistant-page" lang="hi">
       <section className="voice-hero">
         <div>
-          <span className="eyebrow">Voice-first healthcare access</span>
-          <h1>Voice-Based Rural Assistant</h1>
+          <span className="eyebrow">ग्रामीण क्षेत्रों के लिए</span>
+          <h1>आवाज़ से स्वास्थ्य सहायता</h1>
           <p>
-            Speak symptoms or care needs in a familiar language, get simple health guidance,
-            and jump quickly to doctors, hospitals, prescriptions, or emergency workflows.
+            अपनी भाषा में लक्षण बताएं या लिखें। आसान स्वास्थ्य सलाह पाएं और डॉक्टर, अस्पताल या दवा की पर्ची से जुड़ी मदद जल्दी खोजें।
           </p>
         </div>
 
         <div className={`voice-status-card ${listening ? "is-listening" : ""}`}>
           {listening ? <FaMicrophone aria-hidden="true" /> : <FaMicrophoneSlash aria-hidden="true" />}
-          <strong>{listening ? "Listening" : "Ready"}</strong>
-          <span>{language.label} voice mode</span>
+          <strong>{listening ? "सुन रहे हैं" : "तैयार"}</strong>
+          <span>{language.label} में सहायता</span>
         </div>
       </section>
 
       <section className="voice-layout">
         <div className="voice-control-panel">
-          <label>
-            Language
-            <select
-              value={language.speech}
-              onChange={(event) => {
-                const selected = languages.find((item) => item.speech === event.target.value);
-                setLanguage(selected || languages[0]);
-              }}
-            >
-              {languages.map((item) => (
-                <option key={item.speech} value={item.speech}>{item.label}</option>
-              ))}
-            </select>
-          </label>
-
           <div className="voice-button-row">
             <button onClick={listening ? stopListening : startListening} type="button">
               {listening ? <FaMicrophoneSlash aria-hidden="true" /> : <FaMicrophone aria-hidden="true" />}
-              {listening ? "Stop" : "Start voice"}
+              {listening ? "सुनना बंद करें" : "बोलकर बताएं"}
             </button>
-            <button onClick={() => speak(text || "Please speak or type your health question.")} type="button">
+            <button onClick={() => speak(text || "कृपया स्वास्थ्य से जुड़ा सवाल बोलें या लिखें।")} type="button">
               <FaVolumeUp aria-hidden="true" />
-              Read text
+              लिखे जवाब को सुनें
             </button>
           </div>
 
           <label>
-            Spoken or typed request
+            अपना सवाल बोलें या लिखें
             <textarea
               onChange={(event) => setText(event.target.value)}
-              placeholder="Example: mujhe 2 din se fever aur cough hai"
+              placeholder="उदाहरण: मुझे दो दिन से बुखार और खांसी है"
               value={text}
             />
           </label>
@@ -216,12 +199,12 @@ export default function VoiceAssistantPage() {
           {error && <p className="form-error">{error}</p>}
 
           <button className="voice-primary-action" disabled={loading} onClick={analyzeVoiceRequest} type="button">
-            {loading ? "Processing..." : "Get health guidance"}
+            {loading ? "जवाब तैयार हो रहा है..." : "स्वास्थ्य सलाह पाएं"}
           </button>
 
           {suggestedAction && (
             <button className="voice-suggested-action" onClick={() => router.push(suggestedAction.href)} type="button">
-              Open {suggestedAction.label}
+              {suggestedAction.label} खोलें
             </button>
           )}
         </div>
@@ -230,29 +213,29 @@ export default function VoiceAssistantPage() {
           {!result ? (
             <div className="voice-empty-state">
               <FaMicrophone aria-hidden="true" />
-              <h2>Ask by voice</h2>
-              <p>Use simple words for symptoms, medicine doubts, appointment needs, hospital search, or prescription help.</p>
+              <h2>बोलकर पूछें</h2>
+              <p>लक्षण, दवा, डॉक्टर से मिलने, अस्पताल खोजने या पर्ची के बारे में आसान शब्दों में पूछें।</p>
             </div>
           ) : (
             <>
               <section className={`voice-guidance-card urgency-${result.urgency}`}>
                 <div>
-                  <span>Urgency</span>
-                  <strong>{result.urgency}</strong>
+                  <span>कितनी जल्दी मदद लें</span>
+                  <strong>{({ high: "तुरंत", routine: "सामान्य", low: "कम", not_applicable: "लागू नहीं" })[result.urgency] || result.urgency}</strong>
                 </div>
-                <p>{result.summary || "Health guidance generated from your voice request."}</p>
+                <p>{result.summary || "आपके सवाल के आधार पर स्वास्थ्य सलाह।"}</p>
               </section>
 
               <section className="voice-info-grid">
-                <InfoList items={result.conditions} title="Possible care direction" />
-                <InfoList items={result.advice} title="Advice" />
-                <InfoList items={result.nextSteps} title="Next steps" />
+                <InfoList items={result.conditions} title="संभावित देखभाल" />
+                <InfoList items={result.advice} title="सलाह" />
+                <InfoList items={result.nextSteps} title="आगे क्या करें" />
               </section>
             </>
           )}
 
           <section className="voice-quick-actions">
-            <h2>Quick actions</h2>
+            <h2>जल्दी करें</h2>
             <div>
               {quickActions.map((action) => {
                 const Icon = action.icon;
@@ -272,7 +255,7 @@ export default function VoiceAssistantPage() {
 }
 
 function InfoList({ items = [], title }) {
-  const visibleItems = items.length ? items : ["No specific item was detected. Ask a doctor for persistent or severe symptoms."];
+  const visibleItems = items.length ? items : ["कोई खास जानकारी नहीं मिली। लक्षण बने रहें या गंभीर हों तो डॉक्टर से सलाह लें।"];
 
   return (
     <article className="voice-info-list">
