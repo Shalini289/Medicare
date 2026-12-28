@@ -13,6 +13,7 @@ import "../styles/hospitalPortal.css";
 import "../styles/findCare.css";
 import "../styles/prescriptionAnalyzer.css";
 import "../styles/voiceAssistant.css";
+import "../styles/responsive.css";
 
 import AppShell from "../components/AppShell";
 

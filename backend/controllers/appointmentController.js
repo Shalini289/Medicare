@@ -1,6 +1,5 @@
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
-const DoctorPatient = require("../models/DoctorPatient");
 const Notification = require("../models/Notification");
 const mongoose = require("mongoose");
 const User = require("../models/User");
@@ -81,7 +80,7 @@ const bookAppointment = async (req, res) => {
 
     const today = getToday();
 
-    if (date < today) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) {
       return res.status(400).json({ msg: "Please choose today or a future date" });
     }
 
@@ -115,15 +114,6 @@ const bookAppointment = async (req, res) => {
     });
 
     if (req.user) {
-      try {
-        await DoctorPatient.updateOne(
-          { doctor, patient: req.user.id },
-          { $setOnInsert: { doctor, patient: req.user.id } },
-          { upsert: true }
-        );
-      } catch (linkError) {
-        if (linkError.code !== 11000) throw linkError;
-      }
       await Notification.create({
         user: req.user.id,
         title: "Appointment request received",

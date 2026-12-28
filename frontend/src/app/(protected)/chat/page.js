@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { getChatThreads, getMessages, sendChatMessage } from "@/services/chatService";
-import { getCurrentUser } from "@/utils/auth";
+import { getCurrentUser, getToken } from "@/utils/auth";
 import "@/styles/chat.css";
 
 const getSocketUrl = () => {
@@ -63,10 +63,13 @@ export default function ChatPage() {
           const threadFromUrl = new URLSearchParams(window.location.search).get(user?.role === "doctor" ? "patient" : "doctor");
           const initialThread = list.some((thread) => thread._id === threadFromUrl)
             ? threadFromUrl
-            : list[0]?._id || "";
+            : threadFromUrl ? "" : list[0]?._id || "";
 
           setThreads(list);
           setSelectedThreadId(initialThread);
+          if (threadFromUrl && !initialThread) {
+            setError("This conversation is unavailable because there is no eligible booking.");
+          }
         })
         .catch(() => {
           setThreads([]);
@@ -120,7 +123,9 @@ export default function ChatPage() {
       return undefined;
     }
 
-    const socket = io(socketUrl, { transports: ["websocket", "polling"] });
+    const token = getToken();
+    if (!token) return undefined;
+    const socket = io(socketUrl, { transports: ["websocket", "polling"], auth: { token } });
     socketRef.current = socket;
 
     socket.on("receiveMessage", (msg) => {
@@ -183,14 +188,14 @@ export default function ChatPage() {
       <aside className="chat-sidebar">
         <div className="chat-sidebar-head">
           <h2>{isDoctor ? "Patient Messages" : "Messages"}</h2>
-          <span>{threads.length} {isDoctor ? "patients" : "doctors"}</span>
+            <span>{threads.length} {isDoctor ? "patients with bookings" : "booked doctors"}</span>
         </div>
 
         <div className="doctor-thread-list">
           {loadingThreads ? (
             <p className="chat-empty">Loading conversations...</p>
           ) : threads.length === 0 ? (
-            <p className="chat-empty">{isDoctor ? "No patient conversations yet." : "No doctors available."}</p>
+            <p className="chat-empty">{isDoctor ? "No patients with eligible bookings yet." : "No booked doctors yet. Doctors appear here after you book an appointment."}</p>
           ) : (
             threads.map((thread) => (
               <button
@@ -211,7 +216,7 @@ export default function ChatPage() {
         <div className="chat-header">
           <div>
             <h3>{selectedThread?.name || (isDoctor ? "Select a patient" : "Select a doctor")}</h3>
-            <p>{selectedThread?.subtitle || (isDoctor ? "Choose a patient to reply" : "Choose a doctor to start chatting")}</p>
+            <p>{selectedThread?.subtitle || (isDoctor ? "Choose a patient to reply" : "Select a doctor linked to your care")}</p>
           </div>
           <span className="chat-status">{selectedThread ? (isDoctor ? "Patient thread" : "Doctor thread") : "Waiting"}</span>
         </div>

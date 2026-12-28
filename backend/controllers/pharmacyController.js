@@ -2,7 +2,7 @@ const Medicine = require("../models/Medicine");
 const Order = require("../models/Order");
 const User = require("../models/User");
 const Notification = require("../models/Notification");
-const demoMedicines = require("../data/medicines");
+const PaymentIntent = require("../models/PaymentIntent");
 
 const getExpiryStatus = (expiryDate) => {
   if (!expiryDate) return "unknown";
@@ -28,38 +28,12 @@ const enrichMedicine = (medicine) => {
   };
 };
 
-const seedDemoMedicinesIfEmpty = async () => {
-  const count = await Medicine.countDocuments();
-
-  if (count > 0) {
-    return;
-  }
-
-  await Medicine.bulkWrite(
-    demoMedicines.map((medicine) => ({
-      updateOne: {
-        filter: {
-          barcode: medicine.barcode,
-        },
-        update: {
-          $set: medicine,
-        },
-        upsert: true,
-      },
-    }))
-  );
-};
-
 const getMedicines = async (req, res) => {
-  await seedDemoMedicinesIfEmpty();
-
   const medicines = await Medicine.find().sort({ name: 1 });
   res.json(medicines.map(enrichMedicine));
 };
 
 const getPharmacyAlerts = async (req, res) => {
-  await seedDemoMedicinesIfEmpty();
-
   const medicines = await Medicine.find().sort({ expiryDate: 1, stock: 1 });
   const enriched = medicines.map(enrichMedicine);
 
@@ -177,7 +151,15 @@ const deleteMedicine = async (req, res) => {
 };
 
 const placeOrder = async (req, res) => {
-  const { items } = req.body;
+  if (typeof req.body.paymentId !== "string" || !req.body.paymentId || typeof req.body.gatewayOrderId !== "string" || !req.body.gatewayOrderId) {
+    return res.status(400).json({ msg: "A verified payment is required" });
+  }
+  const intent = await PaymentIntent.findOneAndUpdate(
+    { user: req.user.id, paymentId: req.body.paymentId || "", consumed: false, gatewayOrderId: req.body.gatewayOrderId || "" },
+    { consumed: true }, { new: true }
+  );
+  if (!intent || !intent.paymentId) return res.status(400).json({ msg: "A verified payment is required" });
+  const items = intent.items;
 
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ msg: "Order items are required" });
@@ -186,40 +168,36 @@ const placeOrder = async (req, res) => {
   const customer = await User.findById(req.user.id).select("name");
   if (!customer) return res.status(404).json({ msg: "Patient account not found" });
 
-  let total = 0;
-
-  for (let item of items) {
-    const quantity = Number(item.quantity || 0);
-
-    if (!quantity || quantity <= 0) {
-      return res.status(400).json({ msg: "Order quantity must be greater than 0" });
+  const total = intent.amount / 100;
+  const reserved = [];
+  let order;
+  try {
+    let currentAmount = 0;
+    for (const item of items) {
+      const med = await Medicine.findOneAndUpdate({
+        _id: item.medicine, stock: { $gte: item.quantity },
+        $or: [{ expiryDate: null }, { expiryDate: { $gte: new Date() } }],
+      }, { $inc: { stock: -item.quantity } }, { new: true });
+      if (!med) throw new Error("A paid item is no longer available. Contact support for a refund.");
+      reserved.push({ med, quantity: item.quantity });
+      currentAmount += Math.round(Number(med.price) * 100) * item.quantity;
     }
+    if (currentAmount !== intent.amount) throw new Error("The price changed. Contact support for a refund.");
+    order = await Order.create({ user: req.user.id, customerName: customer.name || "", items,
+      total, paymentId: intent.paymentId, status: "paid" });
+  } catch (err) {
+    await Promise.all(reserved.map(({ med, quantity }) => Medicine.updateOne({ _id: med._id }, { $inc: { stock: quantity } })));
+    await PaymentIntent.updateOne({ _id: intent._id }, { consumed: false });
+    return res.status(409).json({ msg: err.message || "Order could not be fulfilled. Contact support." });
+  }
 
-    const med = await Medicine.findById(item.medicine);
-
-    if (!med) {
-      return res.status(404).json({ msg: "Medicine not found" });
-    }
-
-    if (med.stock < quantity) {
-      return res.status(400).json({ msg: `${med.name} is out of stock` });
-    }
-
-    if (getExpiryStatus(med.expiryDate) === "expired") {
-      return res.status(400).json({ msg: `${med.name} is expired and cannot be ordered` });
-    }
-
-    total += med.price * quantity;
-
-    med.stock -= quantity;
-    await med.save();
-
+  for (const { med } of reserved) {
     if (med.stock <= Number(med.reorderLevel || 0)) {
       await Notification.create({
         title: "Low medicine stock",
         message: `${med.name} stock is ${med.stock}. Reorder level is ${med.reorderLevel || 0}.`,
         type: "pharmacy",
-      });
+      }).catch(() => {});
 
       req.app.get("io")?.emit("notification", {
         title: "Low medicine stock",
@@ -229,20 +207,12 @@ const placeOrder = async (req, res) => {
     }
   }
 
-  const order = await Order.create({
-    user: req.user.id,
-    customerName: customer.name || req.user.name || "",
-    items,
-    total,
-    paymentId: req.body.paymentId || null
-  });
-
   await Notification.create({
     user: req.user.id,
     title: "Order placed",
     message: `Pharmacy order placed for Rs ${total}`,
     type: "order",
-  });
+  }).catch(() => {});
 
   res.json(order);
 };

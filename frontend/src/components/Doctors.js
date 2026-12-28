@@ -1,49 +1,42 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { getDoctors } from "@/services/doctorService";
 import "../styles/doctors.css";
 
-const fallbackDoctors = [
-  {
-    _id: "cardiology",
-    name: "Dr. Asha Mehta",
-    specialization: "Cardiology",
-    hospital: "MediCare Heart Centre",
-    rating: 4.8,
-    reviews: 128,
-    availableToday: true,
-  },
-  {
-    _id: "paediatrics",
-    name: "Dr. Rohan Sinha",
-    specialization: "Paediatrics",
-    hospital: "MediCare Child Clinic",
-    rating: 4.7,
-    reviews: 96,
-    availableToday: false,
-  },
-  {
-    _id: "general",
-    name: "Dr. Meera Kapoor",
-    specialization: "General Physician",
-    hospital: "MediCare City Hospital",
-    rating: 4.9,
-    reviews: 154,
-    availableToday: true,
-  },
-];
+export default function Doctors() {
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-export default function Doctors({ doctors = fallbackDoctors }) {
-  const list = doctors.length > 0 ? doctors : fallbackDoctors;
+  useEffect(() => {
+    let active = true;
+    getDoctors()
+      .then((items) => {
+        if (active) setDoctors(Array.isArray(items) ? items : []);
+      })
+      .catch(() => {
+        if (active) setDoctors([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, []);
 
   return (
     <section className="section section--alt">
       <div className="section-header">
         <div className="section-tag">Our specialists</div>
-        <h2>Meet top-rated doctors</h2>
-        <p>Verified doctors with excellent patient feedback</p>
+        <h2>Meet our doctors</h2>
+        <p>Browse doctors and their listed specialties.</p>
       </div>
 
-      <div className="doctors-grid">
-        {list.map((d) => (
+      {loading ? <p className="empty-state">Loading doctors...</p> : doctors.length === 0 ? (
+        <p className="empty-state">No doctors are listed yet.</p>
+      ) : <div className="doctors-grid">
+        {doctors.map((d) => (
           <Link key={d._id} href="/doctors" className="doctor-card">
             <div className="doctor-avatar">
               {d.name.charAt(0)}
@@ -53,20 +46,16 @@ export default function Doctors({ doctors = fallbackDoctors }) {
             <p className="spec">{d.specialization}</p>
             <p className="hospital">{d.hospital}</p>
 
-            <div className="rating">
-              Rating {d.rating || 4.5} ({d.reviews || 120})
-            </div>
+            {Number(d.rating) > 0 && <div className="rating">Rating {d.rating}</div>}
 
             <span className={`avail ${d.availableToday ? "today" : "tmw"}`}>
               {d.availableToday ? "Available Today" : "Available Tomorrow"}
             </span>
 
-            <button className="book-btn">
-              Book Now
-            </button>
+            <span className="book-btn">View doctor</span>
           </Link>
         ))}
-      </div>
+      </div>}
 
       <div className="doctors-cta">
         <Link href="/doctors" className="btn-ghost btn-large">

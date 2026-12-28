@@ -1,12 +1,15 @@
 const CarePlan = require("../models/CarePlan");
+const publishNotification = require("../utils/publishNotification");
 
 const getUserId = (req) => req.user.id || req.user._id;
 
 const cleanTasks = (tasks = []) =>
   tasks
     .map((task) => ({
+      ...(task._id ? { _id: task._id } : {}),
       title: task.title?.trim(),
       schedule: task.schedule?.trim() || "Daily",
+      reminderTime: task.reminderTime || "",
       completed: Boolean(task.completed),
       completedAt: task.completedAt || undefined,
     }))
@@ -57,6 +60,11 @@ exports.createCarePlan = async (req, res) => {
     ...data,
     user: getUserId(req),
   });
+
+  await publishNotification(req.app.get("io"), {
+    user: getUserId(req), title: "Care plan created",
+    message: "Your care plan is ready to review.", type: "care_plan", href: "/care-plans",
+  }).catch(() => {});
 
   res.status(201).json(withProgress(plan));
 };

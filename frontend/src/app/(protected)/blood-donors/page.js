@@ -10,6 +10,7 @@ import {
   saveMyBloodDonorProfile,
 } from "@/services/bloodDonorService";
 import "@/styles/bloodDonors.css";
+import { digitsOnlyPhone, phoneError } from "@/utils/phoneValidation";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -26,7 +27,7 @@ const emptyForm = {
   notes: "",
 };
 
-const cleanPhone = (phone) => String(phone || "").replace(/[^\d+]/g, "");
+const cleanPhone = (phone) => String(phone || "").replace(/\D/g, "");
 
 export default function BloodDonorFinderPage() {
   const [filters, setFilters] = useState({ bloodGroup: "", city: "", available: "" });
@@ -109,8 +110,9 @@ export default function BloodDonorFinderPage() {
       setError("Enter a valid email address.");
       return;
     }
-    if (cleanPhone(form.phone).replace(/\D/g, "").length < 7) {
-      setError("Enter a valid phone number.");
+    const phoneValidationError = phoneError(form.phone, "Phone", { required: true });
+    if (phoneValidationError) {
+      setError(phoneValidationError);
       return;
     }
     setSaving(true);
@@ -243,7 +245,7 @@ export default function BloodDonorFinderPage() {
 
             <label>
               Phone
-              <input type="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} required pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
+              <input type="tel" inputMode="numeric" maxLength={10} value={form.phone} onChange={(event) => setForm({ ...form, phone: digitsOnlyPhone(event.target.value) })} required pattern="[0-9]{10}" title="Enter exactly 10 digits." />
             </label>
 
             <label>
@@ -308,9 +310,6 @@ export default function BloodDonorFinderPage() {
                 <div className="donor-actions">
                   <a href={`tel:${cleanPhone(donor.phone)}`} onClick={() => contactDonor(donor)}>
                     <FaPhoneAlt aria-hidden="true" /> Call
-                  </a>
-                  <a href={`sms:${cleanPhone(donor.phone)}?body=${encodeURIComponent(`Blood request for ${donor.bloodGroup}. Please call back if available.`)}`}>
-                    SMS
                   </a>
                 </div>
               </article>

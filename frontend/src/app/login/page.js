@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { login } from "@/services/authService";
 import { getCurrentUser } from "@/utils/auth";
@@ -14,8 +15,15 @@ export default function LoginPage() {
     password: "",
   });
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("registered") === "1") {
+      setNotice("Admin account created. Your login details were emailed to you.");
+    }
+  }, []);
 
   const goAfterLogin = () => {
     const user = getCurrentUser();
@@ -76,6 +84,7 @@ export default function LoginPage() {
 
         <p>Login to continue managing your healthcare</p>
 
+        {notice && <p className="auth-message" role="status">{notice}</p>}
         {error && <p className="auth-error">{error}</p>}
 
         <form className="login-form" onSubmit={handleLogin}>
@@ -106,6 +115,10 @@ export default function LoginPage() {
           </button>
 
         </form>
+
+        <div className="login-footer">
+          Need an admin account? <Link href="/register">Register here</Link>
+        </div>
 
       </div>
 

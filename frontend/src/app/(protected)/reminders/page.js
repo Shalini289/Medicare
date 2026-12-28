@@ -16,6 +16,7 @@ const emptyForm = {
   dosage: "",
   frequency: "daily",
   time: "09:00",
+  secondTime: "",
   startDate: new Date().toISOString().slice(0, 10),
   endDate: "",
   notes: "",
@@ -125,6 +126,7 @@ export default function RemindersPage() {
       dosage: reminder.dosage || "",
       frequency: reminder.frequency || "daily",
       time: reminder.time || "09:00",
+      secondTime: reminder.secondTime || "",
       startDate: reminder.startDate ? reminder.startDate.slice(0, 10) : emptyForm.startDate,
       endDate: reminder.endDate ? reminder.endDate.slice(0, 10) : "",
       notes: reminder.notes || "",
@@ -232,6 +234,12 @@ export default function RemindersPage() {
               />
             </label>
           </div>
+
+          {form.frequency === "twice" && <label>
+            Second reminder time
+            <input type="time" name="secondTime" value={form.secondTime} onChange={handleChange}
+              required />
+          </label>}
 
           <label>
             End date

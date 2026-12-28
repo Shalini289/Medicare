@@ -38,6 +38,7 @@ const navGroups = [
       { label: "Reminders", href: "/reminders" },
       { label: "Prescriptions", href: "/prescriptions" },
       { label: "Prescription Analyzer", href: "/prescription-analyzer" },
+      { label: "Report Analysis", href: "/report-analysis" },
     ],
   },
   {
@@ -232,7 +233,7 @@ export default function Navbar() {
       </ul>
 
       <div className="nav-right">
-        {loggedIn && role !== "doctor" && <NotificationBell />}
+        {loggedIn && <NotificationBell />}
 
         {loggedIn ? (
           <button className="btn-primary nav-auth" onClick={handleLogout}>

@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 
 const express = require("express");
 const http = require("http");
@@ -16,6 +16,7 @@ const logger = require("./middleware/loggerMiddleware");
 // ⏰ JOBS
 const startReminderJob = require("./jobs/reminderJob");
 const startMedicineReminder = require("./jobs/medicineReminderJob");
+const startCarePlanReminders = require("./jobs/carePlanReminderJob");
 const startCleanupJob = require("./jobs/cleanupJob");
 
 // 🚀 APP INIT
@@ -52,6 +53,7 @@ app.use("/api/admin", require("./routes/admin"));
 app.use("/api/notifications", require("./routes/notifications"));
 app.use("/api/medicine-reminders", require("./routes/medicineReminders"));
 app.use("/api/prescriptions", require("./routes/prescriptions"));
+app.use("/api/report-analysis", require("./routes/reportAnalysis"));
 app.use("/api/vitals", require("./routes/vitals"));
 app.use("/api/medical-profile", require("./routes/medicalProfile"));
 app.use("/api/lab-tests", require("./routes/labTests"));
@@ -72,7 +74,8 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   await connectDB();
   startReminderJob();
-  startMedicineReminder();
+  startMedicineReminder(app.get("io"));
+  startCarePlanReminders(app.get("io"));
   startCleanupJob();
   server.listen(PORT, () => {
     console.log(`🔥 Server running on port ${PORT}`);

@@ -96,4 +96,3 @@ This file groups MediCare features by user role and product area.
 
 - Razorpay payment order creation and verification
 - Email delivery through Nodemailer over SMTP
-- Optional Twilio SMS alerts

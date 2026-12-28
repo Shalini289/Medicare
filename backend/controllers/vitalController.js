@@ -1,4 +1,7 @@
 const Vital = require("../models/Vital");
+const Doctor = require("../models/Doctor");
+const mongoose = require("mongoose");
+const getCareRelationships = require("../utils/careRelationships");
 
 const getUserId = (req) => req.user.id || req.user._id;
 
@@ -47,15 +50,31 @@ const buildSummary = (vitals) => {
   };
 };
 
-exports.getVitals = async (req, res) => {
-  const vitals = await Vital.find({ user: getUserId(req) })
+const getVitalsForUser = async (userId) => {
+  const vitals = await Vital.find({ user: userId })
     .sort({ recordedAt: -1 })
     .limit(60);
-
-  res.json({
+  return {
     records: vitals,
     summary: buildSummary(vitals),
-  });
+  };
+};
+
+exports.getVitals = async (req, res) => {
+  res.json(await getVitalsForUser(getUserId(req)));
+};
+
+exports.getPatientVitals = async (req, res) => {
+  if (req.user.role !== "doctor" || !mongoose.isValidObjectId(req.params.patientId)) {
+    return res.status(403).json({ msg: "Doctor access required" });
+  }
+  const doctor = await Doctor.findOne({ user: req.user.id }).select("_id");
+  if (!doctor) return res.status(403).json({ msg: "Doctor profile not found" });
+  const relationships = await getCareRelationships({ doctor: doctor._id, patient: req.params.patientId });
+  if (!relationships.some((pair) => pair.patient === String(req.params.patientId) && pair.doctor === String(doctor._id))) {
+    return res.status(403).json({ msg: "This patient is not linked to your care" });
+  }
+  res.json(await getVitalsForUser(req.params.patientId));
 };
 
 exports.createVital = async (req, res) => {

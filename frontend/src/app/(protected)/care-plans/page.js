@@ -17,6 +17,7 @@ const createEmptyTask = () => ({
   clientId: createClientId(),
   title: "",
   schedule: "Daily",
+  reminderTime: "",
   completed: false,
 });
 
@@ -143,8 +144,10 @@ export default function CarePlansPage() {
       tasks: plan.tasks?.length
         ? plan.tasks.map((task) => ({
             clientId: task._id || createClientId(),
+            _id: task._id,
             title: task.title || "",
             schedule: task.schedule || "Daily",
+            reminderTime: task.reminderTime || "",
             completed: Boolean(task.completed),
           }))
         : [createEmptyTask()],
@@ -250,6 +253,11 @@ export default function CarePlansPage() {
                   onChange={(event) => updateTask(index, "schedule", event.target.value)}
                   placeholder="Daily"
                 />
+                <label className="care-task-reminder">
+                  Daily reminder time (optional)
+                  <input type="time" value={task.reminderTime || ""}
+                    onChange={(event) => updateTask(index, "reminderTime", event.target.value)} />
+                </label>
                 <button type="button" title="Remove task" onClick={() => removeTask(index)}>
                   <FaTrash aria-hidden="true" />
                 </button>
@@ -324,6 +332,7 @@ export default function CarePlansPage() {
                         <FaCheck aria-hidden="true" />
                         <span>{task.title}</span>
                         <small>{task.schedule}</small>
+                        {task.reminderTime && <small>Reminder {task.reminderTime}</small>}
                       </button>
                     ))}
                   </div>

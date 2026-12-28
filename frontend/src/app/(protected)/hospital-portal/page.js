@@ -8,6 +8,7 @@ import {
   updateHospitalPortal,
 } from "@/services/hospitalService";
 import { getCurrentUser } from "@/utils/auth";
+import { digitsOnlyPhone } from "@/utils/phoneValidation";
 
 const emptyHospitalForm = {
   name: "",
@@ -114,7 +115,7 @@ export default function HospitalPortalPage() {
   }, [loadDashboard, router]);
 
   const updateField = (field, value) => {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, [field]: field.toLowerCase().includes("phone") ? digitsOnlyPhone(value) : value }));
     setMessage("");
   };
 
@@ -247,11 +248,11 @@ export default function HospitalPortalPage() {
             </label>
             <label>
               Phone
-              <input type="tel" value={form.phone} onChange={(event) => updateField("phone", event.target.value)} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
+              <input type="tel" inputMode="numeric" maxLength={10} value={form.phone} onChange={(event) => updateField("phone", event.target.value)} pattern="[0-9]{10}" title="Enter exactly 10 digits, or leave blank." />
             </label>
             <label>
               Emergency phone
-              <input type="tel" value={form.emergencyPhone} onChange={(event) => updateField("emergencyPhone", event.target.value)} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
+              <input type="tel" inputMode="numeric" maxLength={10} value={form.emergencyPhone} onChange={(event) => updateField("emergencyPhone", event.target.value)} pattern="[0-9]{10}" title="Enter exactly 10 digits, or leave blank." />
             </label>
             <label>
               Status

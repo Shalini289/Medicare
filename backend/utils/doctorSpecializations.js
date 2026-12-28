@@ -1,0 +1,18 @@
+module.exports = [
+  "Cardiology",
+  "Dermatology",
+  "Dentistry",
+  "Endocrinology",
+  "ENT",
+  "Gastroenterology",
+  "General Physician",
+  "Gynecology",
+  "Neurology",
+  "Oncology",
+  "Ophthalmology",
+  "Orthopedics",
+  "Pediatrics",
+  "Psychiatry",
+  "Pulmonology",
+  "Urology",
+];

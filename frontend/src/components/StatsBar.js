@@ -1,46 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getDoctors } from "@/services/doctorService";
 import "../styles/statsBar.css";
 
-const stats = [
-  { value: 850, suffix: "+", label: "Verified doctors" },
-  { value: 50, suffix: "k+", label: "Happy patients" },
-  { value: 30, suffix: "+", label: "Specialisations" },
-  { value: 4.9, suffix: "*", label: "Average rating" },
-];
-
 export default function StatsBar() {
-  const [counts, setCounts] = useState(stats.map(() => 0));
+  const [doctorCount, setDoctorCount] = useState(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCounts((prev) =>
-        prev.map((c, i) => {
-          if (c < stats[i].value) {
-            return +(c + stats[i].value / 20).toFixed(1);
-          }
-          return stats[i].value;
-        })
-      );
-    }, 50);
+    let active = true;
+    getDoctors()
+      .then((doctors) => {
+        if (active) setDoctorCount(Array.isArray(doctors) ? doctors.length : 0);
+      })
+      .catch(() => {
+        if (active) setDoctorCount(0);
+      });
 
-    return () => clearInterval(interval);
+    return () => { active = false; };
   }, []);
 
   return (
     <section className="stats-bar">
       <div className="stats-inner">
-        {stats.map((s, i) => (
-          <div key={s.label} className="stat-card">
-            <h2>
-              {counts[i]}
-              {s.suffix}
-            </h2>
-
-            <p>{s.label}</p>
-          </div>
-        ))}
+        <div className="stat-card">
+          <h2>{doctorCount === null ? "—" : doctorCount}</h2>
+          <p>Doctors listed</p>
+        </div>
       </div>
     </section>
   );

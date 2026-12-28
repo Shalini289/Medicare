@@ -3,6 +3,7 @@ const router = express.Router();
 
 const {
   register,
+  registerAdmin,
   login,
   getProfile,
   updateProfile,
@@ -13,6 +14,7 @@ const {
 const { protect } = require("../middleware/authMiddleware");
 
 router.post("/register", register);
+router.post("/register-admin", registerAdmin);
 router.post("/login", login);
 router.get("/me", protect, getProfile);
 router.put("/profile", protect, updateProfile);

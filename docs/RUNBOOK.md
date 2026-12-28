@@ -78,13 +78,6 @@ Open:
 http://localhost:3000
 ```
 
-## Seed Data
-
-```bash
-cd backend
-npm run seed:medicines
-```
-
 ## Verify Before Delivery
 
 Frontend lint:

@@ -61,13 +61,22 @@
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: start;
 }
 
+.dashboard-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
 .dashboard-card {
   display: grid;
+  min-width: 0;
   gap: 16px;
   padding: 20px;
 }
@@ -79,11 +88,6 @@
 
 .activity-chart-card {
   min-height: 280px;
-}
-
-.priority-card,
-.module-card {
-  grid-column: span 2;
 }
 
 .card-title {
@@ -330,6 +334,7 @@
   .dashboard-stats,
   .dashboard-charts,
   .dashboard-grid,
+  .dashboard-bottom-grid,
   .module-grid {
     grid-template-columns: 1fr;
   }
@@ -366,10 +371,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .priority-card,
-  .module-card {
-    grid-column: auto;
-  }
 }
 
 @media (max-width: 420px) {

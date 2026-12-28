@@ -22,6 +22,7 @@ import {
   updateOrder,
 } from "@/services/adminService";
 import { getCurrentUser } from "@/utils/auth";
+import { digitsOnlyPhone, phoneError } from "@/utils/phoneValidation";
 
 const emptyUserForm = { name: "", email: "", phone: "" };
 
@@ -165,11 +166,11 @@ export default function AdminDashboard() {
   };
 
   const saveAmbulance = async () => {
-    const phoneDigits = ambulanceForm.driverPhone.replace(/\D/g, "");
     if (!ambulanceForm.vehicleNumber.trim() || !ambulanceForm.driverName.trim() || !ambulanceForm.driverPhone.trim()) {
       return setError("Vehicle number, driver name, and driver phone are required.");
     }
-    if (phoneDigits.length < 7 || phoneDigits.length > 15) return setError("Enter a valid driver phone number.");
+    const driverPhoneError = phoneError(ambulanceForm.driverPhone, "Driver phone", { required: true });
+    if (driverPhoneError) return setError(driverPhoneError);
     try {
       if (editingIds.ambulance) await updateAmbulance(editingIds.ambulance, ambulanceForm);
       else await addAmbulance(ambulanceForm);
@@ -187,7 +188,8 @@ export default function AdminDashboard() {
     }
     if (!/^[a-zA-Z\s.'-]{2,80}$/.test(userForm.name.trim())) return setError("Enter a valid name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userForm.email.trim())) return setError("Enter a valid email address.");
-    if (userForm.phone && userForm.phone.replace(/\D/g, "").length < 7) return setError("Enter a valid phone number.");
+    const userPhoneError = phoneError(userForm.phone, "Phone");
+    if (userPhoneError) return setError(userPhoneError);
 
     try {
       await updateUserAdmin(editingIds.user, userForm);
@@ -355,7 +357,7 @@ export default function AdminDashboard() {
               <form className="admin-form" onSubmit={(event) => { event.preventDefault(); saveUser(); }}>
                 <input aria-label="Name" placeholder="Name" value={userForm.name} onChange={(e) => setUserForm({ ...userForm, name: e.target.value })} required minLength={2} maxLength={80} pattern="[A-Za-z][A-Za-z .'-]*" />
                 <input aria-label="Email" placeholder="Email" type="email" value={userForm.email} onChange={(e) => setUserForm({ ...userForm, email: e.target.value })} required />
-                <input aria-label="Phone" placeholder="Phone" type="tel" value={userForm.phone} onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })} pattern="[+0-9() .-]{7,20}" title="Enter a valid phone number." />
+                <input aria-label="Phone" placeholder="Phone" type="tel" inputMode="numeric" maxLength={10} value={userForm.phone} onChange={(e) => setUserForm({ ...userForm, phone: digitsOnlyPhone(e.target.value) })} pattern="[0-9]{10}" title="Enter exactly 10 digits, or leave blank." />
                 <button type="submit">Save account</button>
                 <button type="button" onClick={() => { setUserForm(emptyUserForm); setEditing("user", null); }}>Cancel</button>
               </form>
@@ -434,7 +436,7 @@ export default function AdminDashboard() {
                     <option value="offline">Offline</option>
                   </select>
                 ) : (
-                  <input key={field} placeholder={field} value={ambulanceForm[field]} onChange={(e) => setAmbulanceForm({ ...ambulanceForm, [field]: e.target.value })} required={["vehicleNumber", "driverName", "driverPhone"].includes(field)} type={field === "driverPhone" ? "tel" : "text"} pattern={field === "driverPhone" ? "[+0-9() .-]{7,20}" : undefined} />
+                  <input key={field} placeholder={field} value={ambulanceForm[field]} onChange={(e) => setAmbulanceForm({ ...ambulanceForm, [field]: field === "driverPhone" ? digitsOnlyPhone(e.target.value) : e.target.value })} required={["vehicleNumber", "driverName", "driverPhone"].includes(field)} type={field === "driverPhone" ? "tel" : "text"} inputMode={field === "driverPhone" ? "numeric" : undefined} maxLength={field === "driverPhone" ? 10 : undefined} pattern={field === "driverPhone" ? "[0-9]{10}" : undefined} title={field === "driverPhone" ? "Enter exactly 10 digits." : undefined} />
                 )
               ))}
               <button type="submit">{editingIds.ambulance ? "Update ambulance" : "Add ambulance"}</button>

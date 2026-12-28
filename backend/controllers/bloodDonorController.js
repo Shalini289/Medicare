@@ -99,7 +99,7 @@ exports.requestBloodDonor = async (req, res) => {
     type: "system",
   });
 
-  req.app.get("io")?.emit("notification", notification);
+  req.app.get("io")?.to(`user:${getUserId(req)}`).emit("notification", notification);
 
   res.json({
     donor,

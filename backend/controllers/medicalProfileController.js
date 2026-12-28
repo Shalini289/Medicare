@@ -1,5 +1,9 @@
 const MedicalProfile = require("../models/MedicalProfile");
 const Notification = require("../models/Notification");
+const Doctor = require("../models/Doctor");
+const DoctorPatient = require("../models/DoctorPatient");
+const Appointment = require("../models/Appointment");
+const mongoose = require("mongoose");
 const {
   decryptList,
   decryptString,
@@ -148,6 +152,27 @@ exports.getMedicalProfile = async (req, res) => {
   });
 };
 
+exports.getDoctorPatientMedicalProfile = async (req, res) => {
+  if (req.user.role !== "doctor" || !mongoose.isValidObjectId(req.params.patientId)) {
+    return res.status(403).json({ msg: "Doctor access required" });
+  }
+  const doctor = await Doctor.findOne({ user: getUserId(req) }).select("_id");
+  if (!doctor) return res.status(403).json({ msg: "Doctor profile not found" });
+
+  const patientId = req.params.patientId;
+  const [link, appointment] = await Promise.all([
+    DoctorPatient.exists({ doctor: doctor._id, patient: patientId }),
+    Appointment.exists({
+      doctor: doctor._id, approvalStatus: "approved", status: { $in: ["booked", "completed"] },
+      $or: [{ patient: patientId }, { user: patientId }],
+    }),
+  ]);
+  if (!link && !appointment) return res.status(403).json({ msg: "This patient is not linked to your care" });
+
+  const profile = await MedicalProfile.findOne({ user: patientId });
+  return res.json({ profile: decryptProfile(profile) });
+};
+
 exports.saveMedicalProfile = async (req, res) => {
   const contacts = cleanContacts(req.body.emergencyContacts);
   const contactError = validateContacts(contacts);
@@ -243,7 +268,7 @@ exports.sendEmergencyAlert = async (req, res) => {
     type: "emergency",
   });
 
-  req.app.get("io")?.emit("notification", notification);
+  req.app.get("io")?.to(`user:${getUserId(req)}`).emit("notification", notification);
 
   res.status(201).json({
     msg: "Emergency alert recorded",

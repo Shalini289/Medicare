@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import "../styles/card.css";
 import "../styles/doctor.css";
 
 export default function DoctorCard({ doctor }) {
+  const router = useRouter();
+
   return (
     <div
       className="doctor-card"

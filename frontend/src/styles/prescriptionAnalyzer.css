@@ -56,7 +56,7 @@
 
 .rx-analyzer-layout {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
   gap: 22px;
   align-items: start;
 }
@@ -64,8 +64,24 @@
 .rx-upload-panel,
 .rx-result-panel,
 .rx-info-list {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
   border-radius: 8px;
   padding: 22px;
+}
+
+.rx-analyzer-layout > *,
+.rx-upload-panel > *,
+.rx-result-panel > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.rx-upload-panel .form-error {
+  overflow-wrap: anywhere;
+  margin: 0;
 }
 
 .rx-upload-panel {
@@ -153,6 +169,34 @@
   border-radius: 8px;
   padding: 18px;
 }
+
+.rx-option, .rx-reminder-control {
+  display: grid;
+  gap: 8px;
+}
+
+.rx-option input, .rx-option select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.rx-check {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  color: var(--muted-text);
+  line-height: 1.5;
+}
+
+.rx-check input { flex: 0 0 auto; margin-top: 4px; }
+.rx-confidence { font-weight: 700; }
+.rx-text-toggle:disabled { opacity: .6; cursor: not-allowed; }
 
 .rx-medicine-card h3 {
   color: var(--primary);

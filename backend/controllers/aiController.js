@@ -1,9 +1,11 @@
 const createGroqClient = require("../config/groq");
+const parseSymptomResponse = require("../utils/parseSymptomResponse");
+const { buildSymptomPrompt, containsHealthTerm } = require("../utils/symptomPrompt");
 
 const fallbackConditions = [
   {
     keywords: ["fever", "cough", "throat", "cold", "runny", "बुखार", "खांसी", "खाँसी", "गला", "जुकाम"],
-    condition: "Viral upper respiratory infection",
+    condition: "Possible respiratory infection",
     care: "Rest, fluids, temperature monitoring, and medical advice if symptoms worsen.",
     conditionHi: "सर्दी-जुकाम या वायरल संक्रमण जैसे लक्षण",
     careHi: "आराम करें, पानी पीते रहें और तापमान पर ध्यान दें। लक्षण बढ़ें तो डॉक्टर से बात करें।",
@@ -24,7 +26,7 @@ const fallbackConditions = [
   },
   {
     keywords: ["stomach", "vomit", "diarrhea", "nausea", "abdominal", "पेट", "उल्टी", "दस्त", "मतली"],
-    condition: "Gastrointestinal irritation or infection",
+    condition: "Possible gastrointestinal irritation or infection",
     care: "Hydration is important. Seek care for blood, severe pain, or dehydration.",
     conditionHi: "पेट या पाचन से जुड़ी परेशानी",
     careHi: "पानी पीते रहें। खून आए, तेज दर्द हो या शरीर में पानी की कमी लगे तो डॉक्टर से मिलें।",
@@ -43,6 +45,24 @@ const healthKeywords = [
   "body",
   "breath",
   "breathing",
+  "breathless",
+  "breathlessness",
+  "swollen",
+  "dizziness",
+  "fainted",
+  "fainting",
+  "numbness",
+  "seizure",
+  "vomiting",
+  "injuries",
+  "medications",
+  "prescription",
+  "anxious",
+  "depression",
+  "depressed",
+  "suicidal",
+  "period",
+  "infection",
   "burn",
   "chest",
   "cold",
@@ -121,6 +141,12 @@ const healthKeywords = [
   "घाव",
   "इन्फेक्शन",
   "संक्रमण",
+  "बेहोश",
+  "दौरा",
+  "घबराहट",
+  "खुजली",
+  "सूजन",
+  "चक्कर",
   "ताप",
   "तापमान",
   "fever hai",
@@ -156,12 +182,7 @@ const nonHealthKeywords = [
 ];
 
 const isHealthRelated = (text = "") => {
-  const normalized = text.toLowerCase();
-  const hasHealthKeyword = healthKeywords.some((keyword) => normalized.includes(keyword));
-  const hasNonHealthKeyword = nonHealthKeywords.some((keyword) => normalized.includes(keyword));
-
-  if (hasHealthKeyword) return true;
-  if (hasNonHealthKeyword) return false;
+  if (containsHealthTerm(text, healthKeywords)) return true;
 
   return /\b(bp|b\.p\.|spo2|sugar|pulse|tablet|capsule|mg|ml|bpm|cbc|lft|rbc|wbc|hba1c)\b/i.test(text);
 };
@@ -170,18 +191,21 @@ const buildFallback = (text, language = "en") => {
   const normalized = text.toLowerCase();
   const isHindi = language === "hi";
   const matches = fallbackConditions.filter((item) =>
-    item.keywords.some((keyword) => normalized.includes(keyword))
+    containsHealthTerm(text, item.keywords)
   );
 
   const conditions = matches.length
     ? matches.map((item) => isHindi ? item.conditionHi : item.condition)
-    : [isHindi ? "लक्षणों की सामान्य जांच की जरूरत हो सकती है" : "General symptom review recommended"];
+    : [];
 
   const urgent = /chest|breath|छाती|सीने|सांस|साँस/.test(normalized);
   return {
     conditions,
-    urgency: urgent ? "high" : "routine",
-    advice: matches.map((item) => isHindi ? item.careHi : item.care),
+    urgency: urgent ? "high" : "unknown",
+    advice: [
+      ...(urgent ? [isHindi ? "यदि सीने में दर्द या सांस लेने में परेशानी है, तो तुरंत आपातकालीन चिकित्सा सहायता लें।" : "If you have chest pain or difficulty breathing, seek emergency medical help now."] : []),
+      ...matches.map((item) => isHindi ? item.careHi : item.care),
+    ],
     nextSteps: isHindi ? [
       "तापमान, दर्द और लक्षणों में बदलाव पर ध्यान दें।",
       "लक्षण बने रहें, गंभीर हों या असामान्य लगें तो डॉक्टर से बात करें।",
@@ -196,23 +220,20 @@ const buildFallback = (text, language = "en") => {
 };
 
 const parseAIResponse = (content, symptoms, language) => {
-  try {
-    return JSON.parse(content);
-  } catch {
-    const fallback = buildFallback(symptoms, language);
-    return {
-      ...fallback,
-      summary: language === "hi" ? fallback.summary : content,
-    };
-  }
+  return parseSymptomResponse(content) || buildFallback(symptoms, language);
 };
 
 const symptomCheck = async (req, res) => {
-  const symptoms = req.body.symptoms || req.body.text || "";
-  const language = String(req.body.language || "en").toLowerCase().startsWith("hi") ? "hi" : "en";
+  const input = req.body?.symptoms ?? req.body?.text ?? "";
+  const symptoms = typeof input === "string" ? input.trim() : "";
+  const language = String(req.body?.language || "en").toLowerCase().startsWith("hi") ? "hi" : "en";
 
   if (!symptoms.trim()) {
     return res.status(400).json({ msg: language === "hi" ? "लक्षण बताएं या लिखें।" : "Symptoms are required" });
+  }
+
+  if (symptoms.length > 4000) {
+    return res.status(400).json({ msg: language === "hi" ? "कृपया सवाल छोटा करें।" : "Please keep your question under 4,001 characters." });
   }
 
   if (!isHealthRelated(symptoms)) {
@@ -231,13 +252,11 @@ const symptomCheck = async (req, res) => {
 
   try {
     const ai = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: createGroqClient.model,
       messages: [
         {
           role: "system",
-          content: language === "hi"
-            ? "आप ग्रामीण लोगों के लिए स्वास्थ्य सहायक हैं। केवल स्वास्थ्य, लक्षण, दवा और इलाज से जुड़े सवालों का जवाब दें। जवाब केवल सरल हिंदी और देवनागरी में दें। छोटे वाक्य और आम बोलचाल के शब्द इस्तेमाल करें। पक्की बीमारी का नाम न बताएं और दवा या खुराक न लिखें। urgency का मान केवल high, routine, low या not_applicable रखें। अगर सवाल स्वास्थ्य से जुड़ा नहीं है, तो खाली conditions और advice arrays, urgency 'not_applicable', स्वास्थ्य से जुड़ा सवाल पूछने को कहने वाला nextSteps और केवल स्वास्थ्य सवालों में मदद कर पाने की बात कहने वाला summary लौटाएं। सिर्फ JSON लौटाएं। Keys: conditions array, urgency string, advice array, nextSteps array, summary string."
-            : "You are a healthcare symptom checker. Answer only health, symptom, medicine, and care-related requests. If the request is unrelated to health, return valid JSON with empty conditions and advice arrays, urgency 'not_applicable', nextSteps containing one instruction to ask a health-related question, and summary saying you can only help with health-related questions. Return only valid JSON with keys: conditions array, urgency string, advice array, nextSteps array, summary string. Do not diagnose definitively.",
+          content: buildSymptomPrompt(language),
         },
         { role: "user", content: symptoms },
       ],

@@ -1,10 +1,10 @@
-const normalizePhone = (value = "") => String(value || "").replace(/\D/g, "");
+const normalizePhone = (value = "") => String(value || "").trim();
 
 const isValidPhone = (value = "", { required = false } = {}) => {
   const phone = normalizePhone(value);
 
   if (!phone) return !required;
-  return phone.length === 10;
+  return /^\d{10}$/.test(phone);
 };
 
 const validatePhone = (value = "", label = "Phone", options = {}) => {

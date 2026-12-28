@@ -43,7 +43,7 @@ const validateRegisterInput = ({ name = "", email = "", password = "", role = "u
     return "Password must be 8+ characters and include uppercase, lowercase, and a number";
   }
 
-  if (!["user", "doctor", "pharmacy", "pathology", "hospital"].includes(role)) {
+  if (!["user", "admin", "doctor", "pharmacy", "pathology", "hospital"].includes(role)) {
     return "Select a valid account type";
   }
 
@@ -140,6 +140,45 @@ const register = async (req, res) => {
   }
 
   res.json({ token: generateToken(user), user: toSafeUser(user) });
+};
+
+const registerAdmin = async (req, res) => {
+  const { name, email, password } = req.body;
+  const role = "admin";
+  const validationError = validateRegisterInput({ name, email, password, role });
+  if (validationError) return res.status(400).json({ msg: validationError });
+
+  const cleanName = name.trim();
+  const cleanEmail = email.trim().toLowerCase();
+  const phone = normalizePhone(req.body.phone);
+  const phoneError = validatePhone(phone, "Phone", { required: false });
+  if (phoneError) return res.status(400).json({ msg: phoneError });
+
+  if (await User.exists({ email: cleanEmail })) {
+    return res.status(409).json({ msg: "An account with this email already exists" });
+  }
+
+  const user = await User.create({
+    name: cleanName,
+    email: cleanEmail,
+    password,
+    phone,
+    role,
+    isActive: true,
+  });
+
+  const sent = await sendEmail(
+    cleanEmail,
+    "Your MediCare administrator account is ready",
+    `Your administrator account has been created. Sign in with this email address and password:\n\nEmail: ${cleanEmail}\nPassword: ${password}\n\nFor your security, please change your password after you log in.`
+  );
+
+  if (!sent) {
+    await User.deleteOne({ _id: user._id });
+    return res.status(503).json({ msg: "The account email could not be sent. No account was created; check email configuration and try again." });
+  }
+
+  return res.status(201).json({ msg: "Admin account created. Login details were emailed to you." });
 };
 
 const forgotPassword = async (req, res) => {
@@ -317,6 +356,7 @@ const changePassword = async (req, res) => {
 
 module.exports = {
   register,
+  registerAdmin,
   login,
   getProfile,
   updateProfile,

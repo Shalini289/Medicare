@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaCalendarAlt, FaFilePrescription, FaMicrophone, FaSave, FaTrash, FaUserInjured } from "react-icons/fa";
 import { getMyDoctorProfile } from "@/services/doctorService";
+import { getPatientMedicalProfile } from "@/services/medicalProfileService";
 import { getCurrentUser } from "@/utils/auth";
+import { digitsOnlyPhone } from "@/utils/phoneValidation";
 import {
   createDoctorNote,
   registerDoctorPatient,
@@ -12,6 +14,7 @@ import {
   createDoctorPrescription,
   getDoctorDiagnosisSuggestions,
   getDoctorPortalDashboard,
+  getDoctorPatientVitals,
   scheduleDoctorAppointment,
   updateDoctorAppointmentStatus,
   updateDoctorAvailability,
@@ -56,6 +59,7 @@ const blankPatientRegistration = {
   name: "",
   email: "",
   phone: "",
+  password: "",
 };
 
 const getToday = () => new Date().toISOString().slice(0, 10);
@@ -97,12 +101,14 @@ export default function DoctorPortalPage() {
   const doctor = dashboard?.doctor;
   const unregisteredPatients = useMemo(() => {
     const patientsByEmail = new Map();
+    const registeredEmails = new Set(patients.map((patient) => patient.email?.trim().toLowerCase()).filter(Boolean));
 
     appointments.forEach((appointment) => {
       const guest = appointment.guest;
       if (appointment.user || appointment.status !== "booked" || appointment.approvalStatus !== "pending" || !guest?.email) return;
 
       const email = guest.email.trim().toLowerCase();
+      if (registeredEmails.has(email)) return;
       const existing = patientsByEmail.get(email);
       if (existing) {
         existing.appointmentCount += 1;
@@ -121,13 +127,14 @@ export default function DoctorPortalPage() {
     });
 
     return [...patientsByEmail.values()];
-  }, [appointments]);
+  }, [appointments, patients]);
 
   const copyPatientToRegistrationForm = (patient) => {
     setPatientForm({
       name: patient.name === "Unregistered patient" ? "" : patient.name,
       email: patient.email,
       phone: patient.phone,
+      password: "",
     });
     setStatus(`Patient details copied to the registration form for ${patient.email}.`);
     patientRegistrationFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -229,12 +236,10 @@ export default function DoctorPortalPage() {
       setScheduleForm((current) => ({ ...current, patientId }));
       setPrescriptionForm((current) => ({ ...current, patientId }));
       setNoteForm((current) => ({ ...current, patientId }));
-      setSetupUrl(result.setupUrl || "");
-      setStatus(result.created
-        ? result.emailSent
-          ? `Patient account created. Password setup instructions were emailed to ${result.patient.email}.`
-          : "Patient account created, but setup email could not be delivered. Share the temporary setup link below with the patient."
-        : "Existing patient account added to your patient list.");
+      setSetupUrl("");
+      setStatus(result.msg || (result.created
+        ? `Patient account created and password emailed to ${result.patient.email}.`
+        : "Existing patient added to your patient list; their password was not changed."));
       await loadDashboard(doctorId);
     } catch (err) {
       setError(err.message || "Could not register patient");
@@ -482,11 +487,28 @@ export default function DoctorPortalPage() {
             <input
               type="tel"
               value={patientForm.phone}
-              onChange={(event) => setPatientForm((current) => ({ ...current, phone: event.target.value }))}
+              onChange={(event) => setPatientForm((current) => ({ ...current, phone: digitsOnlyPhone(event.target.value) }))}
               autoComplete="tel"
-              pattern="[+0-9() .-]{7,20}"
-              title="Enter a valid phone number."
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              title="Enter exactly 10 digits, or leave blank."
             />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              value={patientForm.password}
+              onChange={(event) => setPatientForm((current) => ({ ...current, password: event.target.value }))}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}"
+              title="Use at least 8 characters, including an uppercase letter, a lowercase letter, and a number."
+              aria-describedby="patient-password-hint"
+            />
+            <small id="patient-password-hint">At least 8 characters, with uppercase, lowercase, and a number. This password will be emailed to the patient.</small>
           </label>
           <button className="btn-primary" type="submit" disabled={!doctorId}>Register patient</button>
         </form>
@@ -507,6 +529,8 @@ export default function DoctorPortalPage() {
                   </dl>
                   <p>{patient.conditions?.length ? `Conditions: ${patient.conditions.join(", ")}` : "No conditions recorded"}</p>
                   <p>{patient.allergies?.length ? `Allergies: ${patient.allergies.join(", ")}` : "No allergies recorded"}</p>
+                  <PatientMedicalId patientId={patient._id} />
+                  <PatientVitals patientId={patient._id} />
                 </article>
               ))}
             </div>
@@ -593,14 +617,14 @@ export default function DoctorPortalPage() {
               .slice(0, 6)
               .map((item) => (
               <article key={item._id}>
-                <div>
+                <div className="appointment-details">
                   <strong>{item.patient?.name || item.user?.name || item.guest?.name || "Patient"}</strong>
                   <span>{item.date}{item.time ? ` at ${item.time}` : " · time awaiting doctor confirmation"}</span>
                   {item.guest && <span>{item.guest.email} · {item.guest.phone}</span>}
                   {item.diseaseSummary && <span>Summary: {item.diseaseSummary}</span>}
                 </div>
                 {item.approvalStatus === "pending" && item.status === "booked" ? (
-                  <div className="doctor-appointment-confirm">
+                  <div className="doctor-appointment-confirm appointment-actions">
                     <label>
                       Assign appointment time
                       <input
@@ -615,6 +639,7 @@ export default function DoctorPortalPage() {
                     </button>
                   </div>
                 ) : <select
+                  className="appointment-actions"
                   value={item.status}
                   onChange={(event) => updateDoctorAppointmentStatus(doctorId, item._id, event.target.value).then(() => loadDashboard(doctorId))}
                 >
@@ -846,5 +871,119 @@ export default function DoctorPortalPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+function PatientVitals({ patientId }) {
+  const [open, setOpen] = useState(false);
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const toggle = async () => {
+    if (open) {
+      setOpen(false);
+      setRecords([]);
+      return;
+    }
+    setOpen(true);
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getDoctorPatientVitals(patientId);
+      setRecords(Array.isArray(data.records) ? data.records : []);
+    } catch (err) {
+      setError(err.message || "Could not load patient vitals.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const value = (reading, key, unit) =>
+    reading[key] == null ? "—" : `${reading[key]} ${unit}`;
+
+  return <div className="patient-vitals">
+    <button type="button" className="btn-secondary" onClick={toggle} disabled={loading} aria-expanded={open}>
+      {open ? "Hide vitals" : "View patient vitals"}
+    </button>
+    {open && <div className="patient-vitals-details">
+      {loading && <p role="status">Loading vitals...</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
+      {!loading && !error && records.length === 0 && <p>No vitals recorded by this patient.</p>}
+      {!loading && !error && records.map((reading) => <article key={reading._id} className="patient-vital-record">
+        <strong>{reading.recordedAt ? new Date(reading.recordedAt).toLocaleString() : "Date unavailable"}</strong>
+        <dl>
+          <div><dt>Blood pressure</dt><dd>{reading.systolic == null && reading.diastolic == null
+            ? "—" : `${reading.systolic ?? "—"}/${reading.diastolic ?? "—"} mmHg`}</dd></div>
+          <div><dt>Pulse</dt><dd>{value(reading, "pulse", "bpm")}</dd></div>
+          <div><dt>Oxygen</dt><dd>{value(reading, "oxygen", "%")}</dd></div>
+          <div><dt>Temperature</dt><dd>{value(reading, "temperature", "°F")}</dd></div>
+          <div><dt>Blood sugar</dt><dd>{value(reading, "bloodSugar", "mg/dL")}</dd></div>
+          <div><dt>Weight</dt><dd>{value(reading, "weight", "kg")}</dd></div>
+          {reading.notes && <div><dt>Notes</dt><dd>{reading.notes}</dd></div>}
+        </dl>
+      </article>)}
+    </div>}
+  </div>;
+}
+
+function PatientMedicalId({ patientId }) {
+  const [open, setOpen] = useState(false);
+  const [profile, setProfile] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const toggle = async () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setOpen(true);
+    if (loaded || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await getPatientMedicalProfile(patientId);
+      setProfile(result.profile);
+      setLoaded(true);
+    } catch (err) {
+      setError(err.message || "Could not load Medical ID");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="patient-medical-id">
+      <button type="button" className="btn-secondary" onClick={toggle} aria-expanded={open}>
+        {open ? "Hide Medical ID" : "View Medical ID"}
+      </button>
+      {open && <div className="patient-medical-details">
+        {loading && <p>Loading Medical ID...</p>}
+        {error && <p className="form-error">{error}</p>}
+        {loaded && !profile && <p>No Medical ID has been saved by this patient.</p>}
+        {profile && <>
+          <h4>Medical ID</h4>
+          <dl>
+            <div><dt>Blood group</dt><dd>{profile.bloodGroup || "Not provided"}</dd></div>
+            <div><dt>Allergies</dt><dd>{profile.allergies?.join(", ") || "Not provided"}</dd></div>
+            <div><dt>Conditions</dt><dd>{profile.conditions?.join(", ") || "Not provided"}</dd></div>
+            <div><dt>Current medicines</dt><dd>{profile.currentMedications?.join(", ") || "Not provided"}</dd></div>
+            <div><dt>Primary doctor</dt><dd>{profile.primaryDoctor || "Not provided"}</dd></div>
+            <div><dt>Organ donor</dt><dd>{profile.organDonor ? "Yes" : "Not indicated"}</dd></div>
+            <div><dt>Notes</dt><dd>{profile.notes || "Not provided"}</dd></div>
+          </dl>
+          <h4>Medical history</h4>
+          {profile.medicalHistory?.length ? profile.medicalHistory.map((entry) => (
+            <p key={entry._id}>{[entry.title || entry.type, entry.date ? new Date(entry.date).toLocaleDateString("en-IN") : "", entry.doctorName, entry.facility, entry.notes, entry.attachments?.join(", ")].filter(Boolean).join(" · ")}</p>
+          )) : <p>No history provided.</p>}
+          <h4>Emergency contacts</h4>
+          {profile.emergencyContacts?.length ? profile.emergencyContacts.map((contact, index) => (
+            <p key={index}>{[contact.name, contact.relation, contact.phone].filter(Boolean).join(" · ")}</p>
+          )) : <p>No emergency contacts provided.</p>}
+        </>}
+      </div>}
+    </div>
   );
 }

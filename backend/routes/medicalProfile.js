@@ -1,6 +1,7 @@
 const express = require("express");
 const {
   getMedicalProfile,
+  getDoctorPatientMedicalProfile,
   getEmergencyContacts,
   saveMedicalProfile,
   saveEmergencyContacts,
@@ -13,6 +14,7 @@ const router = express.Router();
 router.use(protect);
 
 router.get("/", getMedicalProfile);
+router.get("/patients/:patientId", getDoctorPatientMedicalProfile);
 router.put("/", saveMedicalProfile);
 router.get("/emergency-contacts", getEmergencyContacts);
 router.put("/emergency-contacts", saveEmergencyContacts);

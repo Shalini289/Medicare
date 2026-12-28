@@ -1,5 +1,5 @@
 const MedicineLog = require("../models/MedicineLog");
-const Notification = require("../models/Notification");
+const publishNotification = require("../utils/publishNotification");
 
 const getUserId = (req) => req.user.id || req.user._id;
 
@@ -8,11 +8,15 @@ const normalizeReminder = (body) => ({
   dosage: body.dosage?.trim() || "",
   frequency: body.frequency || "daily",
   time: body.time,
+  secondTime: body.secondTime || "",
   startDate: body.startDate || new Date(),
   endDate: body.endDate || undefined,
   notes: body.notes?.trim() || "",
   active: body.active !== undefined ? body.active : true,
 });
+
+const validSecondTime = (data) => data.frequency !== "twice" ||
+  (/^([01]\d|2[0-3]):[0-5]\d$/.test(data.secondTime) && data.secondTime !== data.time);
 
 exports.getReminders = async (req, res) => {
   const reminders = await MedicineLog.find({ user: getUserId(req) })
@@ -27,6 +31,9 @@ exports.createReminder = async (req, res) => {
   if (!data.medicine || !data.time) {
     return res.status(400).json({ msg: "Medicine name and time are required" });
   }
+  if (!validSecondTime(data)) {
+    return res.status(400).json({ msg: "Choose a different second reminder time." });
+  }
 
   const reminder = await MedicineLog.create({
     ...data,
@@ -37,19 +44,23 @@ exports.createReminder = async (req, res) => {
     user: getUserId(req),
     title: "Medicine reminder added",
     message: `${reminder.medicine} is scheduled for ${reminder.time}.`,
-    type: "system",
+    type: "reminder",
+    href: "/reminders",
   };
 
-  await Notification.create(notification);
-  req.app.get("io")?.emit("newNotification", notification);
+  await publishNotification(req.app.get("io"), notification).catch(() => {});
 
   res.status(201).json(reminder);
 };
 
 exports.updateReminder = async (req, res) => {
+  const data = normalizeReminder(req.body);
+  if (!validSecondTime(data)) {
+    return res.status(400).json({ msg: "Choose a different second reminder time." });
+  }
   const reminder = await MedicineLog.findOneAndUpdate(
     { _id: req.params.id, user: getUserId(req) },
-    normalizeReminder(req.body),
+    data,
     { new: true, runValidators: true }
   );
 

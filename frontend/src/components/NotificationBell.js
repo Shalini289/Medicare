@@ -1,108 +1,156 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FaBell } from "react-icons/fa";
+import { useRouter } from "next/navigation";
+import { FaBell, FaTimes } from "react-icons/fa";
 import { io } from "socket.io-client";
 import { getApiUrl } from "@/utils/runtimeConfig";
+import { getToken } from "@/utils/auth";
+import { api } from "@/utils/api";
+
+const destinations = {
+  reminder: "/reminders", care_plan: "/care-plans", chat: "/chat",
+};
+const allowedLinks = new Set(["/reminders", "/care-plans", "/chat", "/dashboard", "/orders"]);
+const mergeNotification = (items, item) =>
+  [item, ...items.filter((entry) => entry._id !== item._id)].slice(0, 100);
 
 export default function NotificationBell() {
+  const router = useRouter();
   const [notifications, setNotifications] = useState([]);
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [deletingIds, setDeletingIds] = useState([]);
   const bellRef = useRef(null);
+  const generation = useRef(0);
 
-  const add = useCallback((text) => {
-    setNotifications(prev => [
-      {
-        id: Date.now(),
-        text,
-        time: new Date().toLocaleTimeString(),
-      },
-      ...prev,
-    ]);
+  const refresh = useCallback(async () => {
+    if (!getToken()) return;
+    const request = ++generation.current;
+    try {
+      const data = await api("/api/notifications");
+      if (request === generation.current) {
+        setNotifications(Array.isArray(data) ? data : []);
+        setError("");
+      }
+    } catch {
+      if (request === generation.current) setError("Notifications could not be loaded.");
+    }
   }, []);
 
   useEffect(() => {
     const apiUrl = getApiUrl();
     if (!apiUrl) return;
-
-    const socket = io(apiUrl);
-
-    socket.on("slotBooked", () => {
-      add("New appointment booked");
+    const socket = io(apiUrl, { auth: { token: getToken() } });
+    const syncSession = () => {
+      generation.current += 1;
+      setNotifications([]);
+      setError("");
+      socket.auth = { token: getToken() };
+      socket.disconnect().connect();
+      refresh();
+    };
+    socket.on("connect", refresh);
+    socket.on("notification", (item) => {
+      if (!item?._id) return;
+      generation.current += 1;
+      setNotifications((current) => mergeNotification(current, item));
     });
-
-    socket.on("bedUpdate", () => {
-      add("Hospital bed availability updated");
-    });
-
-    socket.on("receiveMessage", () => {
-      add("New message received");
-    });
-
-    return () => socket.disconnect();
-  }, [add]);
+    window.addEventListener("authchange", syncSession);
+    window.addEventListener("storage", syncSession);
+    refresh();
+    const timer = window.setInterval(refresh, 60000);
+    return () => {
+      generation.current += 1;
+      window.clearInterval(timer);
+      window.removeEventListener("authchange", syncSession);
+      window.removeEventListener("storage", syncSession);
+      socket.disconnect();
+    };
+  }, [refresh]);
 
   useEffect(() => {
     if (!open) return;
-
-    const closeOnOutsideClick = (event) => {
-      if (!bellRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", closeOnOutsideClick);
+    const closeOutside = (event) => { if (!bellRef.current?.contains(event.target)) setOpen(false); };
+    const closeOnEscape = (event) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("keydown", closeOnEscape);
-
     return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
 
-  const clearAll = () => setNotifications([]);
+  const openNotification = async (item) => {
+    const href = allowedLinks.has(item.href) ? item.href : destinations[item.type];
+    try {
+      if (!item.read) {
+        await api(`/api/notifications/${item._id}/read`, "PUT");
+        setNotifications((current) => current.map((entry) => entry._id === item._id ? { ...entry, read: true } : entry));
+      }
+      if (href) { setOpen(false); router.push(href); }
+    } catch {
+      setError("Could not mark this notification as read.");
+    }
+  };
 
-  return (
-    <div className="notif-bell" ref={bellRef}>
-      <button
-        className="bell-icon"
-        aria-label="Notifications"
-        aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <FaBell aria-hidden="true" />
-        {notifications.length > 0 && (
-          <span className="badge">
-            {notifications.length}
-          </span>
-        )}
-      </button>
+  const clearAll = async () => {
+    try {
+      await api("/api/notifications", "DELETE");
+      generation.current += 1;
+      setNotifications([]);
+      setError("");
+    } catch {
+      setError("Could not clear notifications.");
+    }
+  };
 
-      {open && (
-        <div className="notif-dropdown">
-          <div className="notif-header">
-            <h4>Notifications</h4>
-            <button onClick={clearAll}>Clear</button>
-          </div>
+  const deleteNotification = async (id) => {
+    setDeletingIds((current) => [...current, id]);
+    setError("");
+    try {
+      await api(`/api/notifications/${encodeURIComponent(id)}`, "DELETE");
+      generation.current += 1;
+      setNotifications((current) => current.filter((item) => item._id !== id));
+    } catch (err) {
+      if (err.status === 404) {
+        generation.current += 1;
+        setNotifications((current) => current.filter((item) => item._id !== id));
+      } else {
+        setError("Could not delete this notification. Please try again.");
+      }
+    } finally {
+      setDeletingIds((current) => current.filter((entry) => entry !== id));
+    }
+  };
+  const unread = notifications.filter((item) => !item.read).length;
 
-          {notifications.length === 0 && (
-            <p className="empty">No notifications</p>
-          )}
-
-          {notifications.map((n) => (
-            <div key={n.id} className="notif-item">
-              <p>{n.text}</p>
-              <span>{n.time}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <div className="notif-bell" ref={bellRef}>
+    <button className="bell-icon" aria-label={`Notifications, ${unread} unread`}
+      aria-expanded={open} onClick={() => { setOpen(!open); if (!open) refresh(); }}>
+      <FaBell aria-hidden="true" />{unread > 0 && <span className="badge">{unread}</span>}
+    </button>
+    {open && <div className="notif-dropdown">
+      <div className="notif-header"><h4>Notifications</h4>
+        {notifications.length > 0 && <button onClick={clearAll}>Clear all</button>}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {notifications.length === 0 && !error && <p className="empty">No notifications</p>}
+      <div className="notif-dropdown-list">
+        {notifications.map((item) => <div className="notif-row" key={item._id}>
+          <button type="button" className={`notif-entry ${item.read ? "is-read" : ""}`}
+            onClick={() => openNotification(item)}>
+            <strong>{item.title || "Notification"}</strong>
+            <span>{item.message}</span>
+            <small>{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
+          </button>
+          <button type="button" className="notif-remove" disabled={deletingIds.includes(item._id)}
+            aria-label={`Delete ${item.title || "notification"}`} title="Delete notification"
+            onClick={() => deleteNotification(item._id)}>
+            <FaTimes aria-hidden="true" />
+          </button>
+        </div>)}
+      </div>
+    </div>}
+  </div>;
 }

@@ -22,13 +22,13 @@ const workspaceAccessByRole = {
   user: {
     home: "/dashboard",
     paths: [
-      "/dashboard", "/profile", "/doctors", "/pharmacy", "/chat",
+      "/dashboard", "/profile", "/doctors", "/booking", "/pharmacy", "/chat",
       "/find-care", "/lab-tests", "/hospital",
       "/voice-assistant", "/symptoms", "/video-call",
       "/vitals", "/medical-id",
       "/emergency-contacts", "/blood-donors", "/care-plans",
       "/vaccinations", "/reminders", "/prescriptions",
-      "/prescription-analyzer", "/orders",
+      "/prescription-analyzer", "/report-analysis", "/orders",
       "/security",
     ],
   },

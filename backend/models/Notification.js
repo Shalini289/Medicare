@@ -6,10 +6,11 @@ const notificationSchema = new mongoose.Schema({
   message: String,
   type: {
     type: String,
-    enum: ["appointment", "chat", "hospital", "order", "system", "emergency", "pharmacy"],
+    enum: ["appointment", "chat", "hospital", "order", "system", "emergency", "pharmacy", "reminder", "care_plan"],
     default: "system",
   },
   read: { type: Boolean, default: false },
+  href: { type: String, enum: ["/reminders", "/care-plans", "/chat", "/dashboard", "/orders"], default: undefined },
 }, { timestamps: true });
 
 module.exports =

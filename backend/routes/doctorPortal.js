@@ -11,12 +11,14 @@ const {
   updateAvailability,
 } = require("../controllers/doctorPortalController");
 const { doctorOnly, protect } = require("../middleware/authMiddleware");
+const { getPatientVitals } = require("../controllers/vitalController");
 
 const router = express.Router();
 
 router.use(protect, doctorOnly);
 
 router.get("/dashboard", getDoctorDashboard);
+router.get("/patients/:patientId/vitals", getPatientVitals);
 router.post("/patients", registerDoctorPatient);
 router.put("/availability", updateAvailability);
 router.post("/appointments", scheduleAppointment);

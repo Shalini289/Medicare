@@ -3,6 +3,9 @@ import { api } from "@/utils/api";
 export const getMedicalProfile = () =>
   api("/api/medical-profile");
 
+export const getPatientMedicalProfile = (patientId) =>
+  api(`/api/medical-profile/patients/${encodeURIComponent(patientId)}`);
+
 export const saveMedicalProfile = (payload) =>
   api("/api/medical-profile", "PUT", payload);
 

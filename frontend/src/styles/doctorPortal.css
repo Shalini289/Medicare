@@ -185,6 +185,23 @@
   font-weight: 900;
 }
 
+.patient-medical-id,
+.patient-medical-details {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.patient-medical-details {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.patient-medical-details dl {
+  grid-template-columns: 1fr;
+}
+
 .appointment-list,
 .medicine-stack,
 .availability-stack {
@@ -204,8 +221,31 @@
 }
 
 .appointment-list article {
-  grid-template-columns: minmax(0, 1fr) minmax(185px, 230px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+  align-items: start;
+}
+
+.appointment-details {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  align-content: start;
+}
+
+.appointment-details strong,
+.appointment-details span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.appointment-actions {
+  min-width: 0;
+  width: 100%;
+}
+
+.appointment-list article > select {
+  min-height: 44px;
 }
 
 .doctor-appointment-confirm {
@@ -350,3 +390,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+.patient-vitals { display: grid; gap: 10px; margin-top: 12px; }
+.patient-vitals-details { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; }
+.patient-vital-record {
+  border: 1px solid var(--border-color, #d9dfe5);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fff;
+}
+.patient-vital-record dl { display: grid; gap: 6px; margin: 8px 0 0; }
+.patient-vital-record dl > div { display: flex; justify-content: space-between; gap: 10px; }
+.patient-vital-record dd { margin: 0; text-align: right; }

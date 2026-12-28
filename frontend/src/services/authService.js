@@ -20,6 +20,9 @@ export const register = async (data) => {
   return api("/api/auth/register", "POST", data);
 };
 
+export const registerAdmin = async (data) =>
+  api("/api/auth/register-admin", "POST", data);
+
 export const forgotPassword = async (data) =>
   api("/api/auth/forgot-password", "POST", data);
 

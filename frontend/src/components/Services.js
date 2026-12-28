@@ -7,6 +7,7 @@ const SERVICES = [
   { icon: "CD", title: "Cardiology", desc: "Heart specialists and diagnostics.", color: "sky", href: "/doctors" },
   { icon: "PD", title: "Paediatrics", desc: "Care for infants to teens.", color: "peach", href: "/doctors" },
   { icon: "LB", title: "Lab Tests", desc: "Home collection and lab booking workflow.", color: "lavender", href: "/lab-tests" },
+  { icon: "RA", title: "Report Analysis", desc: "Review lab readings and printed reference ranges.", color: "sky", href: "/report-analysis" },
   { icon: "RX", title: "Pharmacy", desc: "Order medicines online easily.", color: "mint", href: "/pharmacy" },
 ];
 

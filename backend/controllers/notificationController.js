@@ -1,22 +1,20 @@
 const Notification = require("../models/Notification");
+const publishNotification = require("../utils/publishNotification");
 
 const getNotifications = async (req, res) => {
-  const notifications = await Notification.find({
-    $or: [{ user: req.user.id }, { user: { $exists: false } }, { user: null }],
-  }).sort({ createdAt: -1 });
+  const notifications = await Notification.find({ user: req.user.id }).sort({ createdAt: -1 }).limit(100);
 
   res.json(notifications);
 };
 
 const createNotification = async (req, res) => {
-  const notification = await Notification.create({
+  const notification = await publishNotification(req.app.get("io"), {
     user: req.user.id,
     title: req.body.title || "Notification",
     message: req.body.message,
     type: req.body.type || "system",
   });
 
-  req.app.get("io").emit("notification", notification);
   res.json(notification);
 };
 

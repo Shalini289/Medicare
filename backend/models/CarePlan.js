@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const taskSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   schedule: { type: String, default: "Daily", trim: true },
+  reminderTime: { type: String, default: "", match: /^$|^([01]\d|2[0-3]):[0-5]\d$/ },
   completed: { type: Boolean, default: false },
   completedAt: Date,
 }, { _id: true });

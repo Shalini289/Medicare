@@ -155,5 +155,4 @@ Optional Integrations
   -> Groq
   -> Razorpay
   -> Nodemailer over SMTP
-  -> Twilio
 ```

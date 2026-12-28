@@ -2,7 +2,10 @@ const Prescription = require("../models/Prescription");
 const Notification = require("../models/Notification");
 const extractText = require("../utils/extractText");
 const analyzePrescriptionText = require("../utils/prescriptionAnalyzer");
+const { localizeAnalysis, hindiGuidance } = analyzePrescriptionText;
 const fs = require("fs/promises");
+const MedicalProfile = require("../models/MedicalProfile");
+const { addSafetyChecks } = require("../utils/prescriptionSafety");
 
 const getUserId = (req) => req.user.id || req.user._id;
 
@@ -53,7 +56,9 @@ exports.analyzePrescription = async (req, res) => {
   let extractedText = "";
 
   try {
-    extractedText = await extractText(filePath);
+    const extracted = await extractText(filePath);
+    extractedText = extracted.text;
+    req.ocrConfidence = extracted.confidence;
   } catch (err) {
     return res.status(400).json({
       msg: `Prescription text could not be read: ${err.message}`,
@@ -64,17 +69,45 @@ exports.analyzePrescription = async (req, res) => {
 
   if (!extractedText?.trim()) {
     return res.status(400).json({
-      msg: "No readable prescription text was found. Upload a clearer image or PDF.",
+      msg: "No readable prescription text was found. Upload a clearer image or PDF with visible text.",
     });
   }
 
-  const analysis = await analyzePrescriptionText(extractedText);
+  const useAI = req.body.useAI === "true";
+  // Medical ID is available to every authenticated account, regardless of role.
+  const checkProfile = req.body.checkProfile === "true";
+  const allowLookup = req.body.allowLookup === "true";
+  const language = req.body.language === "hi" ? "hi" : "en";
+  const profile = checkProfile ? await MedicalProfile.findOne({ user: getUserId(req) }) : null;
+  // Best-effort removal of common identifiers before optional external AI processing.
+  const aiText = extractedText.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted]")
+    .replace(/\b\d{10,}\b/g, "[redacted]")
+    .split(/\r?\n/).filter((line) => !/^\s*(patient|name|address|phone|email|dob|date of birth|hospital|doctor)\s*[:\-]/i.test(line)).join("\n");
+  const base = await analyzePrescriptionText(useAI ? aiText : extractedText, { useAI, language });
+  const checked = await addSafetyChecks(base, profile, allowLookup);
+  const analysis = localizeAnalysis(checked, language);
 
   res.json({
     fileName: req.file.originalname,
     extractedText,
-    analysis,
+    analysis: { ...analysis, profileCheckStatus: !checkProfile ? "not requested" : profile ? "compared" : "not found" },
+    ocrConfidence: req.ocrConfidence ?? null,
+    language,
   });
+};
+
+exports.reviewPrescription = async (req, res) => {
+  if (!Array.isArray(req.body.medicines) || !req.body.medicines.length || req.body.medicines.length > 20) {
+    return res.status(400).json({ msg: "Provide between 1 and 20 medicines" });
+  }
+  const medicines = req.body.medicines.map((item) => Object.fromEntries(
+    ["name", "dosage", "frequency", "duration", "instructions", "purpose"].map((key) => [key, String(item[key] || "").trim().slice(0, 300)])
+  ));
+  if (medicines.some((item) => !item.name)) return res.status(400).json({ msg: "Each medicine needs a name" });
+  const profile = req.body.checkProfile === true ? await MedicalProfile.findOne({ user: getUserId(req) }) : null;
+  const analysis = await addSafetyChecks({ medicines, safetyWarnings: [] }, profile, req.body.allowLookup === true);
+  res.json({ ...localizeAnalysis(analysis, req.body.language === "hi" ? "hi" : "en"),
+    profileCheckStatus: req.body.checkProfile !== true ? "not requested" : profile ? "compared" : "not found" });
 };
 
 exports.handlePrescriptionUploadError = (err, req, res, next) => {

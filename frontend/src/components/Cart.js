@@ -1,6 +1,6 @@
 import "../styles/cart.css";
 
-export default function Cart({ cart, checkout, updateQuantity, remove, clearCart }) {
+export default function Cart({ cart, checkout, updateQuantity, remove, clearCart, checkingOut = false }) {
   const total = cart.reduce(
     (sum, i) => sum + Number(i.price || 0) * i.quantity,
     0
@@ -41,8 +41,8 @@ export default function Cart({ cart, checkout, updateQuantity, remove, clearCart
             <strong>Rs {total}</strong>
           </div>
 
-          <button className="btn-primary cart-btn" onClick={checkout}>
-            Proceed to Checkout
+          <button className="btn-primary cart-btn" onClick={checkout} disabled={checkingOut}>
+            {checkingOut ? "Processing payment..." : "Proceed to Checkout"}
           </button>
 
           <button className="cart-clear" onClick={clearCart}>

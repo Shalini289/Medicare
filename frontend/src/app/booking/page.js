@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { bookAppointment, getDoctorDateAvailability } from "@/services/appointmentService";
 import { getDoctors } from "@/services/doctorService";
 import { getCurrentUser } from "@/utils/auth";
-import { phoneError as getPhoneError } from "@/utils/phoneValidation";
+import { digitsOnlyPhone, phoneError as getPhoneError } from "@/utils/phoneValidation";
 
 const toDateInputValue = (value = new Date()) => {
   const dateValue = new Date(value);
@@ -142,7 +142,7 @@ export default function Booking() {
           <div className="field"><label>Gmail address</label><input required type="email" placeholder="user23424@gmail.com" value={guest.email} onChange={(e) => setGuest({ ...guest, email: e.target.value })} /><small>Use Gmail with at least one digit before @gmail.com.</small></div>
           <div className="field">
             <label htmlFor="guest-phone">Phone</label>
-            <input id="guest-phone" required type="tel" inputMode="numeric" autoComplete="tel-national" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} aria-describedby="guest-phone-hint" />
+            <input id="guest-phone" required type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} pattern="[0-9]{10}" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: digitsOnlyPhone(e.target.value) })} aria-describedby="guest-phone-hint" title="Enter exactly 10 digits." />
             <small id="guest-phone-hint" className={guest.phone && getPhoneError(guest.phone, "Phone", { required: true }) ? "booking-phone-error" : "field-hint"}>
               {guest.phone && getPhoneError(guest.phone, "Phone", { required: true }) || "Enter exactly 10 digits."}
             </small>

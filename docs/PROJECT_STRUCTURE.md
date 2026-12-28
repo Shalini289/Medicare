@@ -22,7 +22,6 @@ This document explains how the MediCare project is organized and where to find e
 backend/
 |-- config/           Database and third-party client configuration
 |-- controllers/      API request handlers and business logic
-|-- data/             Seed/demo data
 |-- jobs/             Cron/background jobs
 |-- middleware/       Auth, role checks, uploads, errors, logging, rate limits
 |-- models/           Mongoose schemas

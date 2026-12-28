@@ -9,6 +9,16 @@ const Prescription = require("../models/Prescription");
 const User = require("../models/User");
 const sendEmail = require("../utils/sendEmail");
 const { normalizePhone, validatePhone } = require("../utils/phoneValidation");
+const { decryptList } = require("../utils/fieldCrypto");
+const getCareRelationships = require("../utils/careRelationships");
+
+const getToday = () => new Intl.DateTimeFormat("en-CA", {
+  timeZone: process.env.APP_TIME_ZONE || "Asia/Kolkata",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(new Date());
+const validatePassword = require("../utils/passwordValidation");
 
 const diagnosisRules = [
   {
@@ -148,9 +158,9 @@ const buildPatientRows = async (doctorId, appointments, registeredPatients = [])
       phone: patient?.phone || "",
       appointmentCount: appointmentList.length,
       lastVisit: appointmentList[0]?.date || "",
-      conditions: profile?.conditions || [],
-      allergies: profile?.allergies || [],
-      currentMedications: profile?.currentMedications || [],
+      conditions: decryptList(profile?.conditions || []),
+      allergies: decryptList(profile?.allergies || []),
+      currentMedications: decryptList(profile?.currentMedications || []),
       prescriptions: patientPrescriptions.length,
       notes: patientNotes.length,
     };
@@ -197,6 +207,7 @@ exports.getDoctorDashboard = async (req, res) => {
 exports.registerDoctorPatient = async (req, res) => {
   const name = req.body.name?.trim();
   const email = req.body.email?.trim().toLowerCase();
+  const password = req.body.password;
   const phone = normalizePhone(req.body.phone);
 
   if (!name || name.length < 2 || !/^[a-zA-Z\s.'-]+$/.test(name)) {
@@ -205,6 +216,8 @@ exports.registerDoctorPatient = async (req, res) => {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ msg: "Enter a valid patient email address" });
   }
+  const passwordError = validatePassword(password);
+  if (passwordError) return res.status(400).json({ msg: passwordError });
 
   const phoneError = validatePhone(phone, "Phone", { required: false });
   if (phoneError) return res.status(400).json({ msg: phoneError });
@@ -214,37 +227,41 @@ exports.registerDoctorPatient = async (req, res) => {
 
   let patient = await User.findOne({ email });
   let created = false;
-  let setupUrl;
   let emailSent;
 
   if (patient && patient.role !== "user") {
     return res.status(409).json({ msg: "That email address belongs to a provider account" });
   }
 
+  if (patient && !(await getCareRelationships({ doctor: doctorId, patient: patient._id })).length) {
+    return res.status(403).json({ msg: "This patient must first book an appointment with you." });
+  }
+
   if (!patient) {
-    patient = await User.create({
+    patient = new User({
       name,
       email,
       phone,
-      password: `${crypto.randomBytes(24).toString("base64url")}Aa1`,
+      password,
       role: "user",
     });
+    await patient.save();
     created = true;
 
-    const resetToken = patient.createPasswordResetToken();
-    await patient.save({ validateBeforeSave: false });
-    const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL || req.get("origin") || "http://localhost:3000").replace(/\/$/, "");
-    setupUrl = `${frontendUrl}/set-password/${resetToken}`;
     emailSent = await sendEmail(
       patient.email,
       "Your MediCare patient account is ready",
-      `Dr. ${req.user.name || "your doctor"} created your MediCare patient account. Create your password using this link (expires in 15 minutes):\n\n${setupUrl}`
+      `Dr. ${req.user.name || "your doctor"} created your MediCare patient account. Sign in with this email address and password:\n\nEmail: ${patient.email}\nPassword: ${password}\n\nFor your security, please change your password after you log in.`
     );
+    if (!emailSent) {
+      await User.deleteOne({ _id: patient._id });
+      return res.status(503).json({ msg: "The patient account email could not be sent. No account was created; check email configuration and try again." });
+    }
   }
 
   await DoctorPatient.findOneAndUpdate(
     { doctor: doctorId, patient: patient._id },
-    { $setOnInsert: { doctor: doctorId, patient: patient._id } },
+    { $set: { source: "registered" }, $setOnInsert: { doctor: doctorId, patient: patient._id } },
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );
 
@@ -252,8 +269,7 @@ exports.registerDoctorPatient = async (req, res) => {
     patient: { _id: patient._id, name: patient.name, email: patient.email, phone: patient.phone || "" },
     created,
     emailSent,
-    setupUrl: created && !emailSent ? setupUrl : undefined,
-    msg: created ? "Patient account created" : "Existing patient added to your patient list",
+    msg: created ? "Patient account created and login password emailed" : "Existing patient added to your patient list; their password was not changed",
   });
 };
 
@@ -287,6 +303,9 @@ exports.scheduleAppointment = async (req, res) => {
 
   if (!patientId || !date || !time) {
     return res.status(400).json({ msg: "Patient, date, and time are required" });
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < getToday()) {
+    return res.status(400).json({ msg: "Please choose today or a future appointment date" });
   }
 
   const doctor = await Doctor.findById(doctorId).select("unavailableDates");

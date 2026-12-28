@@ -17,7 +17,6 @@ const moduleLinks = [
   { title: "Order medicine", href: "/pharmacy", text: "Search pharmacy inventory and checkout." },
   { title: "Book lab tests", href: "/lab-tests", text: "Schedule lab tests and track bookings." },
   { title: "Track vitals", href: "/vitals", text: "Log BP, sugar, pulse, oxygen, and more." },
-  { title: "Lab tests", href: "/lab-tests", text: "Book home sample collection." },
   { title: "Care plans", href: "/care-plans", text: "Track daily recovery and wellness tasks." },
   { title: "Vaccinations", href: "/vaccinations", text: "Manage due doses and completed vaccines." },
   { title: "Medical ID", href: "/medical-id", text: "Keep emergency information ready." },
@@ -265,6 +264,25 @@ export default function DashboardPage() {
           </div>
         </div>
 
+      </section>
+
+      <section className="dashboard-bottom-grid">
+        <div className="dashboard-card module-card">
+          <div className="card-title">
+            <FaStethoscope aria-hidden="true" />
+            <h2>Care modules</h2>
+          </div>
+
+          <div className="module-grid">
+            {moduleLinks.map((item) => (
+              <Link href={item.href} key={item.href}>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
         <div className="dashboard-card notifications-preview">
           <div className="card-title">
             <FaBell aria-hidden="true" />
@@ -284,21 +302,6 @@ export default function DashboardPage() {
 
         </div>
 
-        <div className="dashboard-card module-card">
-          <div className="card-title">
-            <FaStethoscope aria-hidden="true" />
-            <h2>Care modules</h2>
-          </div>
-
-          <div className="module-grid">
-            {moduleLinks.map((item) => (
-              <Link href={item.href} key={item.href}>
-                <strong>{item.title}</strong>
-                <span>{item.text}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
       </section>
     </main>
   );

@@ -19,6 +19,7 @@ import { cancelAppointment, getMyAppointments } from "@/services/appointmentServ
 import { getProfile, updateProfile } from "@/services/authService";
 import AppointmentCard from "@/components/AppointmentCard";
 import { getCurrentUser } from "@/utils/auth";
+import { digitsOnlyPhone } from "@/utils/phoneValidation";
 import "@/styles/appointment.css";
 
 const roleLabels = {
@@ -174,18 +175,6 @@ export default function Profile() {
       .sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`))[0];
   }, [appointments]);
 
-  const completion = useMemo(() => {
-    const checks = [
-      Boolean(profile?.name),
-      Boolean(profile?.email),
-      Boolean(profile?.phone),
-      counts.all > 0,
-      counts.booked > 0,
-    ];
-
-    return Math.round((checks.filter(Boolean).length / checks.length) * 100);
-  }, [counts.all, counts.booked, profile]);
-
   const quickLinks = useMemo(() => {
     if (roleQuickLinks[profile?.role]) return roleQuickLinks[profile.role];
     return baseQuickLinks;
@@ -193,7 +182,7 @@ export default function Profile() {
 
   const handleFormChange = (event) => {
     const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: name === "phone" ? digitsOnlyPhone(value) : value }));
   };
 
   const handleProfileSubmit = async (event) => {
@@ -214,8 +203,6 @@ export default function Profile() {
   };
 
   const handleCancel = async (id) => {
-    if (!confirm("Cancel this appointment?")) return;
-
     try {
       await cancelAppointment(id);
       setAppointments(prev =>
@@ -321,8 +308,10 @@ export default function Profile() {
               value={form.phone}
               onChange={handleFormChange}
               autoComplete="tel"
-              inputMode="tel"
-              maxLength={20}
+              inputMode="numeric"
+              maxLength={10}
+              pattern="[0-9]{10}"
+              title="Enter exactly 10 digits, or leave blank."
               placeholder="Enter phone number"
             />
           </label>
@@ -331,24 +320,6 @@ export default function Profile() {
             {saving ? "Saving..." : "Save changes"}
           </button>
         </form>
-
-        <div className="profile-card">
-          <div className="profile-card-title">
-            <FaHeartbeat aria-hidden="true" />
-            <h2>Care readiness</h2>
-          </div>
-
-          <div className="profile-progress" aria-label={`Profile completion ${completion}%`}>
-            <strong>{completion}%</strong>
-            <span>complete</span>
-          </div>
-
-          <div className="profile-progress-track">
-            <span style={{ width: `${completion}%` }} />
-          </div>
-
-          <p>Add contact details and keep appointments active to improve your care profile.</p>
-        </div>
 
         <div className="profile-card">
           <div className="profile-card-title">

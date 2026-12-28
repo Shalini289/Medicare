@@ -1,0 +1,130 @@
+/* Shared layout constraints for phones and tablets. */
+.main-content, .main-content > *, .nav-links, .nav-right {
+  min-width: 0;
+}
+
+.main-content :is(input, select, textarea, button, img, video) {
+  max-width: 100%;
+}
+
+.main-content :is(h1, h2, h3, h4, p, dd, .patient-card, .admin-card, .order-row, .inventory-row) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .main-content :is(.admin-main, .doctor-section, .patient-grid, .patient-list-columns,
+    .pharmacy-grid, .rx-result-panel, .rx-upload-panel, .hospital-portal-layout,
+    .pathology-form-grid, .doctor-form-grid, .form-grid, .dashboard-card) {
+    min-width: 0;
+  }
+
+  .main-content :is(.doctors-grid, .services-grid, .pharmacy-grid, .patient-grid,
+    .orders-list, .appointments-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 22px 14px 36px;
+  }
+
+  .main-content :is(.doctor-portal-page, .rx-analyzer-page, .medical-id-page,
+    .hospital-portal-page, .pathology-page, .voice-assistant-page, .reminders-page,
+    .blood-donors-page, .care-plans-page, .lab-tests-page, .emergency-contacts-page) {
+    width: 100%;
+    padding-top: 12px;
+  }
+
+  .main-content :is(.admin-page, .doctor-portal-hero, .doctor-two-col,
+    .patient-list-columns, .doctor-form-grid, .medicine-row, .availability-row,
+    .appointment-list article, .rx-analyzer-hero, .rx-analyzer-layout, .rx-alert-grid,
+    .rx-medicine-grid, .medical-id-hero, .medical-id-layout, .hospital-portal-layout,
+    .hospital-portal-form-grid, .pathology-form-grid, .pathology-test-form,
+    .voice-hero, .voice-layout, .voice-info-grid, .security-grid, .lab-hero, .lab-layout,
+    .lab-tools, .lab-booking, .care-plans-hero, .care-plans-layout, .emergency-hero,
+    .emergency-grid, .emergency-contact-row, .vitals-hero, .vitals-layout,
+    .reminders-layout, .reminder-card, .emergency-contacts-layout, .form-grid,
+    .contact-line, .medicine-admin-form, .inventory-row, .order-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main-content :is(.doctor-stat-grid, .stats-grid, .hospital-portal-stats,
+    .pathology-stats, .reminder-stats, .rx-analyzer-summary, .vital-summary, .lab-stats,
+    .care-plan-stats) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-content :is(.doctor-section, .rx-upload-panel, .rx-result-panel,
+    .admin-sidebar, .admin-card, .patient-card, .login-card, .booking-card) {
+    padding: 16px;
+  }
+
+  .main-content :is(.admin-heading, .hospital-portal-hero, .pathology-hero,
+    .reports-header, .report-card__head, .appointment-top, .appointment-footer,
+    .booking-banner__inner, .hero-content, .call-controls) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .main-content :is(.doctor-controls, .pharmacy-tools, .barcode-tools,
+    .hero-actions, .booking-banner__actions, .cart-actions, .admin-card-actions,
+    .reminder-actions, .call-controls div) {
+    flex-wrap: wrap;
+  }
+
+  .main-content :is(.pharmacy-tools, .doctor-controls, .barcode-tools) > :is(input, select) {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .main-content :is(.pharmacy-layout, .booking-banner__inner, .hero-content) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .navbar .nav-submenu button {
+    white-space: normal;
+  }
+
+  .navbar .nav-links {
+    overscroll-behavior: contain;
+  }
+
+  .notif-dropdown {
+    max-height: min(60dvh, 420px);
+    overflow-y: auto;
+  }
+
+  .main-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: max(16px, 1em);
+  }
+
+  .main-content :is(.analysis-table, table) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content { padding-inline: 10px; }
+  .main-content :is(.rx-analyzer-summary, .patient-card dl, .security-rules) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .main-content :is(.admin-card-actions, .appointment-footer, .call-controls div) > button {
+    flex: 1 1 100%;
+  }
+  .main-content :is(.booking-page, .login-page) { padding: 12px 0; }
+  .main-content :is(.lab-stats, .care-plan-stats, .vital-summary) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .navbar { gap: 6px; }
+  .navbar .nav-right { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

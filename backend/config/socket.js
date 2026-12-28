@@ -1,10 +1,24 @@
 let io;
+const jwt = require("jsonwebtoken");
 
 const initSocket = (server) => {
   const { Server } = require("socket.io");
 
   io = new Server(server, {
     cors: { origin: "*" }
+  });
+
+  io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+    if (!token) return next();
+    try {
+      const user = jwt.verify(token, process.env.JWT_SECRET);
+      if (!user.id) return next(new Error("Invalid session"));
+      socket.data.userId = String(user.id);
+      return next();
+    } catch {
+      return next(new Error("Invalid session"));
+    }
   });
 
   const leaveVideoRoom = (socket) => {
@@ -19,25 +33,23 @@ const initSocket = (server) => {
 
   io.on("connection", (socket) => {
     console.log("Socket connected:", socket.id);
-
-    socket.on("sendMessage", (msg) => {
-      io.emit("receiveMessage", msg);
-    });
+    if (socket.data.userId) socket.join(`user:${socket.data.userId}`);
 
     socket.on("joinVideoRoom", ({ roomId, user } = {}) => {
-      if (!roomId) return;
+      if (typeof roomId !== "string" || !roomId) return;
 
       leaveVideoRoom(socket);
 
-      socket.join(roomId);
-      socket.data.videoRoomId = roomId;
+      const videoRoom = `video:${roomId}`;
+      socket.join(videoRoom);
+      socket.data.videoRoomId = videoRoom;
       socket.data.videoUser = user || {};
 
-      const peers = Array.from(io.sockets.adapter.rooms.get(roomId) || [])
+      const peers = Array.from(io.sockets.adapter.rooms.get(videoRoom) || [])
         .filter((id) => id !== socket.id);
 
       socket.emit("videoRoomUsers", { users: peers });
-      socket.to(roomId).emit("videoUserJoined", {
+      socket.to(videoRoom).emit("videoUserJoined", {
         socketId: socket.id,
         user: socket.data.videoUser
       });

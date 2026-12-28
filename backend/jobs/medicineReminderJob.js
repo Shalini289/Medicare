@@ -1,67 +1,32 @@
 const cron = require("node-cron");
 const MedicineLog = require("../models/MedicineLog");
-const sendSMS = require("../utils/sendSMS");
+const publishNotification = require("../utils/publishNotification");
+const { getLocalClock, medicineSlot } = require("../utils/reminderSchedule");
 
-const getTodayRange = () => {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-
-  const end = new Date(start);
-  end.setDate(end.getDate() + 1);
-
-  return { start, end };
-};
-
-const startMedicineReminder = () => {
-  cron.schedule("* * * * *", async () => {
-    console.log("Medicine reminder job");
-
-    const now = new Date();
-    const currentTime = now.toTimeString().slice(0, 5);
-    const startOfMinute = new Date(now);
-    startOfMinute.setSeconds(0, 0);
-    const { start, end } = getTodayRange();
-
-    const reminders = await MedicineLog.find({
-      active: true,
-      time: currentTime,
-      startDate: { $lte: now },
-      $and: [
-        {
-          $or: [
-            { endDate: { $exists: false } },
-            { endDate: null },
-            { endDate: { $gte: start } },
-          ],
-        },
-        {
-          $or: [
-            { lastReminderSentAt: { $exists: false } },
-            { lastReminderSentAt: null },
-            { lastReminderSentAt: { $lt: startOfMinute } },
-          ],
-        },
-        {
-          $or: [
-            { lastTakenAt: { $exists: false } },
-            { lastTakenAt: null },
-            { lastTakenAt: { $lt: start } },
-            { frequency: "as-needed" },
-          ],
-        },
-      ],
-    }).populate("user");
-
-    for (const reminder of reminders) {
-      if (reminder.user?.phone) {
-        await sendSMS(
-          reminder.user.phone,
-          `Reminder: Take your ${reminder.medicine}${reminder.dosage ? ` (${reminder.dosage})` : ""}.`
-        );
+const startMedicineReminder = (io) => {
+  const timeZone = process.env.APP_TIME_ZONE || "Asia/Kolkata";
+  return cron.schedule("* * * * *", async () => {
+    try {
+      const clock = getLocalClock(new Date(), timeZone);
+      const reminders = await MedicineLog.find({ active: true, frequency: { $ne: "as-needed" } })
+        .populate("user", "_id");
+      for (const reminder of reminders) {
+        try {
+          const slot = medicineSlot(reminder, clock, timeZone);
+          if (!slot || !reminder.user?._id) continue;
+          const notification = await publishNotification(io, {
+            user: reminder.user._id, title: "Medicine reminder",
+            message: `It is time for your scheduled ${reminder.medicine} reminder.`,
+            type: "reminder", href: "/reminders",
+          }, `medicine:${reminder._id}:${slot}`);
+          if (!notification) continue;
+          await MedicineLog.updateOne({ _id: reminder._id }, { lastReminderSentAt: new Date() });
+        } catch {
+          console.error("Could not process a medicine reminder");
+        }
       }
-
-      reminder.lastReminderSentAt = now;
-      await reminder.save();
+    } catch {
+      console.error("Could not load medicine reminders");
     }
   });
 };

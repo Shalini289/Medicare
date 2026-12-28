@@ -12,7 +12,7 @@ import {
   updateMedicine,
   updatePharmacyOrderStatus,
 } from "@/services/pharmacyService";
-import { createPaymentOrder } from "@/services/paymentService";
+import { createPaymentOrder, verifyPayment } from "@/services/paymentService";
 import { getCurrentUser } from "@/utils/auth";
 import MedicineCard from "@/components/MedicineCard";
 import Cart from "@/components/Cart";
@@ -32,6 +32,25 @@ const blankMedicine = {
   image: "",
 };
 
+const loadRazorpay = () => new Promise((resolve, reject) => {
+  if (window.Razorpay) return resolve();
+  const script = document.createElement("script");
+  script.src = "https://checkout.razorpay.com/v1/checkout.js";
+  const timeout = window.setTimeout(() => fail(), 15000);
+  const fail = () => {
+    window.clearTimeout(timeout);
+    script.remove();
+    reject(new Error("Razorpay checkout could not load. Check your internet connection."));
+  };
+  script.onerror = fail;
+  script.onload = () => {
+    window.clearTimeout(timeout);
+    if (window.Razorpay) resolve();
+    else fail();
+  };
+  document.head.appendChild(script);
+});
+
 export default function Pharmacy() {
   const [data, setData] = useState([]);
   const [alerts, setAlerts] = useState({ lowStock: [], expiringSoon: [] });
@@ -45,6 +64,7 @@ export default function Pharmacy() {
   const [medicineForm, setMedicineForm] = useState(blankMedicine);
   const [editingId, setEditingId] = useState("");
   const [saving, setSaving] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
 
   const isPharmacyStaff = ["pharmacy", "admin"].includes(currentUser?.role);
 
@@ -260,6 +280,7 @@ export default function Pharmacy() {
   };
 
   const checkout = async () => {
+    if (checkingOut) return;
     if (cart.length === 0) {
       setMessage("Your cart is empty.");
       return;
@@ -276,25 +297,30 @@ export default function Pharmacy() {
       medicine: item._id,
       quantity: item.quantity,
     }));
-    const total = cart.reduce((sum, item) => sum + Number(item.price || 0) * item.quantity, 0);
-
+    setCheckingOut(true);
     try {
       setMessage("");
-      const paymentOrder = await createPaymentOrder(total);
-      const order = await placeOrder({
-        items: orderItems,
-        paymentId: paymentOrder.id,
+      await loadRazorpay();
+      const paymentOrder = await createPaymentOrder(orderItems);
+      const payment = await new Promise((resolve, reject) => {
+        const checkoutWindow = new window.Razorpay({
+          key: paymentOrder.keyId, amount: paymentOrder.amount, currency: paymentOrder.currency,
+          order_id: paymentOrder.id, name: "MediCare", description: "Pharmacy order",
+          handler: resolve,
+          modal: { ondismiss: () => reject(new Error("Payment cancelled.")) },
+        });
+        checkoutWindow.on("payment.failed", (response) => reject(new Error(response.error?.description || "Payment failed.")));
+        checkoutWindow.open();
       });
-
-      setMessage(
-        paymentOrder.mock
-          ? `Order placed with demo payment. Total: Rs ${order.total || 0}`
-          : `Order placed. Payment order: ${paymentOrder.id}. Total: Rs ${order.total || 0}`
-      );
+      const verified = await verifyPayment(payment);
+      const order = await placeOrder({ paymentId: verified.paymentId, gatewayOrderId: paymentOrder.id });
+      setMessage(`Payment verified. Order placed. Total: Rs ${order.total || 0}`);
       clearCart();
       await loadPharmacyData(false);
     } catch (err) {
       setMessage(err.message || "Order or payment failed. Please check stock and payment setup.");
+    } finally {
+      setCheckingOut(false);
     }
   };
 
@@ -302,16 +328,6 @@ export default function Pharmacy() {
     <div className="pharmacy-page">
       <h1>Pharmacy</h1>
 
-      <div className="pharmacy-alerts">
-        <div>
-          <strong>{alerts.lowStock?.length || 0}</strong>
-          <span>Low stock alerts</span>
-        </div>
-        <div>
-          <strong>{alerts.expiringSoon?.length || 0}</strong>
-          <span>Expiry alerts</span>
-        </div>
-      </div>
 
       {message && <p className="pharmacy-message">{message}</p>}
 
@@ -335,7 +351,7 @@ export default function Pharmacy() {
           value={barcode}
           onChange={(e) => setBarcode(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && scanBarcode()}
-          placeholder="Scan or enter barcode"
+          placeholder="enter barcode"
         />
         <button onClick={scanBarcode}>Find by Barcode</button>
       </div>
@@ -425,6 +441,7 @@ export default function Pharmacy() {
 
         <Cart
           cart={cart}
+          checkingOut={checkingOut}
           checkout={checkout}
           updateQuantity={updateQuantity}
           remove={remove}

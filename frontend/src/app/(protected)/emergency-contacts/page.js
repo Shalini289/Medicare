@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaPhoneAlt, FaPlus, FaSms, FaTrash } from "react-icons/fa";
+import { FaPhoneAlt, FaPlus, FaTrash } from "react-icons/fa";
 import {
   getEmergencyContacts,
   saveEmergencyContacts,
   sendEmergencyAlert,
 } from "@/services/medicalProfileService";
 import "@/styles/emergencyContacts.css";
+import { digitsOnlyPhone, phoneError } from "@/utils/phoneValidation";
 
 const createClientId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -18,7 +19,7 @@ const createEmptyContact = () => ({
   phone: "",
 });
 
-const sanitizePhone = (phone) => String(phone || "").replace(/[^\d+]/g, "");
+const sanitizePhone = (phone) => String(phone || "").replace(/\D/g, "");
 
 export default function EmergencyContactsPage() {
   const [contacts, setContacts] = useState([createEmptyContact()]);
@@ -85,9 +86,9 @@ export default function EmergencyContactsPage() {
       setError("Add at least one emergency contact before saving.");
       return;
     }
-    const hasIncompleteContact = filledContacts.some((contact) => !contact.name.trim() || !contact.relation.trim() || contact.phone.replace(/\D/g, "").length < 7);
+    const hasIncompleteContact = filledContacts.some((contact) => !contact.name.trim() || !contact.relation.trim() || phoneError(contact.phone, "Contact phone", { required: true }));
     if (hasIncompleteContact) {
-      setError("Complete each emergency contact with a name, relation, and valid phone number, or remove the empty row.");
+      setError("Complete each emergency contact with a name, relation, and exactly 10 digit phone number, or remove the empty row.");
       return;
     }
     setSaving(true);
@@ -132,17 +133,13 @@ export default function EmergencyContactsPage() {
       }
 
       await sendEmergencyAlert({ location });
-      setMessage("Emergency alert recorded. Use call or SMS to contact your emergency person now.");
+      setMessage("Emergency alert recorded. Call your emergency contact now.");
     } catch (err) {
       setError(err.message || "Could not record emergency alert");
     } finally {
       setAlerting(false);
     }
   };
-
-  const smsText = encodeURIComponent(
-    `Emergency. I need help. Blood group: ${medicalSummary.bloodGroup || "not set"}.`
-  );
 
   return (
     <main className="emergency-page">
@@ -175,9 +172,6 @@ export default function EmergencyContactsPage() {
               <div className="quick-actions">
                 <a href={`tel:${sanitizePhone(primaryContact.phone)}`}>
                   <FaPhoneAlt aria-hidden="true" /> Call
-                </a>
-                <a href={`sms:${sanitizePhone(primaryContact.phone)}?body=${smsText}`}>
-                  <FaSms aria-hidden="true" /> SMS
                 </a>
               </div>
             </div>
@@ -249,13 +243,14 @@ export default function EmergencyContactsPage() {
                 Phone
                 <input
                   type="tel"
-                  inputMode="tel"
+                  inputMode="numeric"
                   autoComplete="tel"
+                  maxLength={10}
                   value={contact.phone}
                   required={Boolean(contact.name || contact.relation)}
-                  pattern="[+0-9() .-]{7,20}"
-                  title="Enter a valid phone number."
-                  onChange={(event) => updateContact(index, "phone", event.target.value)}
+                  pattern="[0-9]{10}"
+                  title="Enter exactly 10 digits."
+                  onChange={(event) => updateContact(index, "phone", digitsOnlyPhone(event.target.value))}
                   placeholder="Enter phone number"
                 />
               </label>

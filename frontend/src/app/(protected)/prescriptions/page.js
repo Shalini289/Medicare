@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
+import Link from "next/link";
 import { FaFilePrescription, FaPrint } from "react-icons/fa";
 import { getPrescriptions } from "@/services/prescriptionService";
+import { getCurrentUser } from "@/utils/auth";
 import "@/styles/prescriptions.css";
 
 export default function PrescriptionsPage() {
@@ -10,6 +13,7 @@ export default function PrescriptionsPage() {
   const [filter, setFilter] = useState("active");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [printPrescription, setPrintPrescription] = useState(null);
 
   const loadPrescriptions = useCallback(async () => {
     setLoading(true);
@@ -30,6 +34,30 @@ export default function PrescriptionsPage() {
       loadPrescriptions();
     });
   }, [loadPrescriptions]);
+
+  useEffect(() => {
+    const finishPrint = () => {
+      document.body.classList.remove("printing-prescription");
+      setPrintPrescription(null);
+    };
+    window.addEventListener("afterprint", finishPrint);
+    return () => {
+      window.removeEventListener("afterprint", finishPrint);
+      document.body.classList.remove("printing-prescription");
+    };
+  }, []);
+
+  const printSelectedPrescription = (prescription) => {
+    flushSync(() => setPrintPrescription(prescription));
+    document.body.classList.add("printing-prescription");
+    try {
+      window.print();
+    } catch {
+      document.body.classList.remove("printing-prescription");
+      setPrintPrescription(null);
+      setError("Could not open the print dialog. Please try again.");
+    }
+  };
 
   const visiblePrescriptions = useMemo(() => {
     if (filter === "all") return prescriptions;
@@ -107,7 +135,8 @@ export default function PrescriptionsPage() {
                       </div>
 
                       <div className="prescription-actions">
-                        <button title="Print digital prescription" onClick={() => window.print()}>
+                        <button type="button" title="Print digital prescription" aria-label="Print digital prescription"
+                          onClick={() => printSelectedPrescription(prescription)}>
                           <FaPrint aria-hidden="true" />
                         </button>
                       </div>
@@ -156,6 +185,45 @@ export default function PrescriptionsPage() {
           )}
         </div>
       </section>
+      {printPrescription && createPortal(
+        <PrescriptionPrintSheet prescription={printPrescription} patientName={getCurrentUser()?.name} />,
+        document.body
+      )}
     </main>
   );
+}
+
+function PrescriptionPrintSheet({ prescription: rx, patientName }) {
+  const date = (value) => value ? new Date(value).toLocaleDateString() : "—";
+  const doctor = rx.doctor?.name || rx.doctorName || "Doctor";
+  return <div id="prescription-print-root">
+    <header>
+      <h1>Medical Prescription</h1>
+      <p>{rx.doctor?.hospital || "MediCare"}</p>
+    </header>
+    <section className="print-rx-details">
+      <p><strong>Patient</strong> {patientName || "—"}</p>
+      <p><strong>Doctor</strong> {doctor}</p>
+      <p><strong>Issued</strong> {date(rx.issuedDate)}</p>
+      <p><strong>Reference</strong> {rx.prescriptionCode || "—"}</p>
+      {rx.doctor?.specialization && <p><strong>Specialization</strong> {rx.doctor.specialization}</p>}
+      {rx.diagnosis && <p><strong>Diagnosis</strong> {rx.diagnosis}</p>}
+    </section>
+    <section>
+      <h2>Prescribed medicines</h2>
+      <table>
+        <thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr></thead>
+        <tbody>{rx.medicines?.map((medicine, index) => <tr key={medicine._id || index}>
+          <td>{medicine.name}</td><td>{medicine.dosage || "—"}</td>
+          <td>{medicine.frequency || "—"}</td><td>{medicine.duration || "—"}</td>
+          <td>{medicine.instructions || "—"}</td>
+        </tr>)}</tbody>
+      </table>
+    </section>
+    {rx.patientInstructions && <section><h2>Patient instructions</h2><p>{rx.patientInstructions}</p></section>}
+    {rx.validUntil && <p><strong>Valid until</strong> {date(rx.validUntil)}</p>}
+    {rx.followUpDate && <p><strong>Follow-up</strong> {date(rx.followUpDate)}</p>}
+    {rx.notes && <section><h2>Notes</h2><p>{rx.notes}</p></section>}
+    {rx.digitalSignature && <p className="print-rx-signature">Signed by {rx.digitalSignature}</p>}
+  </div>;
 }

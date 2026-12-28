@@ -7,6 +7,7 @@ import {
   saveMedicalProfile,
 } from "@/services/medicalProfileService";
 import "@/styles/medicalId.css";
+import { digitsOnlyPhone, phoneError } from "@/utils/phoneValidation";
 
 const createClientId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -126,7 +127,7 @@ export default function MedicalIdPage() {
     setForm((current) => ({
       ...current,
       emergencyContacts: current.emergencyContacts.map((contact, itemIndex) =>
-        itemIndex === index ? { ...contact, [field]: value } : contact
+        itemIndex === index ? { ...contact, [field]: field === "phone" ? digitsOnlyPhone(value) : value } : contact
       ),
     }));
   };
@@ -173,6 +174,16 @@ export default function MedicalIdPage() {
     setSaving(true);
     setError("");
     setMessage("");
+
+    const invalidContact = form.emergencyContacts.find((contact) =>
+      (contact.name || contact.relation || contact.phone) &&
+      (!contact.name?.trim() || !contact.relation?.trim() || phoneError(contact.phone, "Contact phone", { required: true }))
+    );
+    if (invalidContact) {
+      setError("Complete each emergency contact with a name, relation, and exactly 10 digit phone number, or remove the empty row.");
+      setSaving(false);
+      return;
+    }
 
     try {
       const payload = {
@@ -415,9 +426,14 @@ export default function MedicalIdPage() {
                   placeholder="Relation"
                 />
                 <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
                   value={contact.phone}
-                  onChange={(event) => updateContact(index, "phone", event.target.value)}
+                  onChange={(event) => updateContact(index, "phone", digitsOnlyPhone(event.target.value))}
                   placeholder="Phone"
+                  title="Enter exactly 10 digits."
                 />
                 <button type="button" title="Remove contact" onClick={() => removeContact(index)}>
                   <FaTrash aria-hidden="true" />

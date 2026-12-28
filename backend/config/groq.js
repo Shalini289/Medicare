@@ -11,3 +11,4 @@ const createGroqClient = () => {
 };
 
 module.exports = createGroqClient;
+module.exports.model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b";

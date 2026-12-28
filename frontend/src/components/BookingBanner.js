@@ -8,7 +8,7 @@ export default function BookingBanner() {
           <div className="section-tag" style={{ marginBottom: "0.75rem" }}>Get started today</div>
           <h2 className="booking-banner__heading">Ready to feel better?</h2>
           <p className="booking-banner__sub">
-            Search from 850+ doctors across 30 specialisations. Appointments available today.
+            Browse doctors and request an appointment that fits your needs.
           </p>
           <div className="booking-banner__actions">
             <Link href="/booking" className="btn-primary btn-large">Book an Appointment</Link>
@@ -19,10 +19,6 @@ export default function BookingBanner() {
           <div className="booking-banner__circle booking-banner__circle--1" />
           <div className="booking-banner__circle booking-banner__circle--2" />
           <div className="booking-banner__circle booking-banner__circle--3" />
-          <div className="booking-banner__stat">
-            <span className="booking-banner__stat-num">50k+</span>
-            <span className="booking-banner__stat-label">Happy patients</span>
-          </div>
         </div>
       </div>
     </section>

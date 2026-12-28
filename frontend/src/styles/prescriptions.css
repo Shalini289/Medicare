@@ -353,3 +353,47 @@
     display: grid;
   }
 }
+
+#prescription-print-root { display: none; }
+
+@media print {
+  body.printing-prescription {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+  body.printing-prescription > :not(#prescription-print-root) { display: none !important; }
+  body.printing-prescription #prescription-print-root,
+  body.printing-prescription #prescription-print-root * {
+    visibility: visible !important;
+    color: #111 !important;
+  }
+  body.printing-prescription #prescription-print-root {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    padding: 12mm;
+    font: 11pt/1.45 Arial, sans-serif;
+    background: white;
+    box-shadow: none;
+  }
+  #prescription-print-root header {
+    border-bottom: 2px solid #222;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  #prescription-print-root h1 { font-size: 22pt; margin: 0 0 3px; }
+  #prescription-print-root h2 { font-size: 14pt; margin: 18px 0 8px; }
+  #prescription-print-root p { margin: 4px 0; }
+  #prescription-print-root .print-rx-details strong { display: inline-block; min-width: 95px; }
+  #prescription-print-root table { width: 100%; border-collapse: collapse; }
+  #prescription-print-root th, #prescription-print-root td {
+    border: 1px solid #777;
+    padding: 7px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  #prescription-print-root tr { break-inside: avoid; }
+  #prescription-print-root .print-rx-signature { margin-top: 24px; }
+}
