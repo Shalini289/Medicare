@@ -8,7 +8,7 @@
 /* ===== TITLE ===== */
 .order-page h2 {
   font-size: 30px;
-  color: #d4708f;
+  color: #238184;
   margin-bottom: 25px;
 }
 
@@ -24,12 +24,12 @@
   background: white;
   padding: 20px;
   border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(212,112,143,0.08);
+  box-shadow: 0 10px 30px rgba(35, 129, 132, 0.08);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  border: 1px solid #f8dbe4;
+  border: 1px solid #d6e7e6;
   transition: 0.3s;
 }
 
@@ -77,7 +77,7 @@
 .order-card button {
   padding: 10px 18px;
   border: none;
-  background: linear-gradient(135deg, #d4708f, #b85c7b);
+  background: linear-gradient(135deg, #238184, #086a6f);
   color: white;
   border-radius: 10px;
   cursor: pointer;
@@ -102,7 +102,7 @@
 }
 
 .order-tools select {
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 10px;
   background: white;
   padding: 10px 12px;
@@ -116,9 +116,9 @@
 }
 
 .order-items span {
-  background: #fff0f5;
+  background: #eef6f5;
   border-radius: 999px;
-  color: #8d3f59;
+  color: #075a60;
   font-size: 12px;
   padding: 5px 8px;
 }

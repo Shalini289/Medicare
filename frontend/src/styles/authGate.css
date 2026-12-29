@@ -4,7 +4,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(to bottom, #fff6f9, #ffffff);
+  background: linear-gradient(to bottom, #f4f9f8, #ffffff);
 }
 
 /* ===== CARD ===== */
@@ -30,7 +30,7 @@
   margin-top: 10px;
   font-size: 22px;
   font-weight: 600;
-  color: #D4708F;
+  color: #238184;
 }
 
 /* ===== SPINNER ===== */
@@ -42,7 +42,7 @@
   width: 30px;
   height: 30px;
   border: 3px solid #eee;
-  border-top: 3px solid #D4708F;
+  border-top: 3px solid #238184;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

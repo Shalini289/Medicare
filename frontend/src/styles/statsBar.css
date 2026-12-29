@@ -1,6 +1,6 @@
 /* ===== BAR ===== */
 .stats-bar {
-  background: linear-gradient(135deg, #fff0f4, #ffffff);
+  background: linear-gradient(135deg, #eef6f5, #ffffff);
   padding: 50px 20px;
 }
 
@@ -30,7 +30,7 @@
 /* ===== NUMBER ===== */
 .stat-card h2 {
   font-size: 28px;
-  color: #D4708F;
+  color: #238184;
 }
 
 /* ===== LABEL ===== */

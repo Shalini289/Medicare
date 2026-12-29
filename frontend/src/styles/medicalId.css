@@ -179,7 +179,7 @@
   padding: 10px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .history-line {
@@ -188,7 +188,7 @@
   padding: 14px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .history-line > input,

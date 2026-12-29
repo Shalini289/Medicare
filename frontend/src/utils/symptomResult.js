@@ -27,5 +27,9 @@ export const normalizeSymptomResult = (value) => {
   return {
     conditions: list(data.conditions), advice: list(data.advice), nextSteps: list(data.nextSteps), urgency,
     summary: /\x60\x60\x60|^\s*[\[{]/.test(summary) ? "" : summary,
+    ...(Array.isArray(data.sources) ? { sources: data.sources.filter((source) =>
+      typeof source?.title === "string" && typeof source?.source === "string" &&
+      /^https:\/\/(?:www\.)?medlineplus\.gov\//.test(source.source)) } : {}),
+    ...(typeof data.aiStatus === "string" ? { aiStatus: data.aiStatus } : {}),
   };
 };

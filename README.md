@@ -1,6 +1,28 @@
 # MediCare
 
-MediCare is a healthcare services web application. The frontend uses Next.js and React. The backend is an Express API with MongoDB, JWT authentication, and Socket.IO for realtime updates.
+MediCare is a full-stack healthcare services platform that brings patient care and provider operations into one web application. Patients can find doctors, request appointments, manage health information, order medicines, and book lab tests. Doctors and other healthcare staff use dedicated workspaces to manage their part of the care process.
+
+The frontend uses Next.js and React. The backend is a Node.js and Express API with MongoDB, JWT authentication, and Socket.IO for realtime updates.
+
+## System architecture
+
+![MediCare system architecture](assets/image1.png)
+
+The browser loads the Next.js application, which calls the Express API through frontend service modules. The API routes pass requests through middleware for authentication, role checks, and other shared concerns. Controllers apply business rules and use Mongoose models to read and write MongoDB documents. Socket.IO provides a live connection for features such as chat and notifications. Scheduled backend jobs handle reminders and cleanup.
+
+The backend also connects to optional services for AI assistance, payments, and email when configured. Prescription and report processing can use PDF parsing and image OCR in the backend. See [architecture notes](docs/ARCHITECTURE.md) for more detail.
+
+## AI architecture
+
+![MediCare AI architecture](assets/medicare-ai-architecture.png)
+
+The diagram shows how report analysis, prescription analysis, and symptom checking use LangGraph, LangChain, local RAG retrieval, and optional Groq explanations. See the [agent workflow documentation](docs/REPORT_AGENTS.md) for setup and safety boundaries.
+
+## Use case diagram
+
+![MediCare use case diagram](assets/image.png)
+
+The diagram shows the main roles and the tasks available in their workspaces. Patients and doctors interact through appointments and care records. Pharmacy, pathology, and hospital staff manage their respective services, while administrators oversee platform operations.
 
 ## Project structure
 
@@ -42,13 +64,19 @@ The MongoDB database is not populated with demo records on startup. Add records 
 
 ## Requirements
 
-- Node.js 26.x (as specified by the package manifests)
-- npm
-- A reachable MongoDB instance, local or hosted
+- Node.js 26.x and npm (the package manifests specify Node.js 26.x)
+- MongoDB Community Server running locally, or a MongoDB Atlas connection string
+- MongoDB Compass is optional and can be used to inspect the database
 
 ## Local development
 
-### 1. Configure the backend
+### 1. Start MongoDB
+
+On Windows, install [MongoDB Community Server](https://www.mongodb.com/try/download/community) using the MSI installer and keep **Install MongoD as a Service** enabled. You can also install Compass from the installer. Check that the MongoDB service is running in `services.msc`.
+
+To inspect the local database in Compass, connect to `mongodb://localhost:27017`. The `medicare` database will appear after the application writes data. For an Atlas deployment, use its connection string in `MONGO_URI` instead.
+
+### 2. Configure the backend
 
 Create `backend/.env` with your local database and secrets:
 
@@ -61,14 +89,14 @@ FRONTEND_URL=http://localhost:3000
 APP_TIME_ZONE=Asia/Kolkata
 ```
 
-Email is sent through Nodemailer and Gmail SMTP. To enable account emails and password recovery, add:
+Email is sent through Nodemailer and Gmail SMTP. Configure it for admin registration, account emails, and password recovery:
 
 ```env
 EMAIL=your-address@gmail.com
 EMAIL_PASS=your-gmail-app-password
 ```
 
-`EMAIL_PASS` should be a Google App Password, not your regular Gmail password. Email settings are optional for starting the server, but email-dependent account flows will fail until they are configured.
+`EMAIL_PASS` should be a Google App Password, not your regular Gmail password. The server can start without email settings, but public admin registration fails if its email cannot be sent.
 
 Optional integrations:
 
@@ -78,7 +106,7 @@ RAZORPAY_KEY_ID=rzp_test_your_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 ```
 
-### 2. Configure the frontend
+### 3. Configure the frontend
 
 Create `frontend/.env.local`:
 
@@ -88,7 +116,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 
 The frontend also defaults to `http://localhost:5000` when opened on localhost, but setting this variable makes the connection explicit. For deployment, set it to the public backend URL.
 
-### 3. Install dependencies
+### 4. Install dependencies
 
 Open two terminals at the project root. In PowerShell, use `npm.cmd` if `npm` is blocked by the local script execution policy.
 
@@ -106,7 +134,7 @@ cd frontend
 npm.cmd install
 ```
 
-### 4. Start the application
+### 5. Start the application
 
 In the backend terminal:
 
@@ -123,6 +151,20 @@ npm.cmd run dev
 Open [http://localhost:3000](http://localhost:3000). The API runs at [http://localhost:5000](http://localhost:5000) by default; its root route returns an API status message. Keep both terminals running.
 
 The root scripts operate on the frontend only. Start the backend separately.
+
+### 6. Try the application
+
+1. Open `/register` to create an admin account. Use a Gmail address containing at least one digit before `@gmail.com` and a password with at least eight characters, including uppercase, lowercase, and a number. Configure email first.
+2. Sign in at `/login`. Use the admin workspace to create provider accounts. Doctors can register patients from the doctor workspace.
+3. Sign in with the relevant account to explore its workspace. A new database has no demo records, so create accounts and records before testing booking and provider workflows.
+
+If the backend reports a MongoDB connection error, check the service and `MONGO_URI`. If the frontend cannot reach the API, confirm the backend is running on port 5000 and check `NEXT_PUBLIC_API_URL`. Restart the affected server after changing its environment file.
+
+See [environment setup](ENV_SETUP.md) and the [development runbook](docs/RUNBOOK.md) for additional configuration and troubleshooting.
+
+### Optional multi-agent report analysis
+
+Report analysis, prescription analysis and the symptom checker support LangChain, LangGraph and local retrieval-augmented generation (RAG). To enable AI explanations, configure `GROQ_API_KEY` in `backend/.env` and run `npm.cmd run setup:report-model` from `backend/` after installing dependencies. See [agent setup and architecture](docs/REPORT_AGENTS.md) for the workflows, privacy controls and tests.
 
 ## Routes
 

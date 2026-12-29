@@ -24,6 +24,7 @@ export default function SymptomPage() {
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
   const [saveLocally, setSaveLocally] = useState(false);
+  const [useAI, setUseAI] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [loginRequired, setLoginRequired] = useState(false);
@@ -79,7 +80,7 @@ export default function SymptomPage() {
     setResult(null);
     setLoginRequired(false);
     try {
-      const response = await api("/api/ai/symptoms", "POST", { symptoms: composedSymptoms }, token);
+      const response = await api("/api/ai/symptoms", "POST", { symptoms: composedSymptoms, useAI }, token);
       const guidance = normalizeSymptomResult(response);
       if (!guidance) throw new Error("The guidance response could not be read. Please try again.");
       setResult(guidance);
@@ -134,7 +135,11 @@ export default function SymptomPage() {
           <input type="checkbox" checked={saveLocally} onChange={(event) => setSaveLocally(event.target.checked)} />
           Save this check on this device
         </label>
-        <p className="symptom-privacy">Your description is sent to the server and may be processed by an AI provider.</p>
+        <label className="symptom-save">
+          <input type="checkbox" checked={useAI} onChange={(event) => setUseAI(event.target.checked)} />
+          Allow AI explanations through Groq
+        </label>
+        <p className="symptom-privacy">Your description is sent to the server. If you opt in, recognized symptom categories may be sent to Groq for source-based education.</p>
         <button className="symptom-submit" type="submit" disabled={loading}>
           {loading ? "Checking symptoms…" : "Check symptoms"}
         </button>
@@ -157,6 +162,13 @@ export default function SymptomPage() {
           <GuidanceList title="Possible explanations" items={result.conditions} />
           <GuidanceList title="General advice" items={result.advice} />
           <GuidanceList title="Next steps" items={result.nextSteps} />
+          {result.sources?.length > 0 && <section className="symptom-guidance-section">
+            <h3>Sources</h3>
+            <ul>{result.sources.map((source) => <li key={source.id}>
+              <a href={source.source} target="_blank" rel="noreferrer">{source.title}</a>
+            </li>)}</ul>
+          </section>}
+          {result.aiStatus === "unavailable" && <p>Source-based AI guidance was unavailable. Local guidance is shown.</p>}
         </section>}
       </div>
 

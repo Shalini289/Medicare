@@ -101,7 +101,7 @@
   border: 1px dashed var(--primary);
   border-radius: 8px;
   padding: 18px;
-  background: #fff7fb;
+  background: #f5faf9;
   color: var(--primary);
   font-weight: 800;
   cursor: pointer;
@@ -226,8 +226,8 @@
   gap: 8px;
   border-radius: 8px;
   padding: 10px 12px;
-  background: #eef6ff;
-  color: #1d4ed8;
+  background: #edf5f4;
+  color: #086368;
   font-weight: 800;
 }
 
@@ -268,8 +268,8 @@
   margin-top: 14px;
   border-radius: 8px;
   padding: 16px;
-  background: #111827;
-  color: #f8fafc;
+  background: #132e31;
+  color: #f2f8f7;
   white-space: pre-wrap;
   line-height: 1.6;
 }

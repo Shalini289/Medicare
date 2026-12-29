@@ -96,7 +96,7 @@
 
 .hospital-rating-summary span {
   align-items: center;
-  color: #a64263;
+  color: #086066;
   display: inline-flex;
   font-weight: 800;
   gap: 5px;
@@ -123,7 +123,7 @@
 }
 
 .hospital-contact-info svg {
-  color: #a64263;
+  color: #086066;
   flex: 0 0 auto;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .hospital-rating-form {
-  border-top: 1px solid #f4d8e2;
+  border-top: 1px solid #cae0df;
   display: grid;
   gap: 10px;
   margin-top: 16px;
@@ -189,7 +189,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #d8c4cc;
+  color: #7cb6b6;
   cursor: pointer;
   display: inline-flex;
   font-size: 18px;
@@ -197,11 +197,11 @@
 }
 
 .hospital-rating-buttons button.active {
-  color: #c85f84;
+  color: #117277;
 }
 
 .hospital-rating-form textarea {
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 10px;
   min-height: 76px;
   padding: 10px 12px;
@@ -209,7 +209,7 @@
 }
 
 .hospital-rating-form > button {
-  background: #c85f84;
+  background: #117277;
   border: 0;
   border-radius: 10px;
   color: #fff;
@@ -219,7 +219,7 @@
 }
 
 .hospital-rating-form p {
-  color: #a64263;
+  color: #086066;
   font-size: 13px;
   font-weight: 700;
   margin: 0;

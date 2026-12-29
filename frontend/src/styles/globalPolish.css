@@ -26,21 +26,21 @@ body, html {
 
 /* ===== UI POLISH LAYER ===== */
 :root {
-  --bg: #fff9fb;
+  --bg: #f7fbfa;
   --surface: #ffffff;
-  --surface-soft: #fff3f7;
+  --surface-soft: #f1f7f6;
   --text: #28222a;
   --muted: #6f6670;
   --muted-text: #6f6670;
-  --border: #f0dbe3;
-  --border-color: #f0dbe3;
-  --primary: #c65f80;
-  --primary-dark: #9f3f61;
+  --border: #c8dfde;
+  --border-color: #c8dfde;
+  --primary: #107176;
+  --primary-dark: #075e63;
   --success: #2e7d32;
   --warning: #a04b00;
   --danger: #c62828;
-  --shadow: 0 16px 40px rgba(69, 34, 48, 0.08);
-  --soft-shadow: 0 16px 40px rgba(69, 34, 48, 0.08);
+  --shadow: 0 16px 40px rgba(22, 60, 64, 0.08);
+  --soft-shadow: 0 16px 40px rgba(22, 60, 64, 0.08);
 }
 
 html {
@@ -50,8 +50,8 @@ html {
 body,
 .app-body {
   background:
-    radial-gradient(circle at top left, rgba(255, 225, 235, 0.8), transparent 34rem),
-    linear-gradient(180deg, #fff9fb 0%, #ffffff 48%, #fffafa 100%);
+    radial-gradient(circle at top left, rgba(226, 238, 237, 0.8), transparent 34rem),
+    linear-gradient(180deg, #f7fbfa 0%, #ffffff 48%, #fffafa 100%);
   color: var(--text);
 }
 
@@ -103,7 +103,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(198, 95, 128, 0.12);
+  box-shadow: 0 0 0 4px rgba(16, 113, 118, 0.12);
   outline: none;
 }
 
@@ -125,7 +125,7 @@ textarea:focus {
 .add-btn:hover,
 .login-btn:hover,
 .signup-btn:hover {
-  box-shadow: 0 12px 24px rgba(198, 95, 128, 0.22);
+  box-shadow: 0 12px 24px rgba(16, 113, 118, 0.22);
   transform: translateY(-1px);
 }
 
@@ -152,7 +152,7 @@ textarea:focus {
 .signup-card,
 .service-card,
 .stat-card {
-  border: 1px solid rgba(240, 219, 227, 0.9);
+  border: 1px solid rgba(200, 223, 222, 0.9);
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
@@ -243,9 +243,9 @@ textarea:focus {
 .pharmacy-tools,
 .symptom-controls {
   background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(240, 219, 227, 0.9);
+  border: 1px solid rgba(200, 223, 222, 0.9);
   border-radius: 14px;
-  box-shadow: 0 10px 26px rgba(69, 34, 48, 0.04);
+  box-shadow: 0 10px 26px rgba(22, 60, 64, 0.04);
   padding: 12px;
 }
 

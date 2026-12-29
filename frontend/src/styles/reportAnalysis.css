@@ -35,7 +35,7 @@
   cursor: pointer;
 }
 .report-analysis-page button:disabled { opacity: .6; cursor: wait; }
-.report-analysis-note { color: #476167; font-size: .94rem; }
+.report-analysis-note { color: #075359; font-size: .94rem; }
 .report-analysis-error { color: #a32920; }
 .report-analysis-table { overflow-x: auto; }
 .report-analysis-table table { width: 100%; border-collapse: collapse; text-align: left; }

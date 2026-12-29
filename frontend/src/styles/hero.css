@@ -1,7 +1,7 @@
 /* ===== HERO ===== */
 .hero {
   padding: 80px 20px;
-  background: linear-gradient(135deg, #fff0f4, #ffffff);
+  background: linear-gradient(135deg, #eef6f5, #ffffff);
 }
 
 /* ===== LAYOUT ===== */
@@ -21,7 +21,7 @@
 }
 
 .hero-text span {
-  color: #D4708F;
+  color: #238184;
 }
 
 .hero-text p {

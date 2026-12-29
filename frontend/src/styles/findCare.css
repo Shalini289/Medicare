@@ -75,7 +75,7 @@
 }
 
 .find-care-summary span {
-  background: #fff7fb;
+  background: #f5faf9;
   border-radius: 999px;
   font-weight: 800;
   padding: 8px 11px;
@@ -95,7 +95,7 @@
 
 .find-care-card__icon {
   align-items: center;
-  background: #fff2f6;
+  background: #f0f7f6;
   border-radius: 8px;
   color: var(--primary-dark);
   display: inline-flex;

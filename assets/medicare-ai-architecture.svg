@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="title desc">
+<title id="title">MediCare AI architecture</title>
+<desc id="desc">Three healthcare tools share authenticated APIs, LangGraph workflows, local retrieval and Groq education and review calls.</desc>
+<defs>
+<linearGradient id="header" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123c41"/><stop offset="1" stop-color="#086b70"/></linearGradient>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#277d80"/></marker>
+<filter id="shadow" x="-10%" y="-15%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#18383c" flood-opacity=".10"/></filter>
+<style>
+text {font-family:"Segoe UI",Arial,sans-serif;fill:#18383c}
+.title {font-size:38px;font-weight:700;fill:white}
+.subtitle {font-size:19px;fill:#d5edeb}
+.eyebrow {font-size:14px;font-weight:700;letter-spacing:1.6px;fill:#086b70}
+.heading {font-size:25px;font-weight:700}
+.label {font-size:19px;font-weight:700}
+.body {font-size:17px;fill:#486168}
+.small {font-size:15px;fill:#486168}
+.panel {fill:white;stroke:#cbdedc;stroke-width:1.5}
+.tile {fill:#edf6f4;stroke:#c5dcd9;stroke-width:1.5}
+.flow {fill:none;stroke:#277d80;stroke-width:2.5;stroke-linejoin:round}
+.arrow {marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="1050" fill="#f3f8f7"/>
+<rect x="40" y="30" width="1520" height="98" rx="20" fill="url(#header)"/>
+<text x="70" y="75" class="title">MediCare · AI architecture</text>
+<text x="71" y="106" class="subtitle">Three healthcare tools · shared retrieval and multi-agent workflows</text>
+<g filter="url(#shadow)">
+<rect x="50" y="151" width="480" height="145" rx="16" class="panel"/>
+<rect x="560" y="151" width="480" height="145" rx="16" class="panel"/>
+<rect x="1070" y="151" width="480" height="145" rx="16" class="panel"/>
+</g>
+<text x="73" y="181" class="eyebrow">NEXT.JS · REPORTS</text>
+<text x="73" y="213" class="heading">Report analysis</text>
+<text x="73" y="245" class="body">Upload PDF or image</text>
+<text x="73" y="270" class="small">Backend OCR and reference-range comparison</text>
+<text x="583" y="181" class="eyebrow">NEXT.JS · PRESCRIPTIONS</text>
+<text x="583" y="213" class="heading">Prescription analyzer</text>
+<text x="583" y="245" class="body">Upload PDF or image</text>
+<text x="583" y="270" class="small">Backend extraction of medicine names</text>
+<text x="1093" y="181" class="eyebrow">NEXT.JS · SYMPTOMS</text>
+<text x="1093" y="213" class="heading">Symptom checker</text>
+<text x="1093" y="245" class="body">Enter symptoms and opt in to AI</text>
+<text x="1093" y="270" class="small">Local warning-sign check runs first</text>
+<path class="flow" d="M290 296V322H1310V296 M800 296V322"/>
+<path class="flow arrow" d="M800 322V346"/>
+<rect x="50" y="348" width="1500" height="80" rx="14" fill="#dceeea" stroke="#b5d4d0" stroke-width="1.5"/>
+<text x="74" y="379" class="label">Node.js + Express API</text>
+<text x="74" y="406" class="body">JWT authentication · input validation · consent · local fallback</text>
+<text x="795" y="379" class="small">POST /api/report-analysis</text>
+<text x="795" y="405" class="small">POST /api/prescriptions/analyze</text>
+<text x="1205" y="392" class="small">POST /api/ai/symptoms</text>
+<path class="flow arrow" d="M800 428V462"/>
+<rect x="50" y="465" width="970" height="325" rx="18" class="panel" filter="url(#shadow)"/>
+<text x="75" y="498" class="eyebrow">LANGGRAPH · WORKFLOW COORDINATION</text>
+<text x="75" y="530" class="heading">Specialized agents</text>
+<rect x="75" y="556" width="205" height="130" rx="13" class="tile"/>
+<rect x="309" y="556" width="205" height="130" rx="13" class="tile"/>
+<rect x="543" y="556" width="205" height="130" rx="13" class="tile"/>
+<rect x="777" y="556" width="215" height="130" rx="13" class="tile"/>
+<text x="90" y="588" class="label">Validation</text>
+<text x="90" y="617" class="small">Canonical topics</text>
+<text x="90" y="641" class="small">or report flags</text>
+<text x="324" y="588" class="label">Retrieval</text>
+<text x="324" y="617" class="small">Find matching</text>
+<text x="324" y="641" class="small">public notes</text>
+<text x="558" y="588" class="label">Education</text>
+<text x="558" y="617" class="small">Draft grounded</text>
+<text x="558" y="641" class="small">explanations</text>
+<text x="792" y="588" class="label">Safety review</text>
+<text x="792" y="617" class="small">Check sources and</text>
+<text x="792" y="641" class="small">review draft</text>
+<path class="flow arrow" d="M280 621H307"/>
+<path class="flow arrow" d="M514 621H541"/>
+<path class="flow arrow" d="M748 621H775"/>
+<text x="75" y="725" class="body">Report workflow adds numeric validation. Care workflow handles prescriptions and symptoms.</text>
+<text x="75" y="755" class="small">Failed checks or unavailable services → withhold AI output and retain local guidance.</text>
+<rect x="1070" y="465" width="480" height="325" rx="18" class="panel" filter="url(#shadow)"/>
+<text x="1094" y="498" class="eyebrow">SHARED SERVICES</text>
+<text x="1094" y="530" class="heading">RAG + language model</text>
+<rect x="1093" y="548" width="434" height="65" rx="10" class="tile"/>
+<text x="1110" y="574" class="label">Local knowledge index</text>
+<text x="1110" y="597" class="small">Curated notes with MedlinePlus links</text>
+<rect x="1093" y="624" width="434" height="65" rx="10" class="tile"/>
+<text x="1110" y="650" class="label">MiniLM embeddings</text>
+<text x="1110" y="673" class="small">Local vectors · similarity retrieval</text>
+<rect x="1093" y="700" width="434" height="65" rx="10" fill="#e0eeec" stroke="#a7c9c5" stroke-width="1.5"/>
+<text x="1110" y="726" class="label">LangChain + Groq</text>
+<text x="1110" y="749" class="small">Optional drafting and review calls</text>
+<path class="flow" d="M1020 621H1070" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<path class="flow arrow" d="M800 790V830"/>
+<rect x="50" y="833" width="1500" height="122" rx="16" class="panel" filter="url(#shadow)"/>
+<text x="75" y="865" class="eyebrow">RETURN TO NEXT.JS</text>
+<text x="75" y="897" class="heading">Source-linked education and local findings</text>
+<text x="75" y="926" class="body">Report table · medicine notes · symptom guidance · review warnings · fallback when AI is unavailable</text>
+<text x="50" y="994" class="small">Privacy · Canonical topics and flags are sent only after opt-in. Raw OCR and symptom text stay on the server in these workflows.</text>
+<text x="50" y="1021" class="small">Clinical boundary · Educational prototype. A clinician or pharmacist confirms medical decisions.</text>
+</svg>

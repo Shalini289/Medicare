@@ -15,9 +15,9 @@
 
 .admin-access-gate > div {
   background: #fff;
-  border: 1px solid #f0dbe3;
+  border: 1px solid #c8dfde;
   border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(69, 34, 48, 0.08);
+  box-shadow: 0 16px 40px rgba(22, 60, 64, 0.08);
   padding: 28px;
 }
 
@@ -33,9 +33,9 @@
 
 .admin-sidebar {
   align-self: start;
-  background: linear-gradient(180deg, #b44e70, #853653);
+  background: linear-gradient(180deg, #08666b, #07565c);
   border-radius: 18px;
-  box-shadow: 0 18px 45px rgba(69, 34, 48, 0.16);
+  box-shadow: 0 18px 45px rgba(22, 60, 64, 0.16);
   color: white;
   padding: 24px;
   position: sticky;
@@ -121,7 +121,7 @@
 
 .stat-card {
   background: #fff;
-  border-left: 5px solid #c65f80;
+  border-left: 5px solid #107176;
   padding: 22px;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .stat-card p {
-  color: #9f3f61;
+  color: #075e63;
   font-size: 30px;
   font-weight: 800;
 }
@@ -156,9 +156,9 @@
 .analytics-panel,
 .analytics-breakdown-card {
   background: #fff;
-  border: 1px solid #f0dbe3;
+  border: 1px solid #c8dfde;
   border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(69, 34, 48, 0.06);
+  box-shadow: 0 12px 32px rgba(22, 60, 64, 0.06);
   padding: 18px;
 }
 
@@ -181,9 +181,9 @@
 }
 
 .analytics-panel__head strong {
-  background: #fff2f6;
+  background: #f0f7f6;
   border-radius: 999px;
-  color: #9f3f61;
+  color: #075e63;
   flex: 0 0 auto;
   padding: 9px 12px;
 }
@@ -197,7 +197,7 @@
 }
 
 .analytics-breakdown-card p {
-  border-top: 1px solid #f7e5eb;
+  border-top: 1px solid #dfeceb;
   color: #6f6670;
   padding: 9px 0;
   text-transform: capitalize;
@@ -208,11 +208,11 @@
 }
 
 .analytics-breakdown-card strong {
-  color: #9f3f61;
+  color: #075e63;
 }
 
 .analytics-row {
-  border-top: 1px solid #f7e5eb;
+  border-top: 1px solid #dfeceb;
   padding: 12px 0;
 }
 
@@ -236,7 +236,7 @@
 }
 
 .analytics-row em {
-  color: #9f3f61;
+  color: #075e63;
   flex: 0 0 auto;
   font-style: normal;
   font-weight: 800;
@@ -262,9 +262,9 @@
 }
 
 .admin-section-title span {
-  background: #fff2f6;
+  background: #f0f7f6;
   border-radius: 999px;
-  color: #9f3f61;
+  color: #075e63;
   font-size: 13px;
   font-weight: 800;
   padding: 7px 10px;
@@ -300,9 +300,9 @@
 }
 
 .record-analysis-preview li {
-  background: #fff3f7;
+  background: #f1f7f6;
   border-radius: 8px;
-  color: #7a3150;
+  color: #085258;
   font-size: 13px;
   line-height: 1.4;
   padding: 8px;
@@ -319,9 +319,9 @@
 
 .admin-form {
   background: #fff;
-  border: 1px solid #f0dbe3;
+  border: 1px solid #c8dfde;
   border-radius: 16px;
-  box-shadow: 0 16px 40px rgba(69, 34, 48, 0.07);
+  box-shadow: 0 16px 40px rgba(22, 60, 64, 0.07);
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -335,7 +335,7 @@
 }
 
 .admin-form button {
-  background: linear-gradient(135deg, #c65f80, #9f3f61);
+  background: linear-gradient(135deg, #107176, #075e63);
   border: 0;
   border-radius: 10px;
   color: white;
@@ -359,7 +359,7 @@
 
 .admin-registration-page .admin-form input,
 .admin-registration-page .admin-form select {
-  border: 1px solid #f0dbe3;
+  border: 1px solid #c8dfde;
   border-radius: 10px;
   font: inherit;
   min-height: 44px;
@@ -387,9 +387,9 @@
 .admin-card {
   align-items: center;
   background: #fff;
-  border: 1px solid #f0dbe3;
+  border: 1px solid #c8dfde;
   border-radius: 14px;
-  box-shadow: 0 12px 32px rgba(69, 34, 48, 0.06);
+  box-shadow: 0 12px 32px rgba(22, 60, 64, 0.06);
   display: flex;
   gap: 16px;
   justify-content: space-between;
@@ -414,8 +414,8 @@
 }
 
 .admin-card button:first-child {
-  background: #fff2f6;
-  color: #9f3f61;
+  background: #f0f7f6;
+  color: #075e63;
 }
 
 .admin-card button:last-child {
@@ -424,7 +424,7 @@
 }
 
 .admin-card button:only-child {
-  background: #c65f80;
+  background: #107176;
   color: #fff;
 }
 

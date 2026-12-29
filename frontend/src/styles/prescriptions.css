@@ -177,7 +177,7 @@
   padding: 10px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .medicine-line button,
@@ -273,7 +273,7 @@
   align-items: center;
   padding: 12px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .prescription-medicine strong,
@@ -315,8 +315,8 @@
   margin-top: 14px;
   border-radius: 8px;
   padding: 12px;
-  background: #eef6ff;
-  color: #1d4ed8;
+  background: #edf5f4;
+  color: #086368;
   font-weight: 700;
 }
 

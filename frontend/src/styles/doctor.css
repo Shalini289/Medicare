@@ -96,7 +96,7 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: #D4708F;
+  background: #238184;
   color: white;
   display: flex;
   align-items: center;
@@ -148,7 +148,7 @@
   padding: 10px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #D4708F, #b95c78);
+  background: linear-gradient(135deg, #238184, #086a6f);
   color: white;
   cursor: pointer;
 }
@@ -201,8 +201,8 @@
 .doctor-controls input:focus,
 .doctor-controls select:focus {
   outline: none;
-  border-color: #D4708F;
-  box-shadow: 0 0 0 3px rgba(212,112,143,0.1);
+  border-color: #238184;
+  box-shadow: 0 0 0 3px rgba(35, 129, 132, 0.1);
 }
 
 /* ===== GRID ===== */
@@ -276,7 +276,7 @@
   padding: 10px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #D4708F, #b95c78);
+  background: linear-gradient(135deg, #238184, #086a6f);
   color: white;
   cursor: pointer;
 }
@@ -298,8 +298,8 @@
 }
 
 .message-btn:hover {
-  border-color: rgba(212, 112, 143, 0.48);
-  color: #b95c78;
+  border-color: rgba(35, 129, 132, 0.48);
+  color: #086a6f;
 }
 
 .doctor-actions {
@@ -325,8 +325,8 @@
 }
 
 .btn-secondary:hover {
-  border-color: rgba(212, 112, 143, 0.48);
-  color: #b95c78;
+  border-color: rgba(35, 129, 132, 0.48);
+  color: #086a6f;
 }
 
 .reviews-section {
@@ -363,7 +363,7 @@
   padding: 16px;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .review-compose label {

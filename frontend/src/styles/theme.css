@@ -1,0 +1,122 @@
+/* Shared colors and controls for public pages and every role workspace. */
+:root {
+  color-scheme: light;
+  --bg: #f3f8f7;
+  --surface: #ffffff;
+  --surface-soft: #eaf4f2;
+  --text: #18383c;
+  --muted: #07545a;
+  --muted-text: #07545a;
+  --border: #cbdedc;
+  --border-color: #cbdedc;
+  --primary: #086b70;
+  --primary-dark: #075359;
+  --focus: #168388;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --shadow: 0 8px 24px rgba(24, 56, 60, 0.08);
+  --soft-shadow: var(--shadow);
+}
+
+html {
+  background: var(--bg);
+}
+
+body, .app-body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: linear-gradient(180deg, #edf6f4 0, var(--bg) 32rem, #fff 100%);
+  line-height: 1.5;
+  caret-color: auto;
+}
+
+.main-content :where(h1, h2, h3, h4) {
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.main-content :where(h1) {
+  color: var(--text);
+}
+
+.navbar .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--primary-dark);
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  color: var(--primary);
+  flex: none;
+}
+
+.navbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--border);
+}
+
+.navbar .nav-links button:is(:hover, .is-active) {
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+}
+
+.main-content :is(
+  .dashboard-card, .dashboard-stat, .rx-upload-panel, .rx-result-panel,
+  .rx-medicine-card, .rx-info-list, .report-analysis-panel, .symptom-form,
+  .symptom-guidance, .symptom-recent, .login-card, .signup-card, .booking-card,
+  .admin-card, .doctor-section, .patient-card, .hospital-card, .doctor-card,
+  .medicine-card, .service-card, .order-card, .lab-card
+) {
+  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--soft-shadow);
+}
+
+.main-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select, textarea
+) {
+  color: var(--text);
+  border-color: var(--border);
+  border-radius: var(--radius-control);
+}
+
+input[type="checkbox"], input[type="radio"], input[type="range"] {
+  accent-color: var(--primary);
+}
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 3px;
+}
+
+.main-content :is(.btn-primary, .login-btn, .signup-btn, .rx-primary-action, .symptom-submit) {
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+}
+
+.main-content :is(.btn-primary, .login-btn, .signup-btn, .rx-primary-action, .symptom-submit):hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.main-content :is(.rx-section, .report-analysis-page, .symptom-guidance) a {
+  color: var(--primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

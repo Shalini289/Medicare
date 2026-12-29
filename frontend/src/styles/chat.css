@@ -16,7 +16,7 @@
   min-height: 0;
   flex-direction: column;
   border-right: 1px solid var(--border-color);
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .chat-sidebar-head {
@@ -62,12 +62,12 @@
 
 .doctor-thread:hover,
 .doctor-thread.active {
-  border-color: rgba(212, 112, 143, 0.32);
+  border-color: rgba(35, 129, 132, 0.32);
   background: #fff;
 }
 
 .doctor-thread.active {
-  box-shadow: 0 8px 20px rgba(212, 112, 143, 0.12);
+  box-shadow: 0 8px 20px rgba(35, 129, 132, 0.12);
 }
 
 .chat-panel {
@@ -117,7 +117,7 @@
   flex: 1;
   min-height: 0;
   padding: 18px;
-  background: #f8fafc;
+  background: #f2f8f7;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -134,7 +134,7 @@
   padding: 11px 14px;
   border-radius: 8px;
   font-size: 14px;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 8px 20px rgba(19, 46, 50, 0.06);
 }
 
 .chat-msg span {
@@ -152,7 +152,7 @@
 
 .chat-msg.sent {
   align-self: flex-end;
-  background: #D4708F;
+  background: #238184;
   color: white;
 }
 
@@ -182,8 +182,8 @@
 
 .chat-input input:focus {
   outline: none;
-  border-color: #D4708F;
-  box-shadow: 0 0 0 3px rgba(212, 112, 143, 0.13);
+  border-color: #238184;
+  box-shadow: 0 0 0 3px rgba(35, 129, 132, 0.13);
 }
 
 .chat-input button {
@@ -191,7 +191,7 @@
   padding: 12px 18px;
   border: none;
   border-radius: 8px;
-  background: #D4708F;
+  background: #238184;
   color: white;
   font-weight: 800;
   cursor: pointer;

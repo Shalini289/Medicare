@@ -1,6 +1,6 @@
 .footer {
-  background: linear-gradient(180deg, #fff, #fff4f8);
-  border-top: 1px solid #f1dfe6;
+  background: linear-gradient(180deg, #fff, #f1f8f7);
+  border-top: 1px solid #d1e4e3;
   margin-top: 56px;
   padding: 42px 20px 22px;
 }
@@ -18,7 +18,7 @@
 }
 
 .footer-brand h2 {
-  color: #b44e70;
+  color: #08666b;
   margin-bottom: 8px;
 }
 
@@ -47,7 +47,7 @@
 }
 
 .footer-links a:hover {
-  color: #a64263;
+  color: #086066;
 }
 
 .footer-bottom {

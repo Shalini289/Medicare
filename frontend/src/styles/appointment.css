@@ -9,7 +9,7 @@
 /* ===== TITLE ===== */
 .appointment-page h2 {
   font-size: 30px;
-  color: #d4708f;
+  color: #238184;
   margin-bottom: 25px;
 }
 
@@ -25,9 +25,9 @@
   background: white;
   padding: 22px;
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(212, 112, 143, 0.08);
+  box-shadow: 0 10px 30px rgba(35, 129, 132, 0.08);
   transition: 0.3s;
-  border: 1px solid #f8dbe4;
+  border: 1px solid #d6e7e6;
 }
 
 .appointment-card:hover {
@@ -50,8 +50,8 @@
 .appointment-status {
   display: inline-block;
   padding: 6px 12px;
-  background: #fff0f5;
-  color: #d4708f;
+  background: var(--surface-soft);
+  color: var(--primary-dark);
   border-radius: 20px;
   font-size: 13px;
   font-weight: 600;
@@ -64,7 +64,7 @@
   padding: 10px 18px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, #d4708f, #b85c7b);
+  background: linear-gradient(135deg, #238184, #086a6f);
   color: white;
   cursor: pointer;
   font-weight: 600;
@@ -97,7 +97,7 @@
 .appointment-summary button,
 .appointment-tools select,
 .appointment-tools input {
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 10px;
   background: white;
   padding: 10px 12px;
@@ -105,12 +105,12 @@
 
 .appointment-summary button {
   cursor: pointer;
-  color: #8d3f59;
+  color: #075a60;
   font-weight: 600;
 }
 
 .appointment-summary button.active {
-  background: #d4708f;
+  background: #238184;
   color: #fff;
 }
 
@@ -141,8 +141,8 @@
 
 .appointment-footer .btn-ghost {
   background: white;
-  border: 1px solid #f0c8d5;
-  color: #8d3f59;
+  border: 1px solid #a7cdcc;
+  color: #075a60;
 }
 
 .appointment-footer button:disabled {
@@ -158,11 +158,11 @@
 .profile-hero {
   align-items: center;
   background:
-    linear-gradient(135deg, rgba(212, 112, 143, 0.14), rgba(255, 255, 255, 0.95)),
+    linear-gradient(135deg, rgba(35, 129, 132, 0.14), rgba(255, 255, 255, 0.95)),
     #fff;
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 16px;
-  box-shadow: 0 16px 42px rgba(212, 112, 143, 0.12);
+  box-shadow: 0 16px 42px rgba(35, 129, 132, 0.12);
   display: flex;
   gap: 18px;
   justify-content: space-between;
@@ -178,7 +178,7 @@
 .profile-avatar {
   align-items: center;
   aspect-ratio: 1;
-  background: #d4708f;
+  background: #238184;
   border-radius: 50%;
   color: #fff;
   display: inline-flex;
@@ -198,7 +198,7 @@
 .profile-hero p,
 .profile-card p,
 .profile-next span {
-  color: #667085;
+  color: #086166;
 }
 
 .profile-hero-actions {
@@ -216,9 +216,9 @@
 
 .profile-card {
   background: #fff;
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 14px;
-  box-shadow: 0 12px 34px rgba(212, 112, 143, 0.08);
+  box-shadow: 0 12px 34px rgba(35, 129, 132, 0.08);
   padding: 20px;
 }
 
@@ -230,7 +230,7 @@
 }
 
 .profile-card-title svg {
-  color: #d4708f;
+  color: #238184;
   flex: 0 0 auto;
 }
 
@@ -278,7 +278,7 @@
 }
 
 .profile-account-details > div {
-  border-bottom: 1px solid #f2e4e9;
+  border-bottom: 1px solid #dbe9e8;
   display: grid;
   gap: 5px;
   min-width: 0;
@@ -286,7 +286,7 @@
 }
 
 .profile-account-details dt {
-  color: #667085;
+  color: #086166;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -307,7 +307,7 @@
 }
 
 .profile-form label {
-  color: #344054;
+  color: #0f474c;
   display: grid;
   font-size: 14px;
   font-weight: 700;
@@ -315,9 +315,9 @@
 }
 
 .profile-form input {
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 10px;
-  color: #1f2937;
+  color: #17363a;
   min-height: 44px;
   padding: 10px 12px;
   user-select: text;
@@ -331,7 +331,7 @@
 
 .profile-form input:disabled {
   background: #f9fafb;
-  color: #667085;
+  color: #086166;
 }
 
 .profile-next {
@@ -345,7 +345,7 @@
 }
 
 .profile-next a {
-  color: #8d3f59;
+  color: #075a60;
   font-weight: 800;
 }
 
@@ -358,10 +358,10 @@
 .profile-quick-links a {
   align-items: center;
   background: #fff;
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 12px;
-  box-shadow: 0 8px 22px rgba(212, 112, 143, 0.08);
-  color: #344054;
+  box-shadow: 0 8px 22px rgba(35, 129, 132, 0.08);
+  color: #0f474c;
   display: flex;
   font-weight: 800;
   gap: 10px;
@@ -370,7 +370,7 @@
 }
 
 .profile-quick-links svg {
-  color: #d4708f;
+  color: #238184;
   flex: 0 0 auto;
 }
 

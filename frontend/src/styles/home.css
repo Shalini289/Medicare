@@ -11,7 +11,7 @@
 
 /* ===== ALTERNATING BACKGROUND ===== */
 .section.light {
-  background: linear-gradient(to right, #fff7fa, #ffffff);
+  background: linear-gradient(to right, #f5faf9, #ffffff);
 }
 
 /* ===== HERO SPECIAL ===== */
@@ -52,7 +52,7 @@
 /* ===== CTA BANNER ===== */
 .section-banner {
   padding: 60px 20px;
-  background: linear-gradient(135deg, #fff0f4, #ffffff);
+  background: linear-gradient(135deg, #eef6f5, #ffffff);
 }
 
 /* ===== RESPONSIVE ===== */

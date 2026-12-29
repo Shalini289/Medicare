@@ -53,10 +53,10 @@
 
 .cart-actions button,
 .cart-clear {
-  border: 1px solid #ead1da;
+  border: 1px solid #acd0cf;
   border-radius: 8px;
   background: #fff;
-  color: #8d3f59;
+  color: #075a60;
   cursor: pointer;
   padding: 6px 8px;
 }
@@ -64,7 +64,7 @@
 /* ===== PRICE ===== */
 .cart-price {
   font-weight: 600;
-  color: #D4708F;
+  color: #238184;
 }
 
 /* ===== TOTAL ===== */

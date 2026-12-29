@@ -187,6 +187,10 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <button className="logo" onClick={() => goTo(restrictedNavigation?.[0]?.href || "/")}>
+        <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor" />
+          <path d="M16 8v16M8 16h16" stroke="white" strokeWidth="3" strokeLinecap="round" />
+        </svg>
         MediCare
       </button>
 

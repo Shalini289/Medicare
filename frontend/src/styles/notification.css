@@ -13,10 +13,10 @@
 
 .clear-btn,
 .notif-header button {
-  background: #fff2f6;
-  border: 1px solid #f0c8d5;
+  background: #f0f7f6;
+  border: 1px solid #a7cdcc;
   border-radius: 10px;
-  color: #a64263;
+  color: #086066;
   cursor: pointer;
   padding: 7px 12px;
 }
@@ -37,9 +37,9 @@
 .notif-card,
 .notif-item {
   background: #fff;
-  border: 1px solid #f5e5eb;
+  border: 1px solid #deebea;
   border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(69, 34, 48, 0.05);
+  box-shadow: 0 10px 25px rgba(22, 60, 64, 0.05);
   padding: 14px;
 }
 
@@ -90,9 +90,9 @@
 .bell-icon {
   align-items: center;
   background: #fff;
-  border: 1px solid #ead1da;
+  border: 1px solid #acd0cf;
   border-radius: 50%;
-  color: #a64263;
+  color: #086066;
   cursor: pointer;
   display: flex;
   font-weight: 800;
@@ -121,9 +121,9 @@
 
 .notif-dropdown {
   background: #fff;
-  border: 1px solid #f1dfe6;
+  border: 1px solid #d1e4e3;
   border-radius: 14px;
-  box-shadow: 0 22px 48px rgba(69, 34, 48, 0.14);
+  box-shadow: 0 22px 48px rgba(22, 60, 64, 0.14);
   padding: 12px;
   position: absolute;
   right: 0;
@@ -154,7 +154,7 @@
   padding: 11px;
   border: 1px solid #e0dce1;
   border-radius: 10px;
-  background: #fff5f8;
+  background: #f2f8f7;
   color: #30313b;
   cursor: pointer;
 }
@@ -170,12 +170,12 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 1px solid #ead1da;
+  border: 1px solid #acd0cf;
   border-radius: 8px;
   background: #fff;
-  color: #9d3655;
+  color: #075b61;
   cursor: pointer;
 }
-.notif-remove:hover { background: #fff0f3; }
-.notif-remove:focus-visible { outline: 2px solid #9d3655; outline-offset: 2px; }
+.notif-remove:hover { background: #eef6f5; }
+.notif-remove:focus-visible { outline: 2px solid #075b61; outline-offset: 2px; }
 .notif-remove:disabled { opacity: .6; cursor: wait; }

@@ -6,6 +6,7 @@ const { localizeAnalysis, hindiGuidance } = analyzePrescriptionText;
 const fs = require("fs/promises");
 const MedicalProfile = require("../models/MedicalProfile");
 const { addSafetyChecks } = require("../utils/prescriptionSafety");
+const { runCareWorkflow } = require("../agents/careWorkflow");
 
 const getUserId = (req) => req.user.id || req.user._id;
 
@@ -79,13 +80,18 @@ exports.analyzePrescription = async (req, res) => {
   const allowLookup = req.body.allowLookup === "true";
   const language = req.body.language === "hi" ? "hi" : "en";
   const profile = checkProfile ? await MedicalProfile.findOne({ user: getUserId(req) }) : null;
-  // Best-effort removal of common identifiers before optional external AI processing.
-  const aiText = extractedText.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted]")
-    .replace(/\b\d{10,}\b/g, "[redacted]")
-    .split(/\r?\n/).filter((line) => !/^\s*(patient|name|address|phone|email|dob|date of birth|hospital|doctor)\s*[:\-]/i.test(line)).join("\n");
-  const base = await analyzePrescriptionText(useAI ? aiText : extractedText, { useAI, language });
+  // Extract directions locally. Only canonical, recognized medicine names are
+  // eligible for the optional external education workflow.
+  const base = await analyzePrescriptionText(extractedText, { useAI: false, language });
+  let agentAnalysis = null;
+  if (useAI) {
+    try {
+      agentAnalysis = await runCareWorkflow("prescription", base.medicines.map((item) => item.name).join("\n"), language);
+    } catch { /* Preserve local extraction and safety checks when AI is unavailable. */ }
+  }
   const checked = await addSafetyChecks(base, profile, allowLookup);
-  const analysis = localizeAnalysis(checked, language);
+  const analysis = { ...localizeAnalysis(checked, language), agentAnalysis,
+    agentStatus: useAI ? (agentAnalysis ? "available" : "unavailable") : "not requested" };
 
   res.json({
     fileName: req.file.originalname,

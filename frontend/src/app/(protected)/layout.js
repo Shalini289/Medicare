@@ -47,8 +47,8 @@ export default function ProtectedLayout({ children }) {
               <path d="M16 8v16M8 16h16" stroke="#fff" strokeWidth="3" strokeLinecap="round"/>
               <defs>
                 <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32">
-                  <stop stopColor="#F7C4D2" />
-                  <stop offset="1" stopColor="#FABF99" />
+                  <stop stopColor="#086b70" />
+                  <stop offset="1" stopColor="#075359" />
                 </linearGradient>
               </defs>
             </svg>

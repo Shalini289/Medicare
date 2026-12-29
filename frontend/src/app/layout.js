@@ -14,6 +14,7 @@ import "../styles/findCare.css";
 import "../styles/prescriptionAnalyzer.css";
 import "../styles/voiceAssistant.css";
 import "../styles/responsive.css";
+import "../styles/theme.css";
 
 import AppShell from "../components/AppShell";
 
@@ -29,7 +30,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#D4708F",
+  themeColor: "#086b70",
 };
 
 export default function RootLayout({ children }) {

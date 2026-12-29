@@ -18,6 +18,7 @@ backend/.env
 backend/.env.local
 backend/.env.development
 backend/.env.production
+backend/.cache/
 
 # ----------------------------
 # 🧠 Next.js (Frontend)

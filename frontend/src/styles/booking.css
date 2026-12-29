@@ -1,7 +1,7 @@
 /* ===== SECTION ===== */
 .booking-banner {
   padding: 80px 20px;
-  background: linear-gradient(135deg, #fff0f4, #ffffff);
+  background: linear-gradient(135deg, #eef6f5, #ffffff);
 }
 
 /* ===== INNER ===== */
@@ -54,7 +54,7 @@
 .booking-banner__circle {
   position: absolute;
   border-radius: 50%;
-  background: linear-gradient(135deg, #D4708F, #f8a5c2);
+  background: linear-gradient(135deg, #238184, #7eb7b7);
   opacity: 0.15;
   animation: float 6s infinite ease-in-out;
 }
@@ -102,7 +102,7 @@
 .booking-banner__stat-num {
   font-size: 18px;
   font-weight: 600;
-  color: #D4708F;
+  color: #238184;
   display: block;
 }
 
@@ -116,8 +116,8 @@
   display: inline-block;
   padding: 6px 12px;
   border-radius: 20px;
-  background: #ffe4ec;
-  color: #D4708F;
+  background: #e5f0ef;
+  color: #238184;
   font-size: 12px;
 }
 
@@ -201,7 +201,7 @@
   width: 100%;
   max-width: 100%;
   padding: 12px 14px;
-  border: 1px solid #f0c8d5;
+  border: 1px solid #a7cdcc;
   border-radius: 10px;
   background: #fff;
   color: #28222a;
@@ -258,11 +258,11 @@
 
 /* ===== STATES ===== */
 .slot:hover {
-  border-color: #D4708F;
+  border-color: #238184;
 }
 
 .slot.selected {
-  background: #D4708F;
+  background: #238184;
   color: white;
   border: none;
 }

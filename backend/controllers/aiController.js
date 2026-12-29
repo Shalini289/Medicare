@@ -1,6 +1,6 @@
-const createGroqClient = require("../config/groq");
-const parseSymptomResponse = require("../utils/parseSymptomResponse");
-const { buildSymptomPrompt, containsHealthTerm } = require("../utils/symptomPrompt");
+const { containsHealthTerm } = require("../utils/symptomPrompt");
+const { emergencyGuidance } = require("../utils/symptomEmergency");
+const { runCareWorkflow } = require("../agents/careWorkflow");
 
 const fallbackConditions = [
   {
@@ -219,10 +219,6 @@ const buildFallback = (text, language = "en") => {
   };
 };
 
-const parseAIResponse = (content, symptoms, language) => {
-  return parseSymptomResponse(content) || buildFallback(symptoms, language);
-};
-
 const symptomCheck = async (req, res) => {
   const input = req.body?.symptoms ?? req.body?.text ?? "";
   const symptoms = typeof input === "string" ? input.trim() : "";
@@ -236,6 +232,9 @@ const symptomCheck = async (req, res) => {
     return res.status(400).json({ msg: language === "hi" ? "कृपया सवाल छोटा करें।" : "Please keep your question under 4,001 characters." });
   }
 
+  const emergency = emergencyGuidance(symptoms, language);
+  if (emergency) return res.json(emergency);
+
   if (!isHealthRelated(symptoms)) {
     return res.status(400).json({
       msg: language === "hi"
@@ -244,28 +243,21 @@ const symptomCheck = async (req, res) => {
     });
   }
 
-  const groq = createGroqClient();
-
-  if (!groq) {
-    return res.json(buildFallback(symptoms, language));
+  if (req.body?.useAI === true) {
+    try {
+      const analysis = await runCareWorkflow("symptom", symptoms, language);
+      if (analysis) return res.json({
+        conditions: [], urgency: "unknown", advice: [],
+        summary: analysis.notes.map((note) => note.text).join(" "),
+        nextSteps: language === "hi"
+          ? ["लक्षण कब शुरू हुए और कैसे बदले, डॉक्टर को बताएं।", "गंभीर या बढ़ते लक्षणों पर चिकित्सा सहायता लें।"]
+          : ["Tell a clinician when symptoms began and how they have changed.", "Seek medical care for severe or worsening symptoms."],
+        sources: analysis.sources, aiStatus: "available"
+      });
+    } catch { /* Fall back to local guidance without sending raw text. */ }
+    return res.json({ ...buildFallback(symptoms, language), aiStatus: "unavailable" });
   }
-
-  try {
-    const ai = await groq.chat.completions.create({
-      model: createGroqClient.model,
-      messages: [
-        {
-          role: "system",
-          content: buildSymptomPrompt(language),
-        },
-        { role: "user", content: symptoms },
-      ],
-    });
-
-    res.json(parseAIResponse(ai.choices[0].message.content, symptoms, language));
-  } catch {
-    res.json(buildFallback(symptoms, language));
-  }
+  return res.json(buildFallback(symptoms, language));
 };
 
 module.exports = { symptomCheck };

@@ -81,7 +81,7 @@ export default function PrescriptionAnalyzerPage() {
   };
 
   const editMedicine = (index, field, value) => {
-    setResult((current) => ({ ...current, analysis: { ...current.analysis,
+    setResult((current) => ({ ...current, analysis: { ...current.analysis, agentAnalysis: null,
       medicines: current.analysis.medicines.map((item, i) => i === index ? { ...item, [field]: value, lookup: null, confidence: "Needs confirmation" } : item),
     } }));
     setEdited(true);
@@ -89,7 +89,7 @@ export default function PrescriptionAnalyzerPage() {
   };
 
   const changeMedicines = (removeIndex = null) => {
-    setResult((current) => ({ ...current, analysis: { ...current.analysis,
+    setResult((current) => ({ ...current, analysis: { ...current.analysis, agentAnalysis: null,
       medicines: removeIndex === null
         ? [...current.analysis.medicines, { name: "", dosage: "", frequency: "", duration: "", instructions: "", purpose: "" }]
         : current.analysis.medicines.filter((_, index) => index !== removeIndex),
@@ -166,7 +166,7 @@ export default function PrescriptionAnalyzerPage() {
               <option value="en">English</option><option value="hi">हिंदी</option>
             </select>
           </label>
-          <label className="rx-check"><input type="checkbox" checked={useAI} onChange={(event) => setUseAI(event.target.checked)} /> {t("Allow sending prescription text with common identifiers removed to Groq for AI explanation. Check for remaining personal information first.")}</label>
+          <label className="rx-check"><input type="checkbox" checked={useAI} onChange={(event) => setUseAI(event.target.checked)} /> {language === "hi" ? "पहचानी गई दवाओं के नाम Groq को भेजकर स्रोत आधारित जानकारी पाने की अनुमति दें।" : "Allow recognized medicine names to be sent to Groq for source-based education."}</label>
           <label className="rx-check"><input type="checkbox" checked={allowLookup} onChange={(event) => setAllowLookup(event.target.checked)} /> {t("Allow external RxNorm and FDA lookups for medicine names. If comparing Medical ID, its medicine names may also be sent.")}</label>
           <label className="rx-check"><input type="checkbox" checked={checkProfile} onChange={(event) => setCheckProfile(event.target.checked)} /> {t("Compare with my Medical ID allergies and medicines.")}</label>
 
@@ -200,6 +200,20 @@ export default function PrescriptionAnalyzerPage() {
                 {analysis.profileCheckStatus === "not found" && <p>{t("No Medical ID was found for this signed-in account. Open")} <a href="/medical-id">{result.language === "hi" ? "मेडिकल आईडी" : "Medical ID"}</a> {t("to check the saved profile.")}</p>}
                 {analysis.profileCheckStatus === "not requested" && <p>{t("Medical ID comparison was not requested for this analysis.")}</p>}
               </section>
+
+              {analysis.agentAnalysis && <section className="rx-section">
+                <h2>{language === "hi" ? "स्रोत आधारित जानकारी" : "Source-based medicine education"}</h2>
+                {analysis.agentAnalysis.notes.map((note) => <div key={note.topic}>
+                  <p>{note.text}</p>
+                  {note.sourceIds.map((id) => {
+                    const source = analysis.agentAnalysis.sources.find((item) => item.id === id);
+                    return source ? <a key={id} href={source.source} target="_blank" rel="noreferrer">{source.title} </a> : null;
+                  })}
+                </div>)}
+              </section>}
+              {analysis.agentStatus === "unavailable" && !edited && <p>
+                {language === "hi" ? "स्रोत आधारित जानकारी उपलब्ध नहीं है। डॉक्टर से पुष्टि करें।" : "Source-based AI education was unavailable. Confirm the prescription with your pharmacist."}
+              </p>}
 
               <section className="rx-section">
                 <div className="rx-section-head">

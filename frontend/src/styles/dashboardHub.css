@@ -117,7 +117,7 @@
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 12px;
-  background: #f8fafc;
+  background: #f2f8f7;
 }
 
 .appointment-preview,
@@ -157,14 +157,14 @@
   height: 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf2f7;
+  background: #e6f0ef;
 }
 
 .progress-track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--primary), #2f80ed);
+  background: linear-gradient(90deg, var(--primary), #0a6d72);
 }
 
 .notifications-preview article {
@@ -202,14 +202,14 @@
   height: 12px;
   overflow: hidden;
   border-radius: 999px;
-  background: #f1f5f9;
+  background: #eaf3f2;
 }
 
 .bar-track i {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--primary), #2f80ed);
+  background: linear-gradient(90deg, var(--primary), #0a6d72);
 }
 
 .donut-wrap {
@@ -267,14 +267,14 @@
   align-items: end;
   overflow: hidden;
   border-radius: 10px;
-  background: #f1f5f9;
+  background: #eaf3f2;
 }
 
 .vital-bar div span {
   width: 100%;
   min-height: 6px;
   border-radius: inherit;
-  background: linear-gradient(180deg, #2f80ed, var(--primary));
+  background: linear-gradient(180deg, #0a6d72, var(--primary));
 }
 
 .vital-bar strong {
