@@ -1,5 +1,7 @@
 # MediCare
 
+**Live demo** — [Open MediCare](https://doctor-appointment-pearl-six.vercel.app/)
+
 MediCare is a full-stack healthcare services platform that brings patient care and provider operations into one web application. Patients can find doctors, request appointments, manage health information, order medicines, and book lab tests. Doctors and other healthcare staff use dedicated workspaces to manage their part of the care process.
 
 The frontend uses Next.js and React. The backend is a Node.js and Express API with MongoDB, JWT authentication, and Socket.IO for realtime updates.
